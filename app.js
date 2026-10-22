@@ -483,5 +483,35 @@
       </div>
       <figcaption>${s.cap}</figcaption></figure></li>`).join('');
 
+  /* ───────────── sample photo strips on the booth ───────────── */
+  const PW_S = 80, PH_S = 100, stripBlot = blotField(PW_S, PH_S);
+  // soft, out-of-focus "photo" of a sitter: drawn tiny, then scaled up so it blurs like a real strip
+  function fakePortrait(tone) {
+    const sw = 22, sh = 28, sm = mk(sw, sh), x = sm.getContext('2d');
+    const bg = x.createLinearGradient(0, 0, sw, sh); bg.addColorStop(0, '#f0f0f0'); bg.addColorStop(1, '#a8a8a8');
+    x.fillStyle = bg; x.fillRect(0, 0, sw, sh);
+    const people = Math.random() < 0.3 ? 2 : 1;
+    for (let p = 0; p < people; p++) {
+      const s = people === 1 ? 1 : 0.78;
+      const cx = people === 1 ? rand(9.5, 12.5) : (p ? rand(14, 16) : rand(6, 8)), cy = rand(10, 12.5) + (p ? 1.5 : 0);
+      x.fillStyle = `rgb(${rand(15, 60) | 0},${rand(15, 60) | 0},${rand(15, 60) | 0})`;
+      x.beginPath(); x.ellipse(cx, cy - 1, 5.6 * s, rand(6, 8) * s, rand(-.2, .2), 0, 7); x.fill();           // hair
+      x.beginPath(); x.ellipse(cx + rand(-1, 1), sh + 2, 9 * s, 9.5 * s, 0, 0, 7); x.fill();                  // shoulders
+      const f = x.createRadialGradient(cx - 1.2, cy - 0.5, 0.5, cx, cy + 1, 5 * s);
+      f.addColorStop(0, '#a6a6a6'); f.addColorStop(1, '#585858');
+      x.fillStyle = f; x.beginPath(); x.ellipse(cx + rand(-.6, .6), cy + 1 * s, 3.6 * s, 4.7 * s, rand(-.2, .2), 0, 7); x.fill(); // face
+      x.fillStyle = '#6e6e6e'; x.beginPath(); x.ellipse(cx, cy + 6.3 * s, 1.6 * s, 1.4 * s, 0, 0, 7); x.fill();                  // neck
+      if (Math.random() < 0.35) { x.fillStyle = '#bdbdbd'; x.beginPath(); x.ellipse(cx + rand(-6, 6), cy + rand(4, 8), 1.6, 2.4, rand(-1, 1), 0, 7); x.fill(); } // hand
+    }
+    const c = mk(PW_S, PH_S), cx2 = c.getContext('2d', { willReadFrequently: true });
+    cx2.imageSmoothingQuality = 'high'; cx2.drawImage(sm, 0, 0, PW_S, PH_S);
+    tonePixels(cx2, PW_S, PH_S, tone, stripBlot, 0.14);
+    return c.toDataURL('image/png');
+  }
+  const frames = (n, tone) => Array.from({ length: n }, () => `<img alt="" src="${fakePortrait(tone)}">`).join('');
+  $('#posterStrips').innerHTML = ['cyano', 'pea', 'cyano'].map(t => `<div class="strip">${frames(4, t)}</div>`).join('');
+  $('#sideStrip').innerHTML = frames(4, 'cyano');
+  $('#curtainBtn').addEventListener('click', () => curtainTo('inside'));
+
   syncWrite();
 })();
