@@ -495,11 +495,11 @@
   };
   async function renderBooth() {
     const wrap = $('#photoBooth'), out = $('#boothCanvas');
-    wrap.classList.add('loading');
     const img = new Image(); img.src = 'img/booth.webp';
     await Promise.all([img.decode(), document.fonts.load('800 80px Archivo'), document.fonts.load('700 20px Archivo')]);
     const w = img.naturalWidth, h = img.naturalHeight, src = mk(w, h), c = src.getContext('2d', { willReadFrequently: true });
     c.drawImage(img, 0, 0);
+    c.drawImage(img, 0, 10, w, 1, 0, 0, w, 10); // the photo's top rows have a dark scan edge; cover it
 
     // replace the AI's garbled lettering with real type, before toning so it prints like everything else
     const { sign, card, price } = BOOTH;
@@ -520,22 +520,38 @@
     c.fillStyle = '#e9e7df'; c.font = '700 13px Archivo'; c.fillText('PHOTO', price.x + price.w / 2, price.y + 20);
     c.font = '800 84px Archivo'; c.fillText('1', price.x + price.w / 2, price.y + price.h / 2 + 12);
 
-    tonePixels(c, w, h, 'cyano', blotField(w, h), 0.05);
-    const print = makePrint(src, 'cyano', 0.35, 0.06);
-    out.width = print.width; out.height = print.height;
-    out.getContext('2d').drawImage(print, 0, 0);
+    out.getContext('2d').drawImage(src, 0, 0);
+
+    // continue the photo's own wall and floor out to the edges of the screen
+    const edge = (x0) => {
+      const stops = [];
+      for (let i = 0; i <= 20; i++) {
+        const y = Math.min(h - 6, Math.round(i / 20 * h));
+        const d = c.getImageData(x0, Math.max(0, y - 6), 8, 12).data;
+        let r = 0, g = 0, b = 0; for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; }
+        const n = d.length / 4; stops.push(`rgb(${r / n | 0},${g / n | 0},${b / n | 0}) ${i * 5}%`);
+      }
+      return `linear-gradient(180deg, ${stops.join(',')})`;
+    };
+    // the right edge is plain wall and floor; the left edge is a bright window, so both sides use the right
+    const side = edge(w - 10);
+    $('#bleedL').style.background = side;
+    $('#bleedR').style.background = side;
+    const top = c.getImageData(600, 60, 400, 140).data; // wall above the sign, where the photo meets the page // open wall above the sign
+    let r = 0, g = 0, b = 0; for (let k = 0; k < top.length; k += 4) { r += top[k]; g += top[k + 1]; b += top[k + 2]; }
+    const n = top.length / 4;
+    document.documentElement.style.setProperty('--wall', `rgb(${r / n | 0},${g / n | 0},${b / n | 0})`);
 
     // place the doorway hotspot and the enter tag over the photo
-    const mg = (print.width - w) / 2, PWd = print.width, PHd = print.height, d = BOOTH.door;
-    const pct = (v, total) => (v / total * 100) + '%';
-    wrap.style.setProperty('--x', pct(mg + d.x, PWd));
-    wrap.style.setProperty('--y', pct(mg + d.y, PHd));
-    wrap.style.setProperty('--w', pct(d.w, PWd));
-    wrap.style.setProperty('--h', pct(d.h, PHd));
-    wrap.style.setProperty('--tx', pct(mg + BOOTH.tag.x, PWd));
-    wrap.style.setProperty('--ty', pct(mg + BOOTH.tag.y, PHd));
+    const d = BOOTH.door, pct = (v, total) => (v / total * 100) + '%';
+    wrap.style.setProperty('--x', pct(d.x, w));
+    wrap.style.setProperty('--y', pct(d.y, h));
+    wrap.style.setProperty('--w', pct(d.w, w));
+    wrap.style.setProperty('--h', pct(d.h, h));
+    wrap.style.setProperty('--tx', pct(BOOTH.tag.x, w));
+    wrap.style.setProperty('--ty', pct(BOOTH.tag.y, h));
     const fitString = () => {
-      const tag = $('#enterBtn'), k = out.clientHeight / PHd;
+      const tag = $('#enterBtn'), k = out.clientHeight / h;
       wrap.style.setProperty('--string', Math.max(10, (BOOTH.tag.y - BOOTH.rodY) * k - tag.offsetHeight / 2) + 'px');
     };
     fitString(); new ResizeObserver(fitString).observe(out);

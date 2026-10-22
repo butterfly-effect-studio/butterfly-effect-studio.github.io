@@ -45,7 +45,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ───────── top bar ───────── */
 .topbar {
   display: flex; justify-content: space-between; align-items: baseline;
-  padding: 18px clamp(16px, 4vw, 40px);
+  padding: 18px clamp(16px, 4vw, 40px); position: relative; z-index: 5;
   font-family: var(--type); font-size: 13px; letter-spacing: .02em;
 }
 .brand { color: var(--ink); text-decoration: none; }
@@ -63,23 +63,42 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .scene.active { display: block; animation: fadein .6s ease both; }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 
-/* ───────── outside: the booth photograph ───────── */
+/* ───────── outside: the booth photograph, full bleed ───────── */
+body { background-color: var(--wall, var(--paper)); transition: background-color .6s ease; }
 .photo-booth {
   --x: 50%; --y: 50%; --w: 20%; --h: 50%; /* doorway, set from JS */
-  position: relative; width: min(100%, 620px, calc((100svh - 130px) * .78)); margin: 4px auto 0;
+  position: relative; overflow: hidden;
+  margin: -64px calc(-1 * clamp(16px, 4vw, 40px)) 0;
+  height: max(560px, 100svh);
 }
-#boothCanvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 22px rgba(12,36,87,.14)); }
+.photo-booth .bleed { position: absolute; bottom: 0; width: 50%; height: min(100%, calc(100vw * 2000 / 1610)); -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%); mask-image: linear-gradient(180deg, transparent, #000 10%); }
+.photo-booth .bleed.l { left: 0; }
+.photo-booth .bleed.r { right: 0; }
+.pb-frame {
+  position: absolute; z-index: 1; bottom: 0; left: 50%; transform: translateX(-50%);
+  height: min(100%, calc(100vw * 2000 / 1610)); aspect-ratio: 1610 / 2000;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 10%);
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 10%);
+          mask-composite: intersect;
+}
+#boothCanvas { display: block; width: 100%; height: 100%; }
+/* let the floor settle into the page colour below the photo */
+.photo-booth::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14%; z-index: 2; pointer-events: none; background: linear-gradient(180deg, transparent, var(--wall, var(--paper))); }
+.photo-booth.loading .pb-frame { opacity: 0; }
+.pb-frame { transition: opacity .8s ease; }
 .door-hit {
   position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h);
   border: 0; padding: 0; background: none; cursor: pointer; border-radius: 2px;
 }
 .door-glow {
   position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease;
-  background: radial-gradient(ellipse 70% 55% at 40% 45%, rgba(214, 228, 250, .55), rgba(214, 228, 250, .12) 60%, transparent 80%);
+  background: radial-gradient(ellipse 70% 55% at 40% 45%, rgba(255, 244, 220, .45), rgba(255, 244, 220, .1) 60%, transparent 80%);
   mix-blend-mode: screen;
 }
 .door-hit:hover .door-glow, .door-hit:focus-visible .door-glow, .photo-booth:has(.enter-tag:hover) .door-glow { opacity: 1; }
 .door-hit:focus-visible { outline: 2px dashed var(--bloom); outline-offset: 4px; }
+
 .enter-tag {
   position: absolute; left: var(--tx, 60%); top: var(--ty, 45%);
   transform: translate(-50%, -50%) rotate(-3deg);
