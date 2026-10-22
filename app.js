@@ -457,31 +457,24 @@
   $('#howBtn').addEventListener('click', () => $('#howDialog').showModal());
 
   /* ───────────── featured keepsakes on the line ───────────── */
-  function sprig(seed, color) {
-    let s = seed; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-    let out = `<path d="M50 118 C${46 + r() * 8} 80 ${44 + r() * 12} 40 ${48 + r() * 6} 10" stroke="${color}" stroke-width="1.6" fill="none"/>`;
-    for (let i = 0; i < 9; i++) {
-      const y = 104 - i * 10.5, x = 50 + (r() - 0.5) * 3, len = 15 - i * 1.1;
-      out += `<ellipse cx="${x - len / 2 - 1}" cy="${y - 2}" rx="${len / 2}" ry="${2.6 + r()}" transform="rotate(${-28 - r() * 10} ${x} ${y})" fill="${color}"/>`;
-      out += `<ellipse cx="${x + len / 2 + 1}" cy="${y - 2}" rx="${len / 2}" ry="${2.6 + r()}" transform="rotate(${28 + r() * 10} ${x} ${y})" fill="${color}"/>`;
-    }
-    return out;
-  }
-  const samples = [
-    { bg: '#1d4a9e', cap: 'print no. 0012', art: c => sprig(7, c) },
-    { bg: '#3a2585', cap: 'pea blue · for mom', art: c => `<g transform="translate(14 10) scale(.72)" style="--petal:${c};--eye:#3a2585;--stem:${c}"><use href="#peaFlower"/></g>` },
-    { bg: '#173f8f', cap: 'print no. 0027', art: c => `<path d="M34 118 C30 96 28 80 32 66 C26 58 22 44 30 38 C34 46 38 52 40 58 L40 30 C40 24 46 24 46 30 L46 52 L48 22 C48 16 54 16 54 22 L54 52 L58 28 C58 22 64 22 64 28 L62 58 L68 40 C70 34 76 36 74 42 C70 60 66 78 66 96 C66 108 66 112 68 118Z" fill="${c}" opacity=".9"/>` },
-    { bg: '#7a1f62', cap: 'acid bloom · hi june', art: c => `<path d="M50 104 C20 82 8 62 18 44 C28 28 46 34 50 48 C54 34 72 28 82 44 C92 62 80 82 50 104Z" fill="${c}" opacity=".85"/><text x="50" y="66" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-size="13" fill="#7a1f62">let it</text><text x="50" y="80" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-size="13" fill="#7a1f62">steep</text>` },
+  const KEEPSAKES = [
+    ['01', 1080, 1350, 'cyanotype · lace'],
+    ['02', 1382, 2000, 'cyanotype · petals'],
+    ['03', 1080, 1256, 'anthotype · beet'],
+    ['04', 1500, 1921, 'anthotype · violet'],
+    ['05', 462, 750, 'cyanotype · cornflower'],
+    ['06', 800, 1117, 'anthotype · portrait'],
+    ['07', 1191, 884, 'cyanotype · coral'],
+    ['08', 1440, 1901, 'cyanotype · portrait'],
   ];
-  $('#samples').innerHTML = samples.map((s, i) => `
-    <li><span class="pin"></span><figure style="margin:0">
-      <div class="sample-card" style="transform:rotate(${[-2, 1.5, -1, 2.5][i]}deg)">
-        <svg viewBox="0 0 100 125" preserveAspectRatio="none">
-          <rect x="2" y="2" width="96" height="121" fill="${s.bg}" filter="url(#wash)"/>
-          <g>${s.art('#eef0f4')}</g>
-        </svg>
-      </div>
-      <figcaption>${s.cap}</figcaption></figure></li>`).join('');
+  $('#samples').innerHTML = KEEPSAKES.map(([n, w, h, cap], i) => `
+    <li style="--tilt:${[-1.6, 1.2, -0.8, 1.8, -1.2, 0.9, -1.8, 1.4][i]}deg">
+      <span class="pin"></span>
+      <figure>
+        <img src="img/keepsakes/${n}.webp" width="${w}" height="${h}" loading="lazy" alt="Featured keepsake: ${cap}">
+        <figcaption>no. ${n} · ${cap}</figcaption>
+      </figure>
+    </li>`).join('');
 
   /* ───────────── the booth photograph, printed as a cyanotype ───────────── */
   // regions in the source photo (img/booth.webp, 1610 × 2000)
