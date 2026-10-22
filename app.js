@@ -108,12 +108,12 @@
   }
 
   // turn a toned photo into a brushed print with a deep-blue chemistry border
-  function makePrint(photo, tone) {
-    const pw = photo.width, ph = photo.height, mg = Math.round(pw * 0.085);
+  function makePrint(photo, tone, rough = 1, margin = 0.085) {
+    const pw = photo.width, ph = photo.height, mg = Math.round(pw * margin);
     const W = pw + mg * 2, H = ph + mg * 2;
     const out = mk(W, H), o = out.getContext('2d');
 
-    o.drawImage(brushMask(W, H, mg * 0.35, mg * 0.12, true), 0, 0);
+    o.drawImage(brushMask(W, H, mg * 0.35, mg * 0.12 * rough, true), 0, 0);
     o.globalCompositeOperation = 'source-in';
     o.fillStyle = toneColor(tone, 0.1);
     o.fillRect(0, 0, W, H);
@@ -129,7 +129,7 @@
     const p = mk(W, H), pc = p.getContext('2d');
     pc.drawImage(photo, mg, mg);
     pc.globalCompositeOperation = 'destination-in';
-    pc.drawImage(brushMask(W, H, mg * 1.05, mg * 0.16, false), 0, 0);
+    pc.drawImage(brushMask(W, H, mg * 1.05, mg * 0.16 * rough, false), 0, 0);
     o.globalCompositeOperation = 'source-over';
     o.drawImage(p, 0, 0);
     return out;
@@ -482,6 +482,67 @@
         </svg>
       </div>
       <figcaption>${s.cap}</figcaption></figure></li>`).join('');
+
+  /* ───────────── the booth photograph, printed as a cyanotype ───────────── */
+  // regions in the source photo (img/booth.webp, 1610 × 2000)
+  const BOOTH = {
+    door: { x: 795, y: 521, w: 345, h: 1157 },
+    rodY: 545,
+    tag: { x: 950, y: 830 },
+    sign: { x: 530, y: 359, w: 585, h: 116 },
+    card: { x: 650, y: 1041, w: 112, h: 154 },
+    price: { x: 1190, y: 767, w: 53, h: 152 },
+  };
+  async function renderBooth() {
+    const wrap = $('#photoBooth'), out = $('#boothCanvas');
+    wrap.classList.add('loading');
+    const img = new Image(); img.src = 'img/booth.webp';
+    await Promise.all([img.decode(), document.fonts.load('800 80px Archivo'), document.fonts.load('700 20px Archivo')]);
+    const w = img.naturalWidth, h = img.naturalHeight, src = mk(w, h), c = src.getContext('2d', { willReadFrequently: true });
+    c.drawImage(img, 0, 0);
+
+    // replace the AI's garbled lettering with real type, before toning so it prints like everything else
+    const { sign, card, price } = BOOTH;
+    c.save();
+    c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(28, 34, 48, .88)';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '800 86px Archivo'; c.fontStretch = 'condensed';
+    c.fillText('PEA BOOTH', sign.x + sign.w / 2, sign.y + sign.h / 2 + 4);
+    c.restore();
+
+    c.fillStyle = '#e4e0d4'; c.fillRect(card.x, card.y, card.w, card.h);
+    for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${rand(90, 140) | 0},${rand(70, 100) | 0},50,${rand(.02, .12)})`; c.fillRect(card.x + rand(0, card.w), card.y + rand(0, card.h), rand(1, 4), rand(1, 4)); }
+    c.fillStyle = '#232833'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '700 17px Archivo';
+    ['THIS IS AN', 'ORIGINAL', 'BUTTERFLY', 'PEA', 'PHOTOBOOTH'].forEach((t, i) => c.fillText(t, card.x + card.w / 2, card.y + 34 + i * 22));
+
+    c.fillStyle = '#1c212c'; c.fillRect(price.x, price.y, price.w, price.h);
+    c.fillStyle = '#e9e7df'; c.font = '700 13px Archivo'; c.fillText('PHOTO', price.x + price.w / 2, price.y + 20);
+    c.font = '800 84px Archivo'; c.fillText('1', price.x + price.w / 2, price.y + price.h / 2 + 12);
+
+    tonePixels(c, w, h, 'cyano', blotField(w, h), 0.05);
+    const print = makePrint(src, 'cyano', 0.35, 0.06);
+    out.width = print.width; out.height = print.height;
+    out.getContext('2d').drawImage(print, 0, 0);
+
+    // place the doorway hotspot and the enter tag over the photo
+    const mg = (print.width - w) / 2, PWd = print.width, PHd = print.height, d = BOOTH.door;
+    const pct = (v, total) => (v / total * 100) + '%';
+    wrap.style.setProperty('--x', pct(mg + d.x, PWd));
+    wrap.style.setProperty('--y', pct(mg + d.y, PHd));
+    wrap.style.setProperty('--w', pct(d.w, PWd));
+    wrap.style.setProperty('--h', pct(d.h, PHd));
+    wrap.style.setProperty('--tx', pct(mg + BOOTH.tag.x, PWd));
+    wrap.style.setProperty('--ty', pct(mg + BOOTH.tag.y, PHd));
+    const fitString = () => {
+      const tag = $('#enterBtn'), k = out.clientHeight / PHd;
+      wrap.style.setProperty('--string', Math.max(10, (BOOTH.tag.y - BOOTH.rodY) * k - tag.offsetHeight / 2) + 'px');
+    };
+    fitString(); new ResizeObserver(fitString).observe(out);
+    wrap.classList.remove('loading');
+  }
+  renderBooth().catch(err => console.error('booth photo failed to load', err));
+  $('#curtainBtn').addEventListener('click', () => curtainTo('inside'));
 
   syncWrite();
 })();

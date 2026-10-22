@@ -63,42 +63,35 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .scene.active { display: block; animation: fadein .6s ease both; }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 
-/* ───────── outside: the booth ───────── */
-.booth-wrap { position: relative; width: min(100%, 980px); margin: 8px auto 0; }
-.booth { width: 100%; height: auto; display: block; overflow: visible; }
-.booth .line { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.booth .line rect, .booth .line circle { fill: none; }
-.booth .line.thin, .booth .line .thin { stroke-width: 1.5; }
-.booth .fill-paper { fill: var(--paper) !important; }
-.booth .sign-text { font-family: var(--sans); font-weight: 300; font-size: 46px; letter-spacing: 16px; fill: var(--ink); }
-.booth .lightbox { fill: #f8f3dc; }
-.booth .vert text { font-family: var(--sans); font-weight: 300; fill: var(--ink-deep); }
-.booth .tiny { font-family: var(--type); font-size: 13px; letter-spacing: 2px; fill: var(--ink); }
-.booth .hand { font-family: var(--hand); font-size: 32px; fill: var(--ink); }
-.booth .hand-sm { font-family: var(--hand); font-size: 22px; fill: var(--ink-deep); }
-.booth .panel-wash { fill: #9fb9e2; opacity: .75; }
-.booth .slot { fill: var(--ink-deep); }
-.booth .backwall { fill: #dfe5ef; opacity: .55; }
-.booth .pea-ink { --petal: #2f5cb0; --eye: #f8f3dc; --vein: #0c2457; --stem: #2f5cb0; }
-.booth .curtain { transform-origin: 640px 180px; transform-box: view-box; animation: sway 7s ease-in-out infinite; }
-.booth .curtain-body { fill: url(#curtainFill); opacity: .92; }
-.booth .folds path { fill: none; stroke: var(--ink-deep); stroke-width: 3; opacity: .28; stroke-linecap: round; }
-@keyframes sway { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(-1.2deg); } }
-.booth-wrap:hover .curtain { animation-duration: 2.4s; }
-
+/* ───────── outside: the booth photograph ───────── */
+.photo-booth {
+  --x: 50%; --y: 50%; --w: 20%; --h: 50%; /* doorway, set from JS */
+  position: relative; width: min(100%, 620px, calc((100svh - 130px) * .78)); margin: 4px auto 0;
+}
+#boothCanvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 22px rgba(12,36,87,.14)); }
+.door-hit {
+  position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h);
+  border: 0; padding: 0; background: none; cursor: pointer; border-radius: 2px;
+}
+.door-glow {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease;
+  background: radial-gradient(ellipse 70% 55% at 40% 45%, rgba(214, 228, 250, .55), rgba(214, 228, 250, .12) 60%, transparent 80%);
+  mix-blend-mode: screen;
+}
+.door-hit:hover .door-glow, .door-hit:focus-visible .door-glow, .photo-booth:has(.enter-tag:hover) .door-glow { opacity: 1; }
+.door-hit:focus-visible { outline: 2px dashed var(--bloom); outline-offset: 4px; }
 .enter-tag {
-  position: absolute; left: 64%; top: 45%;
+  position: absolute; left: var(--tx, 60%); top: var(--ty, 45%);
   transform: translate(-50%, -50%) rotate(-3deg);
   background: var(--paper); border: 2px solid var(--ink); border-radius: var(--sketch-radius);
-  padding: 10px 26px 12px; font-family: var(--hand); font-size: clamp(20px, 2.8vw, 30px); color: var(--ink);
+  padding: .35em 1em .4em; font-family: var(--hand); font-size: clamp(18px, 2.6vw, 26px); line-height: 1; color: var(--ink);
   box-shadow: 3px 4px 0 rgba(12, 36, 87, .18);
   transition: transform .25s ease, background .25s ease, color .25s ease;
 }
-.enter-tag::before { /* string */
-  content: ''; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: 46px;
-  background: var(--ink); transform: rotate(4deg); transform-origin: bottom;
-}
+.enter-tag::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: var(--string, 60px); background: var(--paper); transform: rotate(3deg); transform-origin: bottom; opacity: .9; }
 .enter-tag:hover, .enter-tag:focus-visible { background: var(--ink); color: var(--paper); transform: translate(-50%, -50%) rotate(1deg) scale(1.05); outline: none; }
+.booth-caption { margin: 10px 0 0; text-align: center; font-family: var(--type); font-size: 12px; color: var(--muted); }
+.photo-booth.loading #boothCanvas { background: var(--paper-2); }
 
 .below { width: min(100%, 980px); margin: 8px auto 0; }
 .hand-note { font-family: var(--hand); font-size: 26px; color: var(--ink); margin: 0 0 0 4%; transform: rotate(-2deg); }
