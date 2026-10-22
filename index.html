@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pea Booth</title>
+  <meta name="description" content="A butterfly pea photobooth: take one photo, hide a message in acid ink, and let the recipient reveal it with pea-flower tea.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Courier+Prime:ital@0;1&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- shared SVG filters: watercolor bleed + hand-drawn wobble -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="wash" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.05" numOctaves="3" seed="2" result="blot"/>
+      <feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.75 1.12" result="blotA"/>
+      <feComposite in="d" in2="blotA" operator="in"/>
+    </filter>
+    <filter id="bleed" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <linearGradient id="curtainFill" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#1b4596"/>
+      <stop offset=".09" stop-color="#3f70bf"/>
+      <stop offset=".18" stop-color="#1d4a9e"/>
+      <stop offset=".29" stop-color="#4b7bc6"/>
+      <stop offset=".4" stop-color="#21509f"/>
+      <stop offset=".52" stop-color="#5584cc"/>
+      <stop offset=".63" stop-color="#1f4c9c"/>
+      <stop offset=".75" stop-color="#4677c3"/>
+      <stop offset=".87" stop-color="#1c4697"/>
+      <stop offset="1" stop-color="#3a69b8"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="#" data-go="outside">pea booth <span>· a butterfly pea keepsake booth</span></a>
+  <button class="link" id="howBtn" type="button">how it works</button>
+</header>
+
+<main>
+
+  <!-- ───────────── 1. outside the booth ───────────── -->
+  <section class="scene active" id="outside" aria-label="The photobooth">
+    <div class="booth-wrap">
+      <svg class="booth" viewBox="0 0 1000 800" role="img" aria-label="A hand-drawn photobooth with a blue watercolor curtain">
+        <!-- ground -->
+        <g class="line" filter="url(#wobble)">
+          <path d="M30 742 H970"/>
+          <!-- sign -->
+          <rect x="250" y="26" width="500" height="88" rx="4"/>
+          <rect x="260" y="36" width="480" height="68" rx="2" class="thin"/>
+          <path d="M330 114 V140 M670 114 V140"/>
+          <!-- body -->
+          <rect x="100" y="140" width="800" height="24"/>
+          <rect x="110" y="164" width="780" height="578"/>
+          <path d="M390 164 V742"/>
+        </g>
+        <text x="500" y="84" class="sign-text" text-anchor="middle">PEA · BOOTH</text>
+
+        <!-- left column: lightbox -->
+        <rect x="140" y="194" width="220" height="290" rx="3" class="lightbox"/>
+        <g class="line" filter="url(#wobble)"><rect x="140" y="194" width="220" height="290" rx="3"/></g>
+        <g class="vert" font-size="34">
+          <text x="182" y="246">P</text><text x="182" y="286">H</text><text x="182" y="326">O</text>
+          <text x="182" y="366">T</text><text x="182" y="406">O</text><text x="182" y="446">S</text>
+        </g>
+        <g transform="translate(272 214) scale(.62)" class="pea-ink"><use href="#peaFlower"/></g>
+        <text x="250" y="472" class="tiny" text-anchor="middle">1 POSE — 1 POSTCARD</text>
+
+        <!-- left column: lower panel -->
+        <rect x="140" y="506" width="220" height="214" class="panel-wash" filter="url(#wash)"/>
+        <g class="line" filter="url(#wobble)">
+          <rect x="140" y="506" width="220" height="214"/>
+          <path d="M168 530 l8 8 l8 -8 M196 530 l8 8 l8 -8 M224 530 l8 8 l8 -8 M252 530 l8 8 l8 -8 M280 530 l8 8 l8 -8 M308 530 l8 8 l8 -8"/>
+        </g>
+        <rect x="170" y="556" width="160" height="16" rx="2" class="slot"/>
+        <text x="250" y="596" class="hand-sm" text-anchor="middle">prints come out here</text>
+        <g class="line" filter="url(#wobble)">
+          <rect x="226" y="618" width="48" height="70" rx="4"/>
+          <path d="M250 630 V660"/>
+        </g>
+        <text x="250" y="708" class="tiny" text-anchor="middle">FREE</text>
+
+        <!-- booth opening -->
+        <rect x="392" y="166" width="496" height="574" class="backwall"/>
+        <g class="line thin" filter="url(#wobble)">
+          <path d="M400 700 H880 L890 740 H392 Z"/>
+          <path d="M440 700 L436 740 M480 700 L478 740 M520 700 L519 740 M560 700 V740 M600 700 V740 M640 700 V740 M680 700 V740 M720 700 L721 740 M760 700 L762 740 M800 700 L804 740 M840 700 L846 740 M396 720 H885"/>
+        </g>
+        <!-- stool -->
+        <g class="line" filter="url(#wobble)">
+          <path d="M630 606 V712 M650 606 V712"/>
+          <ellipse cx="640" cy="716" rx="44" ry="9" class="fill-paper"/>
+          <ellipse cx="640" cy="600" rx="62" ry="14" class="fill-paper"/>
+        </g>
+        <!-- curtain -->
+        <g class="curtain">
+          <path class="curtain-body" filter="url(#wash)" d="M410 182 H872 L874 562 Q851 578 828 562 T782 562 T736 562 T690 562 T644 562 T598 562 T552 562 T506 562 T460 562 T412 562 Z"/>
+          <g class="folds">
+            <path d="M456 190 C462 300 450 420 458 556"/><path d="M502 190 C508 320 496 430 504 556"/>
+            <path d="M548 190 C552 300 542 430 550 556"/><path d="M594 190 C600 310 588 440 596 556"/>
+            <path d="M640 190 C646 300 634 420 642 556"/><path d="M686 190 C690 320 680 440 688 556"/>
+            <path d="M732 190 C738 300 726 430 734 556"/><path d="M778 190 C782 310 772 440 780 556"/>
+            <path d="M824 190 C830 300 818 420 826 556"/>
+          </g>
+        </g>
+        <g class="line" filter="url(#wobble)">
+          <path d="M402 178 H882"/>
+          <circle cx="420" cy="180" r="6"/><circle cx="466" cy="180" r="6"/><circle cx="512" cy="180" r="6"/>
+          <circle cx="558" cy="180" r="6"/><circle cx="604" cy="180" r="6"/><circle cx="650" cy="180" r="6"/>
+          <circle cx="696" cy="180" r="6"/><circle cx="742" cy="180" r="6"/><circle cx="788" cy="180" r="6"/>
+          <circle cx="834" cy="180" r="6"/><circle cx="866" cy="180" r="6"/>
+        </g>
+
+        <!-- annotations -->
+        <text x="918" y="300" class="hand" transform="rotate(8 918 300)">step</text>
+        <text x="918" y="332" class="hand" transform="rotate(8 918 332)">inside!</text>
+        <path class="line thin" d="M934 346 C930 380 912 396 884 404 M884 404 l12 -10 M884 404 l14 5" filter="url(#wobble)"/>
+
+        <defs>
+          <g id="peaFlower">
+            <path class="petal" d="M50 92 C20 88 6 62 10 40 C14 18 32 6 50 14 C68 6 86 18 90 40 C94 62 80 88 50 92Z"/>
+            <path class="eye" d="M50 84 C41 74 38 56 44 43 C47 37 53 37 56 43 C62 56 59 74 50 84Z"/>
+            <path class="vein" d="M50 22 V40 M34 26 C40 34 42 40 43 46 M66 26 C60 34 58 40 57 46 M22 44 C30 48 36 52 40 58 M78 44 C70 48 64 52 60 58"/>
+            <path class="stem" d="M50 92 C51 102 48 112 42 122"/>
+          </g>
+        </defs>
+      </svg>
+      <button class="enter-tag" id="enterBtn" type="button">enter <span aria-hidden="true">→</span></button>
+    </div>
+
+    <div class="below">
+      <p class="hand-note">featured keepsakes ↓</p>
+      <div class="line-wrap">
+        <div class="clothesline" aria-hidden="true"></div>
+        <ul class="samples" id="samples"></ul>
+      </div>
+      <p class="blurb">
+        Take one photo. Write a note in ink that can't be seen. We print it on paper with acidic ink,
+        post it, and the person who gets it soaks the card in <em>butterfly pea</em> tea.
+        The paper turns blue and your words come up <span class="bloom">pink</span>.
+      </p>
+    </div>
+  </section>
+
+  <!-- ───────────── 2. inside the booth ───────────── -->
+  <section class="scene" id="inside" aria-label="Inside the booth">
+    <div class="inside">
+      <div class="screen-row">
+        <p class="eye-level hand" aria-hidden="true">eye<br>level <span class="arrow">⟶</span></p>
+        <div class="screen sketch">
+          <div class="screen-inner">
+            <canvas id="live" width="480" height="600" aria-label="Live camera preview"></canvas>
+            <div class="screen-msg" id="screenMsg">
+              <p class="hand big">waking the camera…</p>
+              <p class="small">allow camera access when your browser asks</p>
+            </div>
+            <div class="count" id="count" aria-live="assertive"></div>
+            <div class="flash" id="flash"></div>
+          </div>
+        </div>
+        <div class="price sketch-round hand" aria-hidden="true">free<br>=<br>1 pic</div>
+      </div>
+
+      <fieldset class="tone-switch" id="toneSwitch">
+        <legend class="sr-only">Print tone</legend>
+        <label><input type="radio" name="tone" value="cyano" checked><span>cyanotype</span></label>
+        <label><input type="radio" name="tone" value="pea"><span>pea blue</span></label>
+        <label><input type="radio" name="tone" value="bloom"><span>acid bloom</span></label>
+      </fieldset>
+
+      <div class="console">
+        <ol class="steps sketch">
+          <li><b>1</b><span>Pick a tone with the switch. Cyanotype blue, pea-flower violet, or the pink of pea tea in acid.</span></li>
+          <li><b>2</b><span>Press the round button and hold still. You get three seconds and one photo.</span></li>
+          <li><b>3</b><span>Wait for your print to come out of the slot, then write the hidden message.</span></li>
+        </ol>
+        <div class="machine sketch">
+          <p class="machine-label">snap</p>
+          <button class="snap" id="snapBtn" type="button" disabled aria-label="Take photo"><span class="led" id="led"></span></button>
+          <label class="upload">
+            <input type="file" accept="image/*" id="uploadInput">
+            <span>no camera? use a photo</span>
+          </label>
+          <div class="slot-real" aria-hidden="true"></div>
+          <div class="tray" id="tray">
+            <img id="printImg" alt="Your print">
+          </div>
+          <div class="print-actions" id="printActions">
+            <button class="btn ghost" id="retakeBtn" type="button">retake</button>
+            <button class="btn" id="toWriteBtn" type="button">write a message →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 3. write the message ───────────── -->
+  <section class="scene" id="write" aria-label="Write your message">
+    <div class="write">
+      <div class="write-head">
+        <p class="kicker">step two · the back of the card</p>
+        <h1>Write it in ink nobody can see yet</h1>
+        <p class="sub">Your message gets printed in clear acidic ink. It stays invisible until the card meets butterfly pea tea.</p>
+      </div>
+
+      <div class="write-grid">
+        <div class="preview-col">
+          <div class="card-back" id="backPreview">
+            <div class="wash-wrap"><div class="wash"></div></div>
+            <div class="cb-msg" id="cbMsg"><p id="cbText"></p><p class="cb-from" id="cbFrom"></p></div>
+            <div class="cb-divider"></div>
+            <div class="cb-stamp"><svg viewBox="0 0 100 124"><use href="#peaFlower"/></svg></div>
+            <div class="cb-lines">
+              <p class="cb-to"><span>to</span> <b id="cbTo"></b></p>
+              <i></i><i></i><i></i>
+            </div>
+            <p class="cb-hint">soak me in butterfly pea tea ↓</p>
+          </div>
+          <div class="ink-toggle" role="group" aria-label="Preview">
+            <button type="button" class="pill" data-ink="hidden">as printed</button>
+            <button type="button" class="pill on" data-ink="shown">while writing</button>
+            <button type="button" class="pill" data-ink="soak">soak it ✶</button>
+          </div>
+        </div>
+
+        <form class="form" id="msgForm" autocomplete="off">
+          <label class="field">
+            <span>to</span>
+            <input id="toInput" maxlength="40" placeholder="who is this for?">
+          </label>
+          <label class="field">
+            <span>message <em id="counter">0 / 220</em></span>
+            <textarea id="msgInput" maxlength="220" rows="6" placeholder="something you'd rather say slowly…"></textarea>
+          </label>
+          <label class="field">
+            <span>from</span>
+            <input id="fromInput" maxlength="40" placeholder="your name">
+          </label>
+          <fieldset class="field fonts">
+            <legend>handwriting</legend>
+            <label><input type="radio" name="font" value="hand" checked><span class="f-hand">hand</span></label>
+            <label><input type="radio" name="font" value="type"><span class="f-type">typewriter</span></label>
+            <label><input type="radio" name="font" value="serif"><span class="f-serif">letter</span></label>
+          </fieldset>
+          <div class="form-actions">
+            <button class="btn ghost" type="button" data-go="inside">← back to booth</button>
+            <button class="btn" type="submit">make my postcard →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 4. the keepsake ───────────── -->
+  <section class="scene" id="keep" aria-label="Your postcard">
+    <div class="keep">
+      <div class="write-head">
+        <p class="kicker">step three · your keepsake</p>
+        <h1>Here's your postcard</h1>
+        <p class="sub">Tap the card to flip it over. Soak the back to see what the person you send it to will see.</p>
+      </div>
+
+      <div class="card3d" id="card3d" tabindex="0" role="button" aria-label="Flip postcard">
+        <div class="face front"><img id="frontImg" alt="Postcard front with your cyanotype photo"></div>
+        <div class="face back">
+          <div class="card-back" id="backFinal">
+            <div class="wash-wrap"><div class="wash"></div></div>
+            <div class="cb-msg"><p class="t"></p><p class="cb-from f"></p></div>
+            <div class="cb-divider"></div>
+            <div class="cb-stamp"><svg viewBox="0 0 100 124"><use href="#peaFlower"/></svg></div>
+            <div class="cb-lines">
+              <p class="cb-to"><span>to</span> <b class="to"></b></p>
+              <i></i><i></i><i></i>
+            </div>
+            <p class="cb-hint">soak me in butterfly pea tea ↓</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="keep-actions">
+        <button class="btn" id="soakBtn" type="button">soak in pea tea ✶</button>
+        <button class="btn ghost" id="flipBtn" type="button">flip card</button>
+      </div>
+
+      <div class="ritual">
+        <div class="ritual-col">
+          <h2>print files</h2>
+          <ul class="dl">
+            <li><button class="link" data-dl="front">front.png</button><span>photo side, regular ink</span></li>
+            <li><button class="link" data-dl="back">back.png</button><span>address side, regular ink</span></li>
+            <li><button class="link" data-dl="acid">message-acid-layer.png</button><span>print this one with the acidic ink, on top of the back</span></li>
+          </ul>
+          <p class="note">All three are 6 × 4 in at 300 dpi. The corner crosses help you line up the acid pass with the back.</p>
+          <button class="btn ghost" id="printBtn" type="button">print all</button>
+        </div>
+        <div class="ritual-col">
+          <h2>how it reveals</h2>
+          <ol class="ritual-steps">
+            <li>Print the front and back with ordinary ink.</li>
+            <li>Run the back through again with the acidic ink. It dries clear.</li>
+            <li>Post it. The card just looks like it has nothing written on it.</li>
+            <li>They brew butterfly pea tea and soak or brush the card. The paper stains blue and the acid letters turn pink.</li>
+          </ol>
+        </div>
+      </div>
+
+      <button class="btn ghost again" id="againBtn" type="button">← take another</button>
+    </div>
+  </section>
+</main>
+
+<!-- curtain wipe between scenes -->
+<div class="wipe" id="wipe" aria-hidden="true"><div class="half l"></div><div class="half r"></div></div>
+
+<dialog id="howDialog" class="how">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <p class="kicker">the chemistry</p>
+  <h2>Why the message shows up</h2>
+  <p>Butterfly pea (<em>Clitoria ternatea</em>) is full of anthocyanins, pigments that change colour with pH. In plain water the tea is deep blue. Add acid and it turns violet, then magenta-pink.</p>
+  <p>The message goes onto the card in a clear acidic ink, made from citric acid or vinegar. On dry paper you can't see it. When the card is soaked in pea tea, most of the paper takes the blue, but where the acid is the pigment shifts and the words bloom pink.</p>
+  <p>The photo side borrows from cyanotype and anthotype, two old ways of printing with sunlight and plant pigment. Both give that uneven, brushed, blue-on-paper look.</p>
+</dialog>
+
+<!-- print-only sheet -->
+<div id="printSheet" aria-hidden="true"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
