@@ -14,10 +14,11 @@
   };
 
   /* ───────────── tones ───────────── */
+  // shadows stay butterfly-pea blue (neutral pH); highlights go pale pink, as if touched by acid
   const TONES = {
-    cyano: { name: 'cyanotype', stops: [[0, '#0a1f52'], [0.3, '#173f8f'], [0.55, '#3d6dbd'], [0.8, '#a9c0e3'], [1, '#f3efe4']] },
-    pea:   { name: 'pea blue',  stops: [[0, '#1f0f4d'], [0.3, '#3a2585'], [0.55, '#6a52b5'], [0.8, '#c4b6e2'], [1, '#f3eef0']] },
-    bloom: { name: 'acid bloom', stops: [[0, '#3d0a33'], [0.3, '#7a1f62'], [0.55, '#b6488f'], [0.8, '#e6b3d0'], [1, '#f6eeee']] },
+    cyano: { name: 'cyanotype', stops: [[0, '#0b1d55'], [0.32, '#1b3f96'], [0.55, '#5866b6'], [0.76, '#c7a9d4'], [0.9, '#f1d3df'], [1, '#fcf2f3']] },
+    pea:   { name: 'pea blue',  stops: [[0, '#1c0f50'], [0.3, '#3b2a8c'], [0.55, '#7a5fb8'], [0.78, '#dcb5d6'], [0.92, '#f5dce5'], [1, '#fdf2f4']] },
+    bloom: { name: 'acid bloom', stops: [[0, '#2e0d4a'], [0.3, '#76206e'], [0.55, '#c04a93'], [0.8, '#efbcd3'], [1, '#fff4f5']] },
   };
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const LUTS = {};
@@ -65,16 +66,162 @@
     return true;
   }
 
-  function tonePixels(ctx, w, h, tone, blot, grain = 0.06) {
-    const img = ctx.getImageData(0, 0, w, h), d = img.data, lut = LUTS[tone];
+  // running-sum box blur, horizontal then vertical; three in a row ≈ a gaussian
+  function boxBlur(a, w, h, r, t = new Float32Array(a.length), o = new Float32Array(a.length)) {
+    const k = 1 / (r * 2 + 1);
+    for (let y = 0; y < h; y++) {
+      const row = y * w; let s = 0;
+      for (let x = -r; x <= r; x++) s += a[row + Math.min(w - 1, Math.max(0, x))];
+      for (let x = 0; x < w; x++) {
+        t[row + x] = s * k;
+        s += a[row + Math.min(w - 1, x + r + 1)] - a[row + Math.max(0, x - r)];
+      }
+    }
+    for (let x = 0; x < w; x++) {
+      let s = 0;
+      for (let y = -r; y <= r; y++) s += t[Math.min(h - 1, Math.max(0, y)) * w + x];
+      for (let y = 0; y < h; y++) {
+        o[y * w + x] = s * k;
+        s += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x];
+      }
+    }
+    return o;
+  }
+  const gauss = (a, w, h, r) => boxBlur(boxBlur(boxBlur(a, w, h, r), w, h, r), w, h, r);
+
+  // live beauty pass: blur luminance, then blend it back only where the change is small
+  // (skin texture) and not across edges (eyes, lips, hair line). Tuning knobs:
+  const BEAUTY = {
+    strength: 0.8,  // 0 = off, 1 = full blur on skin
+    radius: 4,      // blur radius in live-canvas pixels (480 × 600)
+    edge: 0.06,     // luminance step that counts as an edge; smaller keeps more detail
+    offSkin: 0.35,  // how much of the smoothing also reaches non-skin areas
+  };
+  const bufs = {};
+  const buf = (k, n) => (bufs[k]?.length === n ? bufs[k] : (bufs[k] = new Float32Array(n)));
+
+  function tonePixels(ctx, w, h, tone, blot, grain = 0.06, smooth = 0) {
+    const img = ctx.getImageData(0, 0, w, h), d = img.data, lut = LUTS[tone], n = w * h;
+    const L = buf('L', n), S = buf('S', n);
+    for (let p = 0, i = 0; p < n; p++, i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      L[p] = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      S[p] = r > 95 && g > 40 && b > 20 && r > g && r > b && r - g > 15 ? 1 : BEAUTY.offSkin;
+    }
+    if (smooth > 0) {
+      const t = buf('t', n);
+      const blur = boxBlur(boxBlur(L, w, h, BEAUTY.radius, t, buf('a', n)), w, h, BEAUTY.radius, t, buf('b', n));
+      const skin = boxBlur(S, w, h, 6, t, buf('c', n));
+      const k = 1 / (2 * BEAUTY.edge * BEAUTY.edge);
+      for (let p = 0; p < n; p++) {
+        const diff = blur[p] - L[p];
+        L[p] += diff * smooth * skin[p] * Math.exp(-diff * diff * k);
+      }
+    }
     for (let p = 0, i = 0; i < d.length; i += 4, p++) {
-      let g = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+      let g = L[p];
       g = (g - 0.5) * 1.35 + 0.56 + blot[p] * 0.2 + (Math.random() - 0.5) * grain;
       const k = (g <= 0 ? 0 : g >= 1 ? 255 : (g * 255) | 0) * 3;
       d[i] = lut[k]; d[i + 1] = lut[k + 1]; d[i + 2] = lut[k + 2];
     }
     ctx.putImageData(img, 0, 0);
   }
+
+  /* ───────────── stencil: a clean two-tone print you could laser-cut ───────────── */
+  const STENCIL = {
+    work: 480,        // working width; all sizes below are in these pixels
+    blur: 2,          // pre-threshold blur (3 box passes); bigger = rounder, simpler shapes
+    detail: 2.4,      // local contrast boost; higher pulls eyes, brows, lips out of the skin
+    local: 9,         // neighborhood radius for that boost (≈ the size of an eye socket)
+    bias: -0.05,      // added to the auto (Otsu) threshold, -0.15…0.15; + = more blue
+    majority: 1,      // radius of the majority filter that cleans ragged edges
+    minArea: 0.0005,  // islands smaller than this share of the image are dropped
+    edge: 1.5,        // contour smoothing when scaling up, in working pixels
+  };
+
+  // threshold that best splits the histogram into two groups
+  function otsu(hist, total) {
+    let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+    let sumB = 0, wB = 0, best = 0, t = 128;
+    for (let i = 0; i < 256; i++) {
+      wB += hist[i]; if (!wB) continue;
+      const wF = total - wB; if (!wF) break;
+      sumB += i * hist[i];
+      const mB = sumB / wB, mF = (sum - sumB) / wF, v = wB * wF * (mB - mF) ** 2;
+      if (v > best) { best = v; t = i; }
+    }
+    return t / 255;
+  }
+
+  // flip every 4-connected region of `val` smaller than `min` pixels
+  function dropIslands(m, w, h, val, min) {
+    const seen = new Uint8Array(m.length), stack = new Int32Array(m.length), region = [];
+    for (let s = 0; s < m.length; s++) {
+      if (seen[s] || m[s] !== val) continue;
+      let top = 0; stack[top++] = s; seen[s] = 1; region.length = 0;
+      while (top) {
+        const p = stack[--top], x = p % w; region.push(p);
+        for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) {
+          if (q >= 0 && q < m.length && !seen[q] && m[q] === val) { seen[q] = 1; stack[top++] = q; }
+        }
+      }
+      if (region.length < min) for (const p of region) m[p] = 1 - val;
+    }
+  }
+
+  // photo canvas → binary mask (1 = dark / blue / cut), at working resolution
+  function stencilMask(photo) {
+    const w = STENCIL.work, h = Math.round(w * photo.height / photo.width), n = w * h;
+    const c = mk(w, h), cx = c.getContext('2d', { willReadFrequently: true });
+    cx.imageSmoothingQuality = 'high'; cx.drawImage(photo, 0, 0, w, h);
+    const d = cx.getImageData(0, 0, w, h).data, L = new Float32Array(n);
+    for (let p = 0, i = 0; p < n; p++, i += 4) L[p] = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+    // stretch contrast between the 1st and 99th percentile, then blur
+    const raw = new Uint32Array(256); for (let p = 0; p < n; p++) raw[(L[p] * 255) | 0]++;
+    let lo = 0, hi = 255, acc = 0;
+    while (lo < 255 && (acc += raw[lo]) < n * 0.01) lo++;
+    acc = 0; while (hi > 0 && (acc += raw[hi]) < n * 0.01) hi--;
+    const span = Math.max(1, hi - lo) / 255, base = lo / 255;
+    for (let p = 0; p < n; p++) L[p] = Math.min(1, Math.max(0, (L[p] - base) / span));
+    const B = gauss(L, w, h, STENCIL.blur), M = gauss(B, w, h, STENCIL.local), hist = new Uint32Array(256);
+    // local contrast: push each pixel away from its neighborhood so features survive the threshold
+    for (let p = 0; p < n; p++) B[p] = Math.min(1, Math.max(0, B[p] + (B[p] - M[p]) * STENCIL.detail));
+    for (let p = 0; p < n; p++) hist[Math.min(255, (B[p] * 255) | 0)]++;
+    const t = otsu(hist, n) + STENCIL.bias;
+    let m = new Uint8Array(n);
+    for (let p = 0; p < n; p++) m[p] = B[p] < t ? 1 : 0;
+    // majority filter twice: smooths ragged contours and kills specks
+    for (let k = 0; k < 2; k++) {
+      const f = boxBlur(Float32Array.from(m), w, h, STENCIL.majority);
+      for (let p = 0; p < n; p++) m[p] = f[p] > 0.5 ? 1 : 0;
+    }
+    const min = Math.round(n * STENCIL.minArea);
+    dropIslands(m, w, h, 1, min);
+    dropIslands(m, w, h, 0, min);
+    return { m, w, h };
+  }
+
+  // mask → W × H canvas in two colours. Scaled up smoothly, blurred and re-thresholded so
+  // the contours are round curves rather than stair steps. aa = soft edge (screen) or hard (cutter).
+  function renderStencil({ m, w, h }, W, H, dark, light, aa) {
+    const small = mk(w, h), sc = small.getContext('2d'), id = sc.createImageData(w, h);
+    for (let p = 0; p < m.length; p++) { const v = m[p] ? 0 : 255; id.data[p * 4] = id.data[p * 4 + 1] = id.data[p * 4 + 2] = v; id.data[p * 4 + 3] = 255; }
+    sc.putImageData(id, 0, 0);
+    const out = mk(W, H), oc = out.getContext('2d', { willReadFrequently: true });
+    oc.imageSmoothingQuality = 'high'; oc.drawImage(small, 0, 0, W, H);
+    const img = oc.getImageData(0, 0, W, H), d = img.data, f = new Float32Array(W * H);
+    for (let p = 0; p < f.length; p++) f[p] = d[p * 4] / 255;
+    const F = gauss(f, W, H, Math.max(1, Math.round(STENCIL.edge * W / w)));
+    const e = aa ? 0.08 : 0;
+    for (let p = 0, i = 0; p < F.length; p++, i += 4) {
+      const a = aa ? Math.min(1, Math.max(0, (F[p] - 0.5 + e) / (2 * e))) : F[p] >= 0.5 ? 1 : 0;   // 1 = light
+      for (let c = 0; c < 3; c++) d[i + c] = dark[c] + (light[c] - dark[c]) * a;
+      d[i + 3] = 255;
+    }
+    oc.putImageData(img, 0, 0);
+    return out;
+  }
+  const lutAt = (tone, v) => { const l = LUTS[tone], i = Math.round(v * 255) * 3; return [l[i], l[i + 1], l[i + 2]]; };
 
   // an uneven, hand-brushed rectangle with streaks off its edges
   function brushMask(w, h, inset, amp, streaks) {
@@ -216,7 +363,7 @@
     cancelAnimationFrame(raf);
     const tick = () => {
       if (state.source && drawCover(lctx, state.source, live.width, live.height, state.mirror)) {
-        tonePixels(lctx, live.width, live.height, state.tone, liveBlot, 0.08);
+        tonePixels(lctx, live.width, live.height, state.tone, liveBlot, 0.035, BEAUTY.strength);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -251,8 +398,8 @@
 
     const W = 960, H = 1200, cap = mk(W, H), cc = cap.getContext('2d', { willReadFrequently: true });
     drawCover(cc, state.source, W, H, state.mirror);
-    tonePixels(cc, W, H, state.tone, blotField(W, H), 0.07);
-    state.print = makePrint(cap, state.tone);
+    state.mask = stencilMask(cap);
+    state.print = makePrint(renderStencil(state.mask, W, H, lutAt(state.tone, 0.12), lutAt(state.tone, 0.97), true), state.tone);
     state.printTone = state.tone;
 
     await wait(500);
@@ -426,6 +573,14 @@
     regMarks(c);
     return cv;
   }
+  // pure black / white stencil for the laser cutter, sitting exactly where the photo is on the front
+  function renderCut() {
+    const cv = mk(PW, PH), c = cv.getContext('2d'); paper(c, true);
+    const pr = state.print, s = 1080 / pr.height, mg = (pr.width - 960) / 2 * s;
+    const x = Math.round(70 + mg), y = Math.round((PH - 1080) / 2 + mg);
+    c.drawImage(renderStencil(state.mask, Math.round(960 * s), Math.round(1200 * s), [0, 0, 0], [255, 255, 255], false), x, y);
+    return cv;
+  }
   function renderAcid(d) {
     const cv = mk(PW, PH), c = cv.getContext('2d'); paper(c, true);
     messageBlock(c, d, '#000');
@@ -439,7 +594,7 @@
       msg: msgI.value.trim(), to: toI.value.trim(), from: fromI.value.trim(), font: fontOf(),
       date: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }).toLowerCase(),
     };
-    state.files = { front: renderFront(d), back: renderBack(d), acid: renderAcid(d) };
+    state.files = { front: renderFront(d), back: renderBack(d), acid: renderAcid(d), stencil: renderCut() };
     $('#frontImg').src = state.files.front.toDataURL('image/png');
     const fin = $('#backFinal');
     clearTimeout(fin._soak); fin.classList.remove('soaked'); fin.classList.add('ink-hidden');
@@ -461,7 +616,7 @@
   });
   $$('[data-dl]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.dl, cv = state.files[k]; if (!cv) return;
-    const names = { front: 'front', back: 'back', acid: 'message-acid-layer' };
+    const names = { front: 'front', back: 'back', acid: 'message-acid-layer', stencil: 'stencil-cut' };
     cv.toBlob(blob => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = `pea-booth-${state.no}-${names[k]}.png`;
