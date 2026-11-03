@@ -1010,3 +1010,43 @@ body { font-size: 15.5px; line-height: 1.65; }
 .tag-sub { font-family: var(--sans); font-size: .62em; letter-spacing: .3em; text-transform: uppercase; color: var(--ink); opacity: .55; }
 .enter-tag:hover, .enter-tag:focus-visible { background: var(--grain), linear-gradient(160deg, rgba(255, 255, 255, .74), rgba(240, 238, 246, .6)); }
 .enter-tag:hover .tag-script, .enter-tag:focus-visible .tag-script { opacity: 1; }
+
+/* titles: a softer, more legible script painted in translucent watercolor, like the pink script lines */
+:root { --title: 'Allura', 'Pinyon Script', cursive; }
+.display, .display-s, .write-head h1, .ritual h2, .how h2 {
+  font-family: var(--title); font-weight: 400; line-height: 1.2;
+  background:
+    radial-gradient(ellipse 30% 60% at 18% 40%, rgba(214, 92, 168, .55), transparent 70%),
+    radial-gradient(ellipse 26% 70% at 62% 60%, rgba(122, 86, 200, .8), transparent 70%),
+    radial-gradient(ellipse 34% 60% at 88% 30%, rgba(236, 120, 180, .45), transparent 70%),
+    radial-gradient(ellipse 40% 80% at 40% 20%, rgba(62, 102, 196, .95), transparent 75%),
+    linear-gradient(100deg, #1f3f8f, #3d3a9a 45%, #24508f 70%, #353892);
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  filter: url(#watercolor-thin);
+  padding: .05em .2em;
+}
+.display .hi, .display-s em, .write-head h1 em {
+  color: transparent !important;
+  background: linear-gradient(100deg, #3f6fd0, #7a5ad8 55%, #c65aa8);
+  -webkit-background-clip: text; background-clip: text;
+}
+.tone-blue :where(.display, .display-s), .tone-blue .display, .tone-blue .display-s {
+  background:
+    radial-gradient(ellipse 30% 60% at 20% 40%, rgba(196, 170, 255, .9), transparent 70%),
+    radial-gradient(ellipse 30% 70% at 70% 60%, rgba(255, 150, 205, .95), transparent 70%),
+    linear-gradient(100deg, #ffd6ea, #ffb3d9 40%, #f7c6ff 70%, #ffc9e2);
+  -webkit-background-clip: text; background-clip: text;
+  filter: url(#watercolor-thin-light);
+}
+.tone-blue .display .hi, .tone-blue .display-s em { background: linear-gradient(100deg, #ffc2de, #f0b8ff); -webkit-background-clip: text; background-clip: text; }
+.display { font-size: clamp(42px, 4.8vw, 64px); }
+.ch-head .display, .pr-title { font-size: clamp(40px, 4.4vw, 58px); }
+.display-s { font-size: clamp(32px, 2.8vw, 38px); }
+.write-head h1 { font-size: clamp(44px, 5vw, 64px); }
+.ritual h2 { font-size: 40px; }
+.insight .display-s { background: none; color: #fff4f9 !important; filter: none; font-family: var(--serif); }
+.insight .display-s em { background: none; color: var(--pink-hi) !important; }
+
+/* the doorway only blooms when the Step inside sign is hovered */
+.door-hit:hover .door-glow, .door-hit:focus-visible .door-glow { --bloom-r: 0%; opacity: 0; }
+.photo-booth:has(.enter-tag:hover) .door-glow, .photo-booth:has(.enter-tag:focus-visible) .door-glow { --bloom-r: 95%; opacity: .7; }
