@@ -1099,3 +1099,7 @@ body { font-size: 15.5px; line-height: 1.65; }
   filter: url(#watercolor-thin-light) drop-shadow(0 0 .5px rgba(255, 170, 215, .6));
 }
 .tone-blue .display .hi, .tone-blue .display-s em { background: linear-gradient(100deg, #ffe0f0, #ffb0d8); -webkit-background-clip: text; background-clip: text; }
+
+/* selecting text works like acid on pea tea: the words blush pink over a pale blue wash */
+::selection { color: #d6438f; -webkit-text-fill-color: #d6438f; background: rgba(111, 149, 209, .28); }
+.tone-blue ::selection { color: #ff7cc0; -webkit-text-fill-color: #ff7cc0; background: rgba(255, 244, 249, .3); }
