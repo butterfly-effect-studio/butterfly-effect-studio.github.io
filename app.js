@@ -679,7 +679,7 @@
     const img = c.getImageData(0, 0, W, H), d = img.data, n = W * H, cov = new Float32Array(n);
     for (let p = 0; p < n; p++) cov[p] = d[p * 4 + 3] / 255;
     const soft = gauss(cov, W, H, 5), big = blotField(W, H), mid = blotField(W, H, 23, 29);
-    const pale = [255, 196, 224], deep = [238, 92, 164];
+    const pale = [246, 204, 222], deep = [220, 112, 164];
     for (let p = 0, i = 0; p < n; p++, i += 4) {
       if (!cov[p]) continue;
       const edge = Math.max(0, cov[p] - soft[p]) * 1.6;
