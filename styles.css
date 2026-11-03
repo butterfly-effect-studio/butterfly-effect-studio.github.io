@@ -706,12 +706,14 @@ body::after { /* film grain over everything, never blocks clicks */
   padding-top: clamp(90px, 13vh, 150px); padding-bottom: clamp(90px, 13vh, 150px); margin-bottom: clamp(90px, 13vh, 150px);
   color: var(--pink);
   background:
-    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(20,40,70,.05) 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse 60% 50% at 18% 15%, rgba(255,255,255,.16), transparent),
-    radial-gradient(ellipse 50% 60% at 85% 85%, rgba(30,50,90,.16), transparent),
-    var(--grain), var(--grain),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, transparent 1px 2px, rgba(10,25,60,.06) 2px 3px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 2px, rgba(10,25,60,.05) 2px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='21'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 9 -6.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1  0 0 0 0 .13  0 0 0 0 .22  0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045 .007' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='12'/%3E%3CfeColorMatrix values='0 0 0 0 .08  0 0 0 0 .14  0 0 0 0 .3  0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E"),
     var(--band);
+  background-size: auto, auto, 300px, 260px, 700px, 520px, auto;
 }
 /* :where() keeps these low-priority so cards placed on a band (like the framed question) keep their own ink */
 .tone-blue :where(p, li, .cap, .num, .display, .display-s, h2, h3, figcaption, .note-hand, .script, .words) { color: var(--pink); }
@@ -773,3 +775,25 @@ body::after { /* film grain over everything, never blocks clicks */
 .gallery .photo.wide img { aspect-ratio: auto; object-fit: contain; }
 .gallery.wide-first .photo:nth-child(even), .gallery.wide-last .photo:nth-child(even) { margin-top: 0; }
 .gallery.wide-first, .gallery.wide-last { align-items: center; }
+
+/* ───────── quieter captions ───────── */
+.cap { font-size: 8.5px; letter-spacing: .22em; }
+.photo figcaption, .samples figcaption, .review figcaption, .cutout figcaption { font-size: 8px; letter-spacing: .2em; }
+.topbar .cap, .link-cap { font-size: 9px; }
+.kicker, .ch-head .cap, .invite > .cap, .sec-head .cap:first-child, .ritual-3 .num, .in-kicker { font-size: 13px; }
+
+/* ───────── cut-out objects, floating on paper ───────── */
+.cutout { margin: 0; text-align: center; }
+.cutout img { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 18px rgba(28, 35, 51, .16)) drop-shadow(0 2px 3px rgba(28, 35, 51, .12)); }
+.cutout figcaption { margin-top: 16px; color: var(--muted); }
+.hero-cut { width: min(100%, 760px); margin: -10px auto 64px; }
+.pr-hero-photo.cutout img { aspect-ratio: auto; object-fit: contain; filter: drop-shadow(0 18px 24px rgba(28, 35, 51, .2)); }
+.tone-blue .cutout img { filter: drop-shadow(0 16px 22px rgba(10, 20, 50, .35)); }
+.split-body .cutout { align-self: center; }
+.gallery .cutout img { aspect-ratio: auto; }
+
+/* chemistry gallery: two landscape photos around one portrait, equal heights */
+.gallery.mixed { grid-template-columns: 5fr 3fr 5fr; align-items: center; }
+.gallery.mixed .photo:nth-child(even) { margin-top: 0; }
+@media (max-width: 760px) { .gallery.mixed { grid-template-columns: 1fr; } }
+.facts li { padding: 12px 0; }
