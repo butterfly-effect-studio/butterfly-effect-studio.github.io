@@ -1103,3 +1103,18 @@ body { font-size: 15.5px; line-height: 1.65; }
 /* selecting text works like acid on pea tea: the words blush pink over a pale blue wash */
 ::selection { color: #d6438f; -webkit-text-fill-color: #d6438f; background: rgba(111, 149, 209, .28); }
 .tone-blue ::selection { color: #ff7cc0; -webkit-text-fill-color: #ff7cc0; background: rgba(255, 244, 249, .3); }
+
+/* doorway bloom: a smaller grey-blue wash that spreads outward like pigment on wet paper */
+.door-glow {
+  inset: 14% 10% 18%;
+  background:
+    radial-gradient(ellipse 46% 38% at 44% 42%, rgba(132, 152, 170, .75), transparent 70%),
+    radial-gradient(ellipse 34% 30% at 60% 62%, rgba(104, 126, 148, .6), transparent 72%),
+    radial-gradient(ellipse 62% 56% at 48% 50%, rgba(150, 168, 184, .5), transparent 78%);
+  transform: scale(.55); transform-origin: 46% 46%;
+  filter: url(#bleed) blur(5px);
+  transition: --bloom-r 2.2s cubic-bezier(.16, .7, .3, 1), transform 2.4s cubic-bezier(.16, .7, .3, 1), filter 2.4s ease, opacity 1s ease;
+}
+.photo-booth:has(.enter-tag:hover) .door-glow, .photo-booth:has(.enter-tag:focus-visible) .door-glow {
+  --bloom-r: 90%; opacity: .75; transform: scale(1); filter: url(#bleed) blur(2px);
+}
