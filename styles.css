@@ -122,9 +122,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .enter-tag::before { content: ''; position: absolute; left: 1.05em; bottom: 50%; width: 1px; height: var(--string, 60px); background: #efe9dc; transform: rotate(5deg); transform-origin: bottom; }
 .enter-tag:hover, .enter-tag:focus-visible { transform: translate(-50%, -50%) rotate(0deg) scale(1.06); outline: none; }
 .enter-tag:hover .cap, .enter-tag:focus-visible .cap { color: var(--ink); }
-.hero-cap { position: absolute; bottom: 22px; z-index: 3; margin: 0; color: var(--ink-deep); }
-.hero-cap.l { left: var(--gutter); }
-.hero-cap.r { right: var(--gutter); }
 .booth-caption { margin: 10px 0 0; text-align: center; font-family: var(--type); font-size: 12px; color: var(--muted); }
 .photo-booth.loading #boothCanvas { background: var(--paper-2); }
 
@@ -901,3 +898,55 @@ body::after { /* film grain over everything, never blocks clicks */
 
 /* readable text on blue bands */
 .tone-blue .next-list li { color: var(--pink); }
+
+/* ───────── quiet pass: smaller type, fewer words, more paper ───────── */
+body { font-size: 15.5px; line-height: 1.65; }
+.display { font-size: clamp(26px, 3.1vw, 40px); line-height: 1.15; }
+.display-s { font-size: clamp(19px, 1.7vw, 22px); }
+.ch-head .display, .pr-title { font-size: clamp(24px, 2.7vw, 34px); }
+.lede, .ritual-3 p, .teaser p, .prose p, .flower-text > p:not(.cap), .card-steps p:not(.cap), .proto p:not(.cap), .roman li, .write-head .sub, .how { font-size: 15.5px; }
+.note-hand, .ritual-3 .note-hand { font-size: 23px; }
+.kicker, .ch-head .cap, .invite > .cap, .sec-head .cap:first-child, .ritual-3 .num, .in-kicker { font-size: 12px; }
+.closing .script, .next .script { font-size: clamp(42px, 5.6vw, 72px); }
+.pr-script { font-size: clamp(58px, 8.5vw, 112px); bottom: -46px; }
+.write-head h1 { font-size: clamp(26px, 3.2vw, 38px); }
+.ritual h2 { font-size: 22px; }
+.o-q { font-size: clamp(18px, 2vw, 24px); }
+.review blockquote { font-size: 17px; }
+.review.big blockquote { font-size: 19px; }
+.review.hand blockquote, .words-card blockquote { font-size: 21px !important; }
+.words { font-size: clamp(28px, 3.2vw, 38px); }
+.words .big { font-size: clamp(36px, 4.4vw, 52px); }
+.insight .display-s { font-size: clamp(18px, 1.9vw, 22px); }
+.next-list li { font-size: 16px; }
+.carries em { font-size: 16px; }
+.pin .pl { font-size: 21px; }
+
+/* more breathing room */
+.invite { max-width: 620px; padding: clamp(140px, 22vh, 240px) 0 clamp(120px, 18vh, 200px); }
+.invite .lede { margin-top: 28px; }
+.ritual-3 { gap: clamp(36px, 6vw, 96px); }
+.ritual-3 p { margin-top: 10px; }
+.ritual-3 .display-s { margin-top: 30px; }
+.collection, .teaser, .chapter { padding-bottom: clamp(140px, 22vh, 240px); }
+.sec-head { grid-template-columns: 1fr; justify-items: center; padding-top: 0; border-top: 0; margin-bottom: 30px; }
+.teaser { padding-top: 0; border-top: 0; }
+.teaser .display { margin-bottom: 36px; }
+.tone-blue { padding-top: clamp(120px, 18vh, 200px); padding-bottom: clamp(120px, 18vh, 200px); margin-bottom: clamp(140px, 22vh, 240px); }
+.closing { padding-top: clamp(110px, 16vh, 180px); }
+.ch-head { margin-bottom: clamp(64px, 10vh, 110px); }
+.ch-head .cap { margin-bottom: 14px; }
+.pr-hero { margin-bottom: clamp(140px, 22vh, 240px); }
+.pr-title { max-width: 560px; }
+.flower-text { max-width: 360px; }
+.carries { margin-top: clamp(90px, 14vh, 150px); }
+.carries li { padding: 28px 24px 8px; }
+.lanes { margin-top: 72px; }
+.insight { border-top: 0; padding-top: 0; max-width: 520px; }
+.chem .split-body { margin-bottom: 110px; }
+.card-steps { margin-bottom: 0; }
+.write-head { margin: 64px auto 80px; }
+.write-head h1 { margin-bottom: 14px; }
+.ritual { margin-top: 110px; padding-top: 56px; }
+.again { margin-top: 72px; }
+.booth-in { padding-top: 24px; }

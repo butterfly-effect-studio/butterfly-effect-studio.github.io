@@ -112,48 +112,37 @@
         <button class="door-hit" id="curtainBtn" type="button" aria-label="Pull the curtain and step inside"><span class="door-glow"></span></button>
         <button class="enter-tag" id="enterBtn" type="button"><span class="cap">Step inside</span></button>
       </div>
-      <p class="hero-cap l cap">One photograph · one hidden note</p>
-      <p class="hero-cap r cap">Scroll <span aria-hidden="true">↓</span></p>
     </div>
 
     <div class="landing">
 
       <section class="invite">
-        <p class="cap">An invitation</p>
-        <h1 class="display">A photograph you can hold, and a note that only appears once it is <em class="hi">steeped<svg aria-hidden="true"><use href="#scribble"/></svg></em>.</h1>
-        <p class="lede">One portrait on paper. One note in invisible ink, revealed with butterfly pea tea.</p>
+        <h1 class="display">A photograph, and a note that appears only once it is <em class="hi">steeped<svg aria-hidden="true"><use href="#scribble"/></svg></em>.</h1>
+        <p class="lede">Invisible ink, revealed with butterfly pea tea.</p>
         <svg class="pm-mark" aria-hidden="true"><use href="#postmark"/></svg>
       </section>
 
       <section class="ritual-3 tone-blue" aria-label="How it works">
         <article>
           <div class="stamp-wrap" style="--tilt:-3deg"><div class="stamp"><img src="img/keepsakes/08.webp" alt="" loading="lazy"></div></div>
-          <p class="num">i.</p>
           <h2 class="display-s">Sit for one photograph</h2>
-          <p>Behind the curtain, three seconds, one pose.</p>
           <p class="note-hand">just one, make it count</p>
         </article>
         <article>
           <div class="stamp-wrap" style="--tilt:2deg"><div class="stamp"><img src="img/keepsakes/06.webp" alt="" loading="lazy"></div></div>
-          <p class="num">ii.</p>
           <h2 class="display-s">Write in invisible ink</h2>
-          <p>Printed in clear acid. The card arrives blank.</p>
-          <p class="note-hand">they won't see it, yet</p>
+          <p>The card arrives blank.</p>
         </article>
         <article>
           <div class="stamp-wrap" style="--tilt:-1.5deg"><div class="stamp"><img src="img/keepsakes/02.webp" alt="" loading="lazy"></div></div>
-          <p class="num">iii.</p>
           <h2 class="display-s">Steep to reveal</h2>
-          <p>Pea tea turns the paper blue, the words <span class="bloom">pink</span>.</p>
-          <p class="note-hand">pH does the rest</p>
+          <p>The words bloom <span class="bloom">pink</span>.</p>
         </article>
       </section>
 
       <section class="collection">
         <header class="sec-head">
-          <p class="cap">The collection</p>
           <h2 class="display">Featured <em class="hi">keepsakes</em></h2>
-          <p class="cap scroll-hint">Scroll the line <span aria-hidden="true">→</span></p>
         </header>
         <div class="line-wrap">
           <ul class="samples" id="samples"></ul>
@@ -163,9 +152,7 @@
       <section class="teaser">
         <figure class="photo tilt-l"><img src="img/process/social-1.jpg" alt="Classmates’ hands painting acids onto pea-dyed paper" loading="lazy"></figure>
         <div>
-          <p class="cap">Field notes</p>
           <h2 class="display">How it <em class="hi">developed</em></h2>
-          <p>Research, chemistry and prototypes behind the booth.</p>
           <button class="btn ghost" type="button" data-go="process">Read the process</button>
         </div>
       </section>
@@ -177,7 +164,6 @@
 
       <footer class="foot">
         <span class="cap">Pea Booth © 2026</span>
-        <span class="cap">Made with butterfly pea flower</span>
         <a class="cap" href="#" id="toTop">Back to top ↑</a>
       </footer>
     </div>
@@ -186,12 +172,10 @@
   <!-- ───────────── 2. inside the booth ───────────── -->
   <section class="scene" id="inside" aria-label="Inside the booth">
     <div class="booth-in">
-      <p class="cap in-kicker">Step one · the photograph</p>
-
       <div class="panel">
         <span class="rivet tl"></span><span class="rivet tr"></span><span class="rivet bl"></span><span class="rivet br"></span>
 
-        <div class="maker-plate"><span>Pea Booth</span><i>Photographs · one pose · steeped to reveal</i></div>
+        <div class="maker-plate"><span>Pea Booth</span><i>Photographs</i></div>
 
         <div class="panel-grid">
           <div class="cam-col">
@@ -223,9 +207,9 @@
               <span class="tape" aria-hidden="true"></span>
               <p class="ci-head">Instructions</p>
               <ol>
-                <li>Choose a tone. The lamp shows your choice.</li>
-                <li>Press the button and hold still. Three seconds, one photograph.</li>
-                <li>Wait for your print, then write the hidden note.</li>
+                <li>Choose a tone.</li>
+                <li>Press and hold still.</li>
+                <li>Write your hidden note.</li>
               </ol>
               <p class="ci-foot">— the management</p>
             </div>
@@ -261,9 +245,8 @@
   <section class="scene" id="write" aria-label="Write your message">
     <div class="write">
       <div class="write-head">
-        <p class="kicker">step two · the back of the card</p>
-        <h1>Write it in ink nobody can see yet</h1>
-        <p class="sub">Your message gets printed in clear acidic ink. It stays invisible until the card meets butterfly pea tea.</p>
+        <h1>Write in invisible ink</h1>
+        <p class="sub">It appears only in butterfly pea tea.</p>
       </div>
 
       <div class="write-grid">
@@ -318,9 +301,8 @@
   <section class="scene" id="keep" aria-label="Your postcard">
     <div class="keep">
       <div class="write-head">
-        <p class="kicker">step three · your keepsake</p>
-        <h1>Here's your postcard</h1>
-        <p class="sub">Tap the card to flip it over. Soak the back to see what the person you send it to will see.</p>
+        <h1>Your postcard</h1>
+        <p class="sub">Tap to flip.</p>
       </div>
 
       <div class="card3d" id="card3d" tabindex="0" role="button" aria-label="Flip postcard">
@@ -349,20 +331,20 @@
         <div class="ritual-col">
           <h2>print files</h2>
           <ul class="dl">
-            <li><button class="link" data-dl="front">front.png</button><span>photo side, regular ink</span></li>
-            <li><button class="link" data-dl="back">back.png</button><span>address side, regular ink</span></li>
-            <li><button class="link" data-dl="acid">message-acid-layer.png</button><span>print this one with the acidic ink, on top of the back</span></li>
+            <li><button class="link" data-dl="front">front.png</button><span>regular ink</span></li>
+            <li><button class="link" data-dl="back">back.png</button><span>regular ink</span></li>
+            <li><button class="link" data-dl="acid">message-acid-layer.png</button><span>acidic ink, over the back</span></li>
           </ul>
-          <p class="note">All three are 6 × 4 in at 300 dpi. The corner crosses help you line up the acid pass with the back.</p>
+          <p class="note">6 × 4 in, 300 dpi. Align the corner crosses.</p>
           <button class="btn ghost" id="printBtn" type="button">print all</button>
         </div>
         <div class="ritual-col">
           <h2>how it reveals</h2>
           <ol class="ritual-steps">
-            <li>Print the front and back with ordinary ink.</li>
-            <li>Run the back through again with the acidic ink. It dries clear.</li>
-            <li>Post it. The card just looks like it has nothing written on it.</li>
-            <li>They brew butterfly pea tea and soak or brush the card. The paper stains blue and the acid letters turn pink.</li>
+            <li>Print front and back.</li>
+            <li>Print the back again in acidic ink.</li>
+            <li>Post it. It looks blank.</li>
+            <li>Soak in pea tea. The words turn pink.</li>
           </ol>
         </div>
       </div>
@@ -377,21 +359,18 @@
       <!-- title sheet -->
       <article class="sheet pr-hero">
         <span class="corner tl cap">Field notes</span>
-        <span class="corner tr cap">Clitoria ternatea</span>
+        <span class="corner tr cap">2026</span>
         <span class="corner bl cap">Ashley · Chamonix · Christian</span>
-        <span class="corner br cap">Food design · 2026</span>
         <div class="pr-hero-art">
           <figure class="pr-hero-photo cutout"><img src="img/process/cut/steeping.png" alt="Dried butterfly pea flowers steeping in a strainer over a bowl of blue tea"></figure>
-          <p class="vert cap">steeped · strained · tested</p>
           <p class="pr-script wc" aria-hidden="true">the making of</p>
         </div>
-        <h1 class="display pr-title">How a cup of blue tea became a postcard that <em class="hi">keeps a secret</em>.</h1>
+        <h1 class="display pr-title">Blue tea, a postcard that <em class="hi">keeps a secret</em>.</h1>
       </article>
 
       <!-- I. the flower -->
       <section class="chapter flower">
         <header class="ch-head">
-          <p class="num">i.</p>
           <p class="cap">The flower</p>
           <h2 class="display">A blue that carries <em class="hi">memory</em></h2>
         </header>
@@ -411,19 +390,19 @@
             <figcaption class="cap"><i class="key"></i> Where butterfly pea is grown, brewed and dyed with</figcaption>
           </figure>
           <div class="flower-text">
-            <p class="cap">Clitoria ternatea · South &amp; Southeast Asia</p>
-            <p>For centuries, butterfly pea has been steeped, eaten and dyed with across South and Southeast Asia. In Thailand it is poured as a blue tea that blushes pink with lime. In Malaysian and Peranakan kitchens it colors rice and sweets made for prayer and remembrance. Ayurveda keeps it as a gentle tonic for memory and calm.</p>
-            <figure class="cutout small-cut"><img src="img/process/cut/ingredients.png" alt="Dried butterfly pea flowers, lemons and a strainer" loading="lazy"><figcaption class="cap">What we brewed with, week one</figcaption></figure>
+            <p class="cap">Clitoria ternatea</p>
+            <p>For centuries, a tea, a food dye and a tonic for memory across South and Southeast Asia.</p>
+            <figure class="cutout small-cut"><img src="img/process/cut/ingredients.png" alt="Dried butterfly pea flowers, lemons and a strainer" loading="lazy"></figure>
           </div>
         </div>
 
         <div class="carries">
-          <p class="cap carries-head">What it has always meant <span aria-hidden="true">→</span> what it becomes in Pea Booth</p>
+          <p class="cap carries-head">What it carries</p>
           <ul>
-            <li><span class="cap">Memory</span><b>Kept for remembrance.</b><em>So the card is made to be kept.</em></li>
-            <li><span class="cap">Calm</span><b>Taken as a soothing tonic.</b><em>So the reveal is slow, steeped by hand.</em></li>
-            <li><span class="cap">Ritual</span><b>Poured for prayer and offering.</b><em>So opening the card becomes a small ritual.</em></li>
-            <li><span class="cap">Color</span><b>A natural blue that answers to acid.</b><em>So the flower itself is our ink.</em></li>
+            <li><span class="cap">Memory</span><em>A card made to be kept.</em></li>
+            <li><span class="cap">Calm</span><em>A slow reveal, steeped by hand.</em></li>
+            <li><span class="cap">Ritual</span><em>Opening it becomes a ritual.</em></li>
+            <li><span class="cap">Color</span><em>The flower is the ink.</em></li>
           </ul>
         </div>
       </section>
@@ -432,7 +411,6 @@
       <section class="chapter center tone-blue">
         <div class="ornate">
           <span class="cap o-left">The guiding question</span>
-          <span class="cap o-right">Issued from the studio</span>
           <p class="o-q">How can the pH-reactive color of butterfly pea become an experience of <em>sensory relief</em>?</p>
         </div>
         <div class="lanes">
@@ -446,11 +424,10 @@
       <!-- III. kitchen-table chemistry -->
       <section class="chapter">
         <header class="ch-head">
-          <p class="num">ii.</p>
           <p class="cap">Kitchen-table chemistry</p>
-          <h2 class="display">Lemon, vinegar, baking soda, and <em class="hi">pure tea</em></h2>
+          <h2 class="display">Lemon, soda and <em class="hi">pure tea</em></h2>
         </header>
-        <figure class="cutout hero-cut"><img src="img/process/cut/ph-jars.png" alt="Six clear glasses of butterfly pea tea, from deep blue to pale pink as lemon juice is added" loading="lazy"><figcaption class="cap">Blue to magenta, one drop at a time</figcaption></figure>
+        <figure class="cutout hero-cut"><img src="img/process/cut/ph-jars.png" alt="Six clear glasses of butterfly pea tea, from deep blue to pale pink as lemon juice is added" loading="lazy"></figure>
         <div class="gallery mixed">
           <figure class="photo wide"><img src="img/process/ph-cups.jpg" alt="Six glasses seen from above, blue through magenta to pale pink, with handwritten notes on lemon juice amounts" loading="lazy"><figcaption class="cap">0 to 10 parts lemon</figcaption></figure>
           <figure class="photo"><img src="img/process/swatches.jpg" alt="Paper painted with blue, violet and green tea washes" loading="lazy"><figcaption class="cap">Swatches</figcaption></figure>
@@ -479,7 +456,6 @@
       <!-- IV. your turn -->
       <section class="chapter tone-blue">
         <header class="ch-head">
-          <p class="num">iii.</p>
           <p class="cap">Your turn</p>
           <h2 class="display">We handed our classmates a brush</h2>
         </header>
@@ -492,15 +468,13 @@
           <span>cool</span><span>beautiful</span><span>zen</span><span>therapeutic</span><span class="big">“I want to keep it”</span>
         </div>
         <div class="insight">
-          <p class="cap">The turning point</p>
-          <p class="display-s">They wanted to <em>keep</em> what they made. So the experiment became a keepsake: a postcard with a message that waits.</p>
+          <p class="display-s">They wanted to <em>keep</em> it. So it became a keepsake.</p>
         </div>
       </section>
 
       <!-- V. kind words -->
       <section class="chapter">
         <header class="ch-head">
-          <p class="num">iv.</p>
           <p class="cap">Kind words</p>
           <h2 class="display">What people <em class="hi">said</em></h2>
         </header>
@@ -549,7 +523,6 @@
       <!-- VI. prototypes -->
       <section class="chapter">
         <header class="ch-head">
-          <p class="num">v.</p>
           <p class="cap">Prototypes</p>
           <h2 class="display">Material, then <em class="hi">experience</em></h2>
         </header>
@@ -560,7 +533,7 @@
               <figure class="photo"><img src="img/process/material-1.jpg" alt="Two rabbit prints, one labelled BPF" loading="lazy"></figure>
             </div>
             <p class="cap col-cap">Material</p>
-            <p>Stamps on dyed and white paper, layered by hand.</p>
+            <p>Stamps on dyed paper.</p>
           </div>
           <div class="proto-exp">
             <div class="gallery g2 wide-last">
@@ -568,7 +541,7 @@
               <figure class="photo wide"><img src="img/process/letter-reaction.jpg" alt="The hand-drawn portrait a friend received" loading="lazy"></figure>
             </div>
             <p class="cap col-cap">Experience</p>
-            <p>A surprise letter with a drawing of the recipient inside. Theirs alone.</p>
+            <p>A surprise letter, theirs alone.</p>
           </div>
         </div>
       </section>
@@ -576,14 +549,12 @@
       <!-- VII. why it works -->
       <section class="chapter chem" id="chemistry">
         <header class="ch-head">
-          <p class="num">vi.</p>
           <p class="cap">Why it works</p>
           <h2 class="display">The chemistry of a <em class="hi">hidden note</em></h2>
         </header>
         <div class="split-body">
           <div class="prose">
-            <p>The blue comes from <strong>ternatins</strong>, pigments that change shape with pH.</p>
-            <p>Neutral reads blue. Acid turns it violet, then pink. A base pushes it to green.</p>
+            <p><strong>Ternatins</strong> read blue at neutral, violet then pink in acid, green in base.</p>
           </div>
           <div class="ph">
             <div class="ph-bar" role="img" aria-label="Color of butterfly pea tea across pH 2 to 12: pink, magenta, violet, blue, teal, green, yellow"></div>
@@ -601,17 +572,17 @@
           <li>
             <div class="mini-card plain"><span class="ghost">dear june</span></div>
             <p class="cap">01 · Print</p>
-            <p>Clear citric acid ink. Invisible on dry paper.</p>
+            <p>Clear citric acid ink.</p>
           </li>
           <li>
             <div class="mini-card brush"><span class="ghost">dear june</span></div>
             <p class="cap">02 · Steep</p>
-            <p>Brush or dip the card in pea tea.</p>
+            <p>Brush or dip in pea tea.</p>
           </li>
           <li>
             <div class="mini-card bloom"><span>dear june</span></div>
             <p class="cap">03 · Bloom</p>
-            <p>Where the acid sits, the words turn pink.</p>
+            <p>The words turn pink.</p>
           </li>
         </ol>
       </section>
@@ -621,9 +592,9 @@
         <p class="cap">What comes next</p>
         <p class="script wc">a full postcard set</p>
         <ul class="next-list">
-          <li>Card, ink, stamps and packaging as one set</li>
-          <li>Stronger ink, tested for printing</li>
-          <li>This website, where the message is written</li>
+          <li>Card, ink, stamps, packaging</li>
+          <li>Print-ready ink</li>
+          <li>This website</li>
         </ul>
         <button class="btn" type="button" data-go="inside">Try the booth</button>
       </section>

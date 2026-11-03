@@ -494,7 +494,7 @@
       <span class="pin"></span>
       <figure>
         <img src="img/keepsakes/${n}.webp" width="${w}" height="${h}" loading="lazy" alt="Featured keepsake: ${cap}">
-        <figcaption>No. ${n} — ${cap}</figcaption>
+        <figcaption>No. ${n}</figcaption>
       </figure>
     </li>`).join('');
 
