@@ -609,8 +609,36 @@ body[data-scene="inside"] .topbar .cap, body[data-scene="inside"] .brand, body[d
 .card-steps p:not(.cap) { margin: 0; font-size: 16px; color: rgba(28, 35, 51, .78); }
 .mini-card { position: relative; aspect-ratio: 3 / 2; display: grid; place-items: center; overflow: hidden; background: #f6f1e6 var(--grain); box-shadow: 0 10px 24px rgba(28, 35, 51, .14), 0 1px 2px rgba(0,0,0,.06); font-family: var(--hand); font-size: clamp(26px, 2.6vw, 34px); }
 .mini-card .ghost { color: rgba(196, 186, 160, .35); }
-.mini-card.brush { background: linear-gradient(105deg, #4f73c4 0 48%, rgba(79, 115, 196, .55) 54%, #f6f1e6 62%) , #f6f1e6; }
-.mini-card.brush .ghost { background: linear-gradient(105deg, #e98ac0 0 48%, rgba(196, 186, 160, .35) 56%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* the tea blooming outward across the card: pooled pigment, cauliflower blooms, a darker drying ring */
+.mini-card.brush {
+  --bloom-shape:
+    radial-gradient(ellipse 50% 78% at 20% 52%, #000 0 52%, rgba(0,0,0,.75) 64%, transparent 80%),
+    radial-gradient(ellipse 24% 30% at 50% 30%, rgba(0,0,0,.75), transparent 72%),
+    radial-gradient(ellipse 22% 26% at 47% 76%, rgba(0,0,0,.65), transparent 72%),
+    radial-gradient(ellipse 13% 16% at 64% 54%, rgba(0,0,0,.45), transparent 72%),
+    radial-gradient(ellipse 9% 11% at 73% 34%, rgba(0,0,0,.3), transparent 72%);
+}
+.mini-card.brush::before { /* the wash */
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 50% 78% at 20% 52%, transparent 60%, rgba(34, 62, 140, .4) 66%, transparent 72%),
+    radial-gradient(ellipse 24% 30% at 50% 30%, transparent 55%, rgba(34, 62, 140, .3) 66%, transparent 74%),
+    radial-gradient(ellipse 40% 55% at 12% 22%, rgba(118, 88, 190, .45), transparent 70%),
+    radial-gradient(ellipse 30% 40% at 30% 80%, rgba(56, 92, 180, .5), transparent 70%),
+    linear-gradient(#4b6fc2, #4b6fc2);
+  -webkit-mask-image: var(--bloom-shape); mask-image: var(--bloom-shape);
+  filter: url(#bleed) blur(.4px);
+  opacity: .92;
+}
+.mini-card.brush .ghost {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 1;
+  color: rgba(196, 186, 160, .35);
+}
+.mini-card.brush .ghost::after { /* the pink bloom, only where the tea has reached */
+  content: 'dear june'; position: absolute; inset: 0; display: grid; place-items: center;
+  color: #f08cc3;
+  -webkit-mask-image: var(--bloom-shape); mask-image: var(--bloom-shape);
+}
 .mini-card.bloom { background: radial-gradient(ellipse at 30% 30%, #5b7fcc, #3c62b8 60%, #33539f); color: #f59ccb; text-shadow: 0 0 .5px rgba(150, 30, 100, .5); }
 .fine { max-width: 720px; margin: 0 auto; padding: 30px 34px; border: 1px solid var(--line); }
 .fine .cap { margin: 0 0 12px; color: var(--ink); }
