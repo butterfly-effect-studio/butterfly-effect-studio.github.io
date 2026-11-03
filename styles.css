@@ -1077,3 +1077,25 @@ body { font-size: 15.5px; line-height: 1.65; }
   font-family: var(--sans); font-weight: 500; font-size: 1.15em; letter-spacing: .24em; margin-right: -.24em;
   color: #23272e; text-shadow: 0 1px 0 rgba(255, 255, 255, .65), 0 -1px 0 rgba(20, 24, 30, .2);
 }
+
+/* titles on paper: indigo watercolor only, light and dark washes, no pink */
+.display, .display-s, .write-head h1, .ritual h2, .how h2 {
+  background:
+    radial-gradient(ellipse 30% 60% at 18% 40%, rgba(96, 124, 204, .7), transparent 70%),
+    radial-gradient(ellipse 26% 70% at 62% 60%, rgba(26, 40, 110, .75), transparent 70%),
+    radial-gradient(ellipse 34% 60% at 88% 30%, rgba(110, 140, 214, .6), transparent 70%),
+    radial-gradient(ellipse 40% 80% at 40% 20%, rgba(36, 58, 150, .9), transparent 75%),
+    linear-gradient(100deg, #1d2c78, #34499e 45%, #22357f 70%, #3b56a8);
+  -webkit-background-clip: text; background-clip: text;
+}
+.display .hi, .display-s em, .write-head h1 em { background: linear-gradient(100deg, #3a5fc4, #5a7dd2 55%, #2f4fb0); -webkit-background-clip: text; background-clip: text; }
+/* titles on the blue bands: brighter, denser pink so they read */
+.tone-blue :where(.display, .display-s), .tone-blue .display, .tone-blue .display-s {
+  background:
+    radial-gradient(ellipse 30% 60% at 20% 40%, rgba(255, 196, 228, .95), transparent 70%),
+    radial-gradient(ellipse 30% 70% at 70% 60%, rgba(255, 140, 200, .95), transparent 70%),
+    linear-gradient(100deg, #ffd0e8, #ffa3d2 40%, #ffbfe0 70%, #ff9fcf);
+  -webkit-background-clip: text; background-clip: text;
+  filter: url(#watercolor-thin-light) drop-shadow(0 0 .5px rgba(255, 170, 215, .6));
+}
+.tone-blue .display .hi, .tone-blue .display-s em { background: linear-gradient(100deg, #ffe0f0, #ffb0d8); -webkit-background-clip: text; background-clip: text; }
