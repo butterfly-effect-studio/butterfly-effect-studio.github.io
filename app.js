@@ -135,11 +135,16 @@
     blur: 1,          // pre-threshold blur (3 box passes); bigger = rounder, simpler shapes
     detail: 2.4,      // local contrast boost; higher pulls eyes, brows, lips out of the skin
     local: 13,        // neighborhood radius for that boost (≈ the size of an eye socket)
+    fine: 2.2,        // second, fine-scale boost for eye detail: lids, iris, catchlight
+    fineR: 3,         // neighborhood radius for the fine boost (≈ an iris)
     bias: -0.05,      // added to the auto (Otsu) threshold, -0.15…0.15; + = more blue
     majority: 1,      // radius of the majority filter that cleans ragged edges
-    minArea: 0.0002,  // holes smaller than this share of the image are filled in (≈ 1 mm)
+    cleanPasses: 1,   // how many times it runs; more = smoother but loses thin lid lines
+    minArea: 0.00013, // holes smaller than this share of the image are filled in (≈ 0.7 mm; keeps eye whites)
     minPiece: 0.0003, // loose dark bits smaller than this are dropped; bigger ones get a bridge
     bridgeMm: 0.8,    // bridge width that ties loose pieces back to the sheet
+    alongAxis: 4,     // how strongly bridges leave elongated shapes (lips, eyes) along their length
+    skinCost: 12,     // extra cost for bridging across lit skin, so bridges keep to hair and shadow
     photoMm: 64,      // printed width of the photo on the 6 × 4 in card, to convert mm → px
     edge: 1,          // contour smoothing when scaling up, in working pixels
   };
@@ -176,23 +181,26 @@
 
   // keep the stencil in one piece. The dark material is held together by the frame round the photo;
   // every dark island floating in a light area (pupils, nostrils, lips) is tied to it by a bridge.
-  // Bridges take the cheapest route through the shading (Dijkstra, light pixels cost more the
-  // lighter they are), so they run along creases and shadows instead of in straight lines.
-  function bridgeIslands(m, w, h, tone, t, bw) {
-    const n = m.length, comp = new Int32Array(n).fill(-1), stack = new Int32Array(n), joined = [];
+  // Each island gets its own cheapest-path search (Dijkstra) to dark that is already held:
+  //  - light pixels cost more the lighter they are, and lit skin costs extra, so bridges keep to
+  //    shadows and hair instead of crossing cheeks or chin;
+  //  - leaving across an elongated island's long axis costs extra, so lips continue out of the
+  //    mouth corners and eyes out of their corners, rather than hanging down like a moustache.
+  function bridgeIslands(m, w, h, tone, t, skin, bw) {
+    const n = m.length, comp = new Int32Array(n).fill(-1), stack = new Int32Array(n), held = [], isles = [];
     for (let s = 0; s < n; s++) {
       if (!m[s] || comp[s] >= 0) continue;
-      const id = joined.length; let top = 0, edge = false;
+      const id = held.length, px = []; let top = 0, edge = false;
       stack[top++] = s; comp[s] = id;
       while (top) {
-        const p = stack[--top], x = p % w, y = (p / w) | 0;
+        const p = stack[--top], x = p % w, y = (p / w) | 0; px.push(p);
         if (!x || !y || x === w - 1 || y === h - 1) edge = true;
         for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) if (q >= 0 && q < n && m[q] && comp[q] < 0) { comp[q] = id; stack[top++] = q; }
       }
-      joined.push(edge ? 1 : 0);
+      held.push(edge ? 1 : 0);
+      if (!edge) isles.push({ id, px });
     }
-    let left = joined.filter(j => !j).length;
-    if (!left) return;
+    if (!isles.length) return;
     // binary heap of (cost, pixel)
     let hk = new Float32Array(1 << 16), hv = new Int32Array(1 << 16), hn = 0;
     const push = (k, v) => {
@@ -206,24 +214,50 @@
       for (;;) { let c = i * 2 + 1; if (c >= hn) break; if (c + 1 < hn && hk[c + 1] < hk[c]) c++; if (hk[c] >= k) break; hk[i] = hk[c]; hv[i] = hv[c]; i = c; }
       hk[i] = k; hv[i] = last; return v;
     };
-    const dist = new Float32Array(n).fill(Infinity), from = new Int32Array(n).fill(-1), done = new Uint8Array(n), paths = [];
-    for (let p = 0; p < n; p++) if (m[p] && joined[comp[p]]) { dist[p] = 0; push(0, p); }
-    const step = (q, len) => (m[q] ? 0 : len * (0.15 + 8 * Math.max(0, tone[q] - t)));
-    while (hn && left) {
-      const p = pop(); if (done[p]) continue; done[p] = 1;
-      if (m[p] && !joined[comp[p]]) {
-        joined[comp[p]] = 1; left--;
-        const path = []; for (let k = from[p]; k >= 0 && !m[k]; k = from[k]) path.push(k);
-        paths.push(path);
+    const dist = new Float32Array(n), from = new Int32Array(n), gen = new Int32Array(n);
+    const paths = [];
+    isles.sort((a, b) => b.px.length - a.px.length);
+    isles.forEach((isle, g) => {
+      if (held[isle.id]) return;
+      g += 1;
+      // shape of the island: centre and long axis (principal component)
+      let cx = 0, cy = 0, sxx = 0, syy = 0, sxy = 0;
+      for (const p of isle.px) { cx += p % w; cy += (p / w) | 0; }
+      cx /= isle.px.length; cy /= isle.px.length;
+      for (const p of isle.px) { const dx = p % w - cx, dy = ((p / w) | 0) - cy; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+      const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy), ax = Math.cos(ang), ay = Math.sin(ang);
+      const tr = sxx + syy, det = sxx * syy - sxy * sxy, l1 = tr / 2 + Math.sqrt(Math.max(0, tr * tr / 4 - det)), l2 = tr - l1;
+      const aniso = STENCIL.alongAxis * Math.min(1, Math.max(0, (Math.sqrt(l1 / Math.max(l2, 1e-6)) - 1.2) / 1.5));
+      hn = 0;
+      for (const p of isle.px) { gen[p] = g; dist[p] = 0; from[p] = -1; push(0, p); }
+      let end = -1;
+      while (hn) {
+        const p = pop(), dp = dist[p];
+        if (m[p] && comp[p] >= 0 && held[comp[p]]) { end = p; break; }
+        const x = p % w, y = (p / w) | 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          if ((!dx && !dy) || x + dx < 0 || x + dx >= w || y + dy < 0 || y + dy >= h) continue;
+          const q = p + dy * w + dx, len = dx && dy ? 1.414 : 1;
+          let c = 0;
+          if (!m[q]) {
+            const u = Math.max(0, tone[q] - t) / (1 - t);
+            const vx = x + dx - cx, vy = y + dy - cy, r = Math.hypot(vx, vy) || 1;
+            const across = Math.abs(vx * ay - vy * ax) / r;   // 0 = along the long axis, 1 = straight across
+            c = len * (0.15 + 10 * u * u + STENCIL.skinCost * skin[q] * u) * (1 + aniso * across);
+          }
+          const nd = dp + c;
+          if (gen[q] !== g || nd < dist[q]) { gen[q] = g; dist[q] = nd; from[q] = p; push(nd, q); }
+        }
       }
-      const x = p % w, y = (p / w) | 0;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        if ((!dx && !dy) || x + dx < 0 || x + dx >= w || y + dy < 0 || y + dy >= h) continue;
-        const q = p + dy * w + dx; if (done[q]) continue;
-        const nd = dist[p] + step(q, dx && dy ? 1.414 : 1);
-        if (nd < dist[q]) { dist[q] = nd; from[q] = p; push(nd, q); }
+      if (end < 0) return;
+      const path = [];
+      for (let k = end; k >= 0; k = from[k]) {
+        if (!m[k]) path.push(k);
+        else if (comp[k] >= 0) held[comp[k]] = 1;   // islands the path ran through are held now too
       }
-    }
+      held[isle.id] = 1;
+      paths.push(path);
+    });
     // draw each bridge as a smoothed curve of disks
     const r = Math.max(1, bw / 2), R = Math.ceil(r);
     for (const path of paths) {
@@ -245,8 +279,12 @@
     const w = STENCIL.work, h = Math.round(w * photo.height / photo.width), n = w * h;
     const c = mk(w, h), cx = c.getContext('2d', { willReadFrequently: true });
     cx.imageSmoothingQuality = 'high'; cx.drawImage(photo, 0, 0, w, h);
-    const d = cx.getImageData(0, 0, w, h).data, L = new Float32Array(n);
-    for (let p = 0, i = 0; p < n; p++, i += 4) L[p] = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+    const d = cx.getImageData(0, 0, w, h).data, L = new Float32Array(n), S = new Float32Array(n);
+    for (let p = 0, i = 0; p < n; p++, i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      L[p] = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      S[p] = r > 95 && g > 40 && b > 20 && r > g && r > b && r - g > 15 ? 1 : 0;
+    }
     // stretch contrast between the 1st and 99th percentile, then blur
     const raw = new Uint32Array(256); for (let p = 0; p < n; p++) raw[(L[p] * 255) | 0]++;
     let lo = 0, hi = 255, acc = 0;
@@ -254,9 +292,10 @@
     acc = 0; while (hi > 0 && (acc += raw[hi]) < n * 0.01) hi--;
     const span = Math.max(1, hi - lo) / 255, base = lo / 255;
     for (let p = 0; p < n; p++) L[p] = Math.min(1, Math.max(0, (L[p] - base) / span));
-    const B = gauss(L, w, h, STENCIL.blur), M = gauss(B, w, h, STENCIL.local), hist = new Uint32Array(256);
-    // local contrast: push each pixel away from its neighborhood so features survive the threshold
-    for (let p = 0; p < n; p++) B[p] = Math.min(1, Math.max(0, B[p] + (B[p] - M[p]) * STENCIL.detail));
+    const B = gauss(L, w, h, STENCIL.blur), M = gauss(B, w, h, STENCIL.local), F = gauss(B, w, h, STENCIL.fineR), hist = new Uint32Array(256);
+    // local contrast: push each pixel away from its neighborhood so features survive the threshold.
+    // Two scales: eye sockets, brows and lips, then the fine pass for lids, irises and catchlights.
+    for (let p = 0; p < n; p++) B[p] = Math.min(1, Math.max(0, B[p] + (B[p] - M[p]) * STENCIL.detail + (B[p] - F[p]) * STENCIL.fine));
     for (let p = 0; p < n; p++) hist[Math.min(255, (B[p] * 255) | 0)]++;
     const t = otsu(hist, n) + STENCIL.bias;
     let m = new Uint8Array(n);
@@ -264,14 +303,14 @@
     // a dark frame round the edge: the stencil's border, which holds every piece that reaches it
     for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) m[k * w + x] = m[(h - 1 - k) * w + x] = 1;
     for (let y = 0; y < h; y++) for (let k = 0; k < 3; k++) m[y * w + k] = m[y * w + w - 1 - k] = 1;
-    // majority filter twice: smooths ragged contours and kills specks
-    for (let k = 0; k < 2; k++) {
+    // majority filter: smooths ragged contours and kills specks
+    for (let k = 0; k < STENCIL.cleanPasses; k++) {
       const f = boxBlur(Float32Array.from(m), w, h, STENCIL.majority);
       for (let p = 0; p < n; p++) m[p] = f[p] > 0.5 ? 1 : 0;
     }
     dropIslands(m, w, h, 0, Math.round(n * STENCIL.minArea));
     dropIslands(m, w, h, 1, Math.round(n * STENCIL.minPiece));
-    bridgeIslands(m, w, h, B, t, STENCIL.bridgeMm * w / STENCIL.photoMm);
+    bridgeIslands(m, w, h, B, t, gauss(S, w, h, 2), STENCIL.bridgeMm * w / STENCIL.photoMm);
     return { m, w, h };
   }
 
