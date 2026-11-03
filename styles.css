@@ -1118,3 +1118,22 @@ body { font-size: 15.5px; line-height: 1.65; }
 .photo-booth:has(.enter-tag:hover) .door-glow, .photo-booth:has(.enter-tag:focus-visible) .door-glow {
   --bloom-r: 90%; opacity: .75; transform: scale(1); filter: url(#bleed) blur(2px);
 }
+
+/* ink drop: hovering the sign lets a grey-blue drop bleed out from the sign itself,
+   staining the booth photograph underneath (multiply), with a darker drying rim at the edge */
+@property --ink-r { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.door-glow { display: none; }
+.pb-frame::before {
+  --ink-r: 0%;
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(circle at var(--tx, 60%) var(--ty, 45%), transparent calc(var(--ink-r) * .72), rgba(52, 76, 106, .55) calc(var(--ink-r) * .92), rgba(52, 76, 106, .22) calc(var(--ink-r) * .98), transparent var(--ink-r)),
+    radial-gradient(circle at var(--tx, 60%) var(--ty, 45%), rgba(84, 110, 140, .6), rgba(106, 130, 158, .46) calc(var(--ink-r) * .55), rgba(124, 146, 170, .36) calc(var(--ink-r) * .9), transparent var(--ink-r));
+  mix-blend-mode: multiply;
+  filter: url(#bleed) blur(2.5px);
+  transition: --ink-r 3.2s cubic-bezier(.12, .7, .25, 1), opacity .8s ease;
+}
+.photo-booth:has(.enter-tag:hover) .pb-frame::before, .photo-booth:has(.enter-tag:focus-visible) .pb-frame::before { --ink-r: 17%; opacity: 1; }
+
+/* the sign plate, a little taller */
+.enter-tag { padding: 1.4em 1.4em 1.35em; }
