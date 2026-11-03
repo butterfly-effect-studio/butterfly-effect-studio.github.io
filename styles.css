@@ -950,3 +950,19 @@ body { font-size: 15.5px; line-height: 1.65; }
 .ritual { margin-top: 110px; padding-top: 56px; }
 .again { margin-top: 72px; }
 .booth-in { padding-top: 24px; }
+
+/* ───────── titles in the copperplate script, painted like the watercolor lines ───────── */
+.display, .display-s, .write-head h1, .ritual h2, .how h2 {
+  font-family: var(--script); font-style: normal; font-weight: 400; letter-spacing: 0;
+  filter: url(#watercolor);
+}
+.display { font-size: clamp(36px, 4.2vw, 56px); line-height: 1.25; }
+.ch-head .display, .pr-title { font-size: clamp(34px, 3.8vw, 50px); }
+.display-s { font-size: clamp(28px, 2.4vw, 32px); line-height: 1.25; }
+.write-head h1 { font-size: clamp(38px, 4.4vw, 56px); line-height: 1.2; }
+.ritual h2 { font-size: 34px; }
+.display .hi, .display-s em { font-style: normal; }
+.tone-blue :where(.display, .display-s) { filter: url(#watercolor-light); }
+.prose p + p { margin-top: 0; }
+/* the turning-point line stays a readable sentence */
+.insight .display-s { font-family: var(--serif); font-style: italic; filter: none; font-size: clamp(18px, 1.9vw, 22px); }
