@@ -766,3 +766,10 @@ body::after { /* film grain over everything, never blocks clicks */
   -webkit-background-clip: text; background-clip: text;
   filter: url(#watercolor-light);
 }
+
+/* galleries pairing a full landscape photo with a portrait one, sized to equal heights */
+.gallery.wide-first { grid-template-columns: 5fr 3fr; }
+.gallery.wide-last { grid-template-columns: 4fr 7fr; }
+.gallery .photo.wide img { aspect-ratio: auto; object-fit: contain; }
+.gallery.wide-first .photo:nth-child(even), .gallery.wide-last .photo:nth-child(even) { margin-top: 0; }
+.gallery.wide-first, .gallery.wide-last { align-items: center; }
