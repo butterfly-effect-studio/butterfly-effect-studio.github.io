@@ -476,7 +476,6 @@
   });
 
   /* ───────────── how it works ───────────── */
-  $('#howBtn').addEventListener('click', () => $('#howDialog').showModal());
   $('#toTop').addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
   /* ───────────── featured keepsakes on the line ───────────── */
