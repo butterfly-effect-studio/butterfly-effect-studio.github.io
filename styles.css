@@ -1190,3 +1190,6 @@ body { font-size: 15.5px; line-height: 1.65; }
   filter: url(#bleed) blur(7px);
 }
 .photo-booth:has(.enter-tag:hover) .pb-frame::before, .photo-booth:has(.enter-tag:focus-visible) .pb-frame::before { --ink-r: 6%; }
+
+/* real paper surface over both faces of the postcard, cream, tea blue and pink alike */
+.card3d .face::after { content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: var(--paper-weave) center / cover; mix-blend-mode: overlay; opacity: .75; }

@@ -422,6 +422,22 @@
       document.documentElement.style.setProperty('--metal', `url(${c.toDataURL('image/jpeg', 0.9)})`);
     };
     metal.src = 'img/panel-metal.jpg';
+    // the postcard's paper surface: a photo of woven paper, turned to neutral grey so it can be
+    // blended over the card. Mid grey changes nothing; darker and lighter carry the grain.
+    const weave = new Image();
+    weave.onload = () => {
+      const sx = 22, sy = 40, sw = 692, sh = 461;   // the top panel, clear of the frame and the seam
+      const c = mk(sw, sh), x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(weave, sx, sy, sw, sh, 0, 0, sw, sh);
+      const img = x.getImageData(0, 0, sw, sh), d = img.data;
+      let mean = 0;
+      for (let i = 0; i < d.length; i += 4) mean += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+      mean /= sw * sh;
+      for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = 128 + (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] - mean) * 1.4;
+      x.putImageData(img, 0, 0);
+      document.documentElement.style.setProperty('--paper-weave', `url(${c.toDataURL('image/jpeg', 0.92)})`);
+    };
+    weave.src = 'img/tex/paper-weave.webp';
   })();
   function show(id) {
     $$('.scene').forEach(s => s.classList.toggle('active', s.id === id));
