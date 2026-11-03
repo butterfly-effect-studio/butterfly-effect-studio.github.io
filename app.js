@@ -144,12 +144,23 @@
       const c = mk(tex.width * 2, tex.height), x = c.getContext('2d');
       x.drawImage(tex, 0, 0);
       x.translate(tex.width * 2, 0); x.scale(-1, 1); x.drawImage(tex, 0, 0);
-      wipe.style.setProperty('--curtain-tex', `url(${c.toDataURL('image/jpeg', 0.9)})`);
+      document.documentElement.style.setProperty('--curtain-tex', `url(${c.toDataURL('image/jpeg', 0.9)})`);
     };
     tex.src = 'img/curtain.jpg';
+    // the booth's painted metal, mirrored 2 × 2 so it tiles without seams
+    const metal = new Image();
+    metal.onload = () => {
+      const w = metal.width, h = metal.height, c = mk(w * 2, h * 2), x = c.getContext('2d');
+      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        x.save(); x.translate(sx < 0 ? w * 2 : 0, sy < 0 ? h * 2 : 0); x.scale(sx, sy); x.drawImage(metal, 0, 0); x.restore();
+      }
+      document.documentElement.style.setProperty('--metal', `url(${c.toDataURL('image/jpeg', 0.9)})`);
+    };
+    metal.src = 'img/panel-metal.jpg';
   })();
   function show(id) {
     $$('.scene').forEach(s => s.classList.toggle('active', s.id === id));
+    document.body.dataset.scene = id;
     window.scrollTo(0, 0);
     if (id === 'inside') startCamera(); else stopCamera();
   }

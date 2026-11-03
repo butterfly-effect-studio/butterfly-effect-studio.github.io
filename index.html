@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Caveat:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Courier+Prime:ital@0;1&family=Jost:wght@300;400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-scene="outside">
 
 <!-- shared SVG filters: watercolor bleed + hand-drawn wobble -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -142,54 +142,72 @@
 
   <!-- ───────────── 2. inside the booth ───────────── -->
   <section class="scene" id="inside" aria-label="Inside the booth">
-    <div class="inside">
-      <div class="write-head">
-        <p class="kicker">step one · the photograph</p>
-        <h1>Look into the glass</h1>
-      </div>
-      <div class="screen-row">
-        <p class="eye-level hand" aria-hidden="true">eye<br>level <span class="arrow">⟶</span></p>
-        <div class="screen sketch">
-          <div class="screen-inner">
-            <canvas id="live" width="480" height="600" aria-label="Live camera preview"></canvas>
-            <div class="screen-msg" id="screenMsg">
-              <p class="hand big">waking the camera…</p>
-              <p class="small">allow camera access when your browser asks</p>
+    <div class="booth-in">
+      <p class="cap in-kicker">Step one · the photograph</p>
+
+      <div class="panel">
+        <span class="rivet tl"></span><span class="rivet tr"></span><span class="rivet bl"></span><span class="rivet br"></span>
+
+        <div class="maker-plate"><span>Pea Booth</span><i>Studio · Butterfly Pea · No. 001</i></div>
+
+        <div class="panel-grid">
+          <div class="cam-col">
+            <div class="lens" aria-hidden="true"><i></i></div>
+            <p class="engrave">look here</p>
+            <div class="bezel">
+              <div class="screen-inner">
+                <canvas id="live" width="480" height="600" aria-label="Live camera preview"></canvas>
+                <div class="screen-msg" id="screenMsg">
+                  <p class="big">waking the camera…</p>
+                  <p class="small">allow camera access when your browser asks</p>
+                </div>
+                <div class="count" id="count" aria-live="assertive"></div>
+                <div class="flash" id="flash"></div>
+                <span class="glass" aria-hidden="true"></span>
+              </div>
             </div>
-            <div class="count" id="count" aria-live="assertive"></div>
-            <div class="flash" id="flash"></div>
-          </div>
-        </div>
-        <div class="price sketch-round hand" aria-hidden="true">free<br>=<br>1 pic</div>
-      </div>
 
-      <fieldset class="tone-switch" id="toneSwitch">
-        <legend class="sr-only">Print tone</legend>
-        <label><input type="radio" name="tone" value="cyano" checked><span>cyanotype</span></label>
-        <label><input type="radio" name="tone" value="pea"><span>pea blue</span></label>
-        <label><input type="radio" name="tone" value="bloom"><span>acid bloom</span></label>
-      </fieldset>
-
-      <div class="console">
-        <ol class="steps sketch">
-          <li><b>1</b><span>Pick a tone with the switch. Cyanotype blue, pea-flower violet, or the pink of pea tea in acid.</span></li>
-          <li><b>2</b><span>Press the round button and hold still. You get three seconds and one photo.</span></li>
-          <li><b>3</b><span>Wait for your print to come out of the slot, then write the hidden message.</span></li>
-        </ol>
-        <div class="machine sketch">
-          <p class="machine-label">snap</p>
-          <button class="snap" id="snapBtn" type="button" disabled aria-label="Take photo"><span class="led" id="led"></span></button>
-          <label class="upload">
-            <input type="file" accept="image/*" id="uploadInput">
-            <span>no camera? use a photo</span>
-          </label>
-          <div class="slot-real" aria-hidden="true"></div>
-          <div class="tray" id="tray">
-            <img id="printImg" alt="Your print">
+            <fieldset class="jewels" id="toneSwitch">
+              <legend class="engrave">tone</legend>
+              <label><input type="radio" name="tone" value="cyano" checked><span class="jewel" style="--j:#3d72d6"></span><span class="engrave">cyanotype</span></label>
+              <label><input type="radio" name="tone" value="pea"><span class="jewel" style="--j:#7a5ad8"></span><span class="engrave">pea blue</span></label>
+              <label><input type="radio" name="tone" value="bloom"><span class="jewel" style="--j:#e0559e"></span><span class="engrave">acid bloom</span></label>
+            </fieldset>
           </div>
-          <div class="print-actions" id="printActions">
-            <button class="btn ghost" id="retakeBtn" type="button">retake</button>
-            <button class="btn" id="toWriteBtn" type="button">write a message →</button>
+
+          <div class="ctrl-col">
+            <div class="card-instr">
+              <span class="tape" aria-hidden="true"></span>
+              <p class="ci-head">Instructions</p>
+              <ol>
+                <li>Choose a tone. The lamp shows your choice.</li>
+                <li>Press the button and hold still. Three seconds, one photograph.</li>
+                <li>Wait for your print, then write the hidden note.</li>
+              </ol>
+              <p class="ci-foot">— the management</p>
+            </div>
+
+            <div class="press">
+              <span class="ready" id="led" aria-hidden="true"></span>
+              <p class="engrave">ready</p>
+              <button class="snap" id="snapBtn" type="button" disabled aria-label="Take photo"><span></span></button>
+              <p class="engrave">press</p>
+            </div>
+
+            <label class="upload">
+              <input type="file" accept="image/*" id="uploadInput">
+              <span>no camera? use a photo</span>
+            </label>
+
+            <p class="engrave slot-label">your print</p>
+            <div class="slot-real" aria-hidden="true"><i></i></div>
+            <div class="tray" id="tray">
+              <img id="printImg" alt="Your print">
+            </div>
+            <div class="print-actions" id="printActions">
+              <button class="btn ghost" id="retakeBtn" type="button">Retake</button>
+              <button class="btn" id="toWriteBtn" type="button">Write a message</button>
+            </div>
           </div>
         </div>
       </div>
