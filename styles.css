@@ -826,3 +826,13 @@ body::after { /* film grain over everything, never blocks clicks */
 .ritual-3.tone-blue .note-hand, .ritual-3.tone-blue .num { color: var(--pink-hi); }
 .ritual-3.tone-blue .display-s { color: var(--pink); }
 .ritual-3.tone-blue .bloom { color: #fff; }
+
+/* ───────── marker handwriting for notes and asides (postcard message keeps its own hand) ───────── */
+:root { --marker: 'Sue Ellen Francisco', 'Caveat', cursive; }
+.note-hand, .ritual-3 .note-hand { font-family: var(--marker); font-size: 29px; line-height: 1; letter-spacing: .01em; }
+.words { font-family: var(--marker); font-size: clamp(38px, 4.6vw, 54px); gap: 6px 30px; }
+.words .big { font-size: clamp(50px, 6.4vw, 76px); }
+.ci-foot { font-family: var(--marker); font-size: 24px; }
+.review.hand blockquote { font-family: var(--marker); font-size: 44px; line-height: .95; }
+.words-card blockquote { font-size: 36px !important; }
+.ph-marks span { font-family: var(--marker); font-size: 23px; }
