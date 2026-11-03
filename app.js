@@ -679,13 +679,15 @@
     const img = c.getImageData(0, 0, W, H), d = img.data, n = W * H, cov = new Float32Array(n);
     for (let p = 0; p < n; p++) cov[p] = d[p * 4 + 3] / 255;
     const soft = gauss(cov, W, H, 5), big = blotField(W, H), mid = blotField(W, H, 23, 29);
-    const pale = [246, 204, 222], deep = [220, 112, 164];
+    // thin pigment lets the indigo through, so it reads violet, not white
+    const thin = [178, 104, 188], body = [246, 184, 214], pool = [228, 128, 178];
     for (let p = 0, i = 0; p < n; p++, i += 4) {
       if (!cov[p]) continue;
-      const edge = Math.max(0, cov[p] - soft[p]) * 1.6;
-      const v = Math.min(1, Math.max(0, 0.5 + big[p] * 0.9 + mid[p] * 0.6 + (Math.random() - 0.5) * 0.08 + edge));
-      for (let k = 0; k < 3; k++) d[i + k] = pale[k] + (deep[k] - pale[k]) * v;
-      d[i + 3] = 255 * cov[p] * (0.66 + 0.32 * v);
+      const edge = Math.min(1, Math.max(0, cov[p] - soft[p]) * 1.6);
+      const v = Math.min(1, Math.max(0, 0.72 + big[p] * 1.0 + mid[p] * 0.55 + (Math.random() - 0.5) * 0.08));
+      const f = v * v * (3 - 2 * v);
+      for (let k = 0; k < 3; k++) { const c = thin[k] + (body[k] - thin[k]) * f; d[i + k] = c + (pool[k] - c) * edge * 0.8; }
+      d[i + 3] = 255 * cov[p] * Math.min(1, 0.48 + 0.5 * f + edge * 0.3);
     }
     c.putImageData(img, 0, 0);
     return cv;
