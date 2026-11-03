@@ -642,7 +642,7 @@ body::after { /* film grain over everything, never blocks clicks */
 .pr-script { font-size: clamp(76px, 12vw, 150px); bottom: -60px; transform: translateX(-50%) rotate(-4deg); }
 /* process photos are graded in the files; keepsake prints and stamps get a matching faded look */
 .photo img, .pr-hero-photo img { filter: none; }
-.samples img, .stamp img { filter: saturate(.62) contrast(.86) sepia(.14) brightness(.96); }
+.samples img, .stamp img { filter: saturate(.82) contrast(.94) sepia(.05) brightness(.98); }
 
 /* the revealed print: textured pea blue, bright pink painted lines */
 .card-back .wash {
