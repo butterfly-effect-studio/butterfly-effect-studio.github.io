@@ -680,14 +680,15 @@
     for (let p = 0; p < n; p++) cov[p] = d[p * 4 + 3] / 255;
     // one pink, laid on at varying opacity so the indigo tea softly shows through where it's thin;
     // the noise is blurred so the wash drifts gently instead of breaking into spots
-    const soft = gauss(cov, W, H, 5), wash = gauss(blotField(W, H, 6, 8), W, H, 24);
-    const pink = [224, 134, 182], pool = [212, 112, 166];
+    const soft = gauss(cov, W, H, 5), wash = gauss(blotField(W, H, 6, 8), W, H, 24), glow = gauss(blotField(W, H, 5, 7), W, H, 28);
+    const pink = [224, 134, 182], pool = [212, 112, 166], light = [240, 162, 202];
     for (let p = 0, i = 0; p < n; p++, i += 4) {
       if (!cov[p]) continue;
       const edge = Math.min(1, Math.max(0, cov[p] - soft[p]) * 1.4);
       const v = Math.min(1, Math.max(0, 0.6 + wash[p] * 1.6 + (Math.random() - 0.5) * 0.04));
-      for (let k = 0; k < 3; k++) d[i + k] = pink[k] + (pool[k] - pink[k]) * edge * 0.6;
-      d[i + 3] = 255 * cov[p] * Math.min(1, 0.6 + 0.34 * v + edge * 0.12);
+      const lift = Math.min(0.55, Math.max(0, glow[p] * 2.4));   // a few softly brighter pools
+      for (let k = 0; k < 3; k++) { const c = pink[k] + (light[k] - pink[k]) * lift; d[i + k] = c + (pool[k] - c) * edge * 0.6; }
+      d[i + 3] = 255 * cov[p] * Math.min(1, 0.6 + 0.34 * v + edge * 0.12 + lift * 0.1);
     }
     c.putImageData(img, 0, 0);
     return cv;
