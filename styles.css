@@ -836,3 +836,26 @@ body::after { /* film grain over everything, never blocks clicks */
 .review.hand blockquote { font-family: var(--marker); font-size: 44px; line-height: .95; }
 .words-card blockquote { font-size: 36px !important; }
 .ph-marks span { font-family: var(--marker); font-size: 23px; }
+
+/* ───────── faint blue watercolor bleeding into the ivory paper ───────── */
+.landing, .process, .write, .keep { position: relative; isolation: isolate; }
+.landing::before, .process::before, .write::before, .keep::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw);
+  background: url("img/tex/wash.jpg") 0 0 / 520px auto repeat;
+  -webkit-mask-image:
+    radial-gradient(ellipse 30vw 260px at 8% 9%, rgba(0,0,0,.9), transparent 70%),
+    radial-gradient(ellipse 22vw 340px at 94% 24%, rgba(0,0,0,.75), transparent 70%),
+    radial-gradient(ellipse 34vw 220px at 18% 47%, rgba(0,0,0,.6), transparent 72%),
+    radial-gradient(ellipse 26vw 300px at 88% 66%, rgba(0,0,0,.8), transparent 70%),
+    radial-gradient(ellipse 30vw 240px at 6% 88%, rgba(0,0,0,.7), transparent 70%);
+          mask-image:
+    radial-gradient(ellipse 30vw 260px at 8% 9%, rgba(0,0,0,.9), transparent 70%),
+    radial-gradient(ellipse 22vw 340px at 94% 24%, rgba(0,0,0,.75), transparent 70%),
+    radial-gradient(ellipse 34vw 220px at 18% 47%, rgba(0,0,0,.6), transparent 72%),
+    radial-gradient(ellipse 26vw 300px at 88% 66%, rgba(0,0,0,.8), transparent 70%),
+    radial-gradient(ellipse 30vw 240px at 6% 88%, rgba(0,0,0,.7), transparent 70%);
+  filter: blur(1.2px) saturate(1.5) hue-rotate(-6deg);
+  mix-blend-mode: multiply; opacity: .55;
+}
+.write::before, .keep::before { opacity: .38; }
