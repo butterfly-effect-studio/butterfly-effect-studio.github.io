@@ -566,12 +566,21 @@ body[data-scene="inside"] .topbar .cap, body[data-scene="inside"] .brand, body[d
 .notes-photo { width: min(220px, 40%); margin: 56px auto 0; }
 .notes-photo figcaption { color: rgba(248, 245, 238, .85); text-align: center; }
 
-.experts { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 40px); }
-@media (max-width: 860px) { .experts { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; } }
-.expert { padding: 34px 30px 30px; background: #fbf9f3; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 18px 40px rgba(28, 35, 51, .08); }
-.expert .cap { margin: 0 0 10px; color: var(--ink); }
-.expert blockquote { margin: 18px 0; padding: 0; font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.35; color: var(--ink-deep); }
-.expert p:last-child { margin: 0; font-size: 16px; color: rgba(28, 35, 51, .72); }
+.reviews { columns: 3 260px; column-gap: clamp(22px, 3vw, 40px); max-width: 1080px; margin: 0 auto; }
+.review {
+  position: relative; break-inside: avoid; margin: 0 0 clamp(22px, 3vw, 40px); padding: 30px 28px 24px;
+  background: #fbf9f3 var(--grain); transform: rotate(var(--tilt, 0deg));
+  box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 16px 34px rgba(28, 35, 51, .1);
+}
+.review.r-tape::before { content: ''; position: absolute; top: -10px; left: 50%; width: 74px; height: 22px; margin-left: -37px; background: rgba(236, 226, 200, .75); transform: rotate(-3deg); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.review .stars { margin: 0 0 12px; font-size: 13px; letter-spacing: .3em; color: var(--pink-hi, #ffa6cf); }
+.review blockquote { margin: 0; font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.4; color: var(--ink-deep); }
+.review.big blockquote { font-size: 24px; }
+.review figcaption { margin-top: 16px; color: var(--muted); font-size: 9.5px; }
+.review.hand { background: #3352a6 var(--grain); }
+.review.hand blockquote { font-family: var(--hand); font-style: normal; font-size: 34px; line-height: 1.1; color: #ff9fcd; filter: url(#paint); }
+.review.hand figcaption { color: rgba(255, 208, 228, .8); }
+.words-card blockquote { font-size: 28px !important; }
 
 .proto { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 90px); }
 .proto p:not(.cap) { margin: 0; color: rgba(28, 35, 51, .82); }
@@ -656,7 +665,7 @@ body::after { /* film grain over everything, never blocks clicks */
 .fonts input { position: absolute; opacity: 0; pointer-events: none; }
 
 /* ───────── alternating bands: paper + indigo, light blue + pink ───────── */
-:root { --band: #86a2c4; --pink: #ffd0e4; --pink-hi: #ffa6cf; }
+:root { --band: #6a87b2; --pink: #ffe6f1; --pink-hi: #ffc2de; }
 .tone-blue {
   position: relative; border-top: 0 !important;
   width: 100vw; margin-left: calc(50% - 50vw); margin-right: 0;
@@ -671,25 +680,24 @@ body::after { /* film grain over everything, never blocks clicks */
     var(--grain), var(--grain),
     var(--band);
 }
-.tone-blue p, .tone-blue li, .tone-blue .cap, .tone-blue .num, .tone-blue .display, .tone-blue .display-s,
-.tone-blue h2, .tone-blue h3, .tone-blue figcaption, .tone-blue .note-hand, .tone-blue .script, .tone-blue .words { color: var(--pink); }
-.tone-blue .ritual-3 p, .tone-blue p:not(.cap):not(.num):not(.script):not(.note-hand) { color: rgba(255, 224, 238, .92); }
-.tone-blue .hi, .tone-blue em, .tone-blue .script, .tone-blue .note-hand, .tone-blue .num, .tone-blue .words .big { color: var(--pink-hi); }
+/* :where() keeps these low-priority so cards placed on a band (like the framed question) keep their own ink */
+.tone-blue :where(p, li, .cap, .num, .display, .display-s, h2, h3, figcaption, .note-hand, .script, .words) { color: var(--pink); }
+.tone-blue :where(p:not(.cap):not(.num):not(.script):not(.note-hand)) { color: #fff4f9; }
+.tone-blue :where(.hi, em, .script, .note-hand, .num, .words .big) { color: var(--pink-hi); }
 .tone-blue .hi svg { color: var(--pink-hi); }
 .tone-blue .bloom { color: #fff; }
 .tone-blue .photo img { background: #f8f5ee; box-shadow: 0 14px 34px rgba(20, 35, 60, .28); }
-.tone-blue .btn { background: var(--pink); border-color: var(--pink); color: #2b3f6b; }
+.tone-blue .btn { background: var(--pink); border-color: var(--pink); color: #263760; }
 .tone-blue .btn:hover { background: #fff; border-color: #fff; }
 .tone-blue .btn.ghost { background: transparent; color: var(--pink); border-color: rgba(255, 208, 228, .6); }
 .tone-blue .insight { border-top-color: rgba(255, 208, 228, .45); }
 .tone-blue .next-list li { border-color: rgba(255, 208, 228, .4); }
-.tone-blue .lanes li { border-color: rgba(255, 208, 228, .35); color: rgba(255, 224, 238, .7); }
-.tone-blue .lanes li.on { border-color: var(--pink); background: var(--pink); color: #2b3f6b; }
+.tone-blue .lanes li { border-color: rgba(255, 230, 241, .5); color: rgba(255, 238, 246, .88); }
+.tone-blue .lanes li.on { border-color: var(--pink); background: var(--pink); color: #263760; }
 .tone-blue .gallery { max-width: 1060px; margin-left: auto; margin-right: auto; }
 .tone-blue .ornate { background: #f4eedf; }
-.tone-blue .ornate .cap, .tone-blue .ornate p.o-no { color: var(--ink-deep); }
-.tone-blue .ornate p.o-q { color: var(--ink-deep); }
-.tone-blue .ornate p.o-q em { color: var(--ink); }
+.tone-blue .ornate .cap, .tone-blue .ornate .o-no, .tone-blue .ornate .o-q { color: var(--ink-deep); }
+.tone-blue .ornate .o-q em { color: var(--ink); }
 .tone-blue .stamp-wrap { filter: drop-shadow(0 8px 14px rgba(20, 35, 60, .3)); }
 .ritual-3.tone-blue { display: grid; }
 @media (max-width: 820px) { .ritual-3.tone-blue { grid-template-columns: 1fr; max-width: none; } .ritual-3.tone-blue article { max-width: 420px; margin: 0 auto; } }
