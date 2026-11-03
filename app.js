@@ -128,7 +128,8 @@
   }
 
   /* ───────────── stencil: a clean two-tone print you could laser-cut ───────────── */
-  // dark (blue / black) is cut away and lets the paint through; light (pink / white) is the paper
+  // dark (blue / black) is the stencil sheet, held together by the frame; light (pink / white) is
+  // cut away, and that is where the acid goes on, so it blooms pink in the tea
   const STENCIL = {
     work: 720,        // working width; all sizes below are in these pixels
     blur: 1,          // pre-threshold blur (3 box passes); bigger = rounder, simpler shapes
@@ -136,9 +137,9 @@
     local: 13,        // neighborhood radius for that boost (≈ the size of an eye socket)
     bias: -0.05,      // added to the auto (Otsu) threshold, -0.15…0.15; + = more blue
     majority: 1,      // radius of the majority filter that cleans ragged edges
-    minArea: 0.0002,  // cut-outs smaller than this share of the image are filled in (≈ 1 mm)
-    minPiece: 0.0006, // loose paper smaller than this is cut away; bigger pieces get a bridge
-    bridgeMm: 0.9,    // bridge width that ties loose paper back to the sheet
+    minArea: 0.0002,  // holes smaller than this share of the image are filled in (≈ 1 mm)
+    minPiece: 0.0003, // loose dark bits smaller than this are dropped; bigger ones get a bridge
+    bridgeMm: 0.8,    // bridge width that ties loose pieces back to the sheet
     photoMm: 64,      // printed width of the photo on the 6 × 4 in card, to convert mm → px
     edge: 1,          // contour smoothing when scaling up, in working pixels
   };
@@ -173,56 +174,68 @@
     }
   }
 
-  // keep the paper in one piece: each paper island that doesn't reach the edge gets a thin bridge
-  // along the shortest path through the cut-away area to paper that does. Repeats for nested islands.
-  function bridgeIslands(m, w, h, bw) {
-    const n = m.length, land = new Uint8Array(n), comp = new Int32Array(n).fill(-1), stack = new Int32Array(n);
-    const nbrs = p => { const x = p % w; return [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]; };
-    // the bridge search may also step diagonally, so bridges run the short way instead of in L shapes
-    const nbrs8 = p => { const x = p % w, l = x > 0, r = x < w - 1;
-      return [l ? p - 1 : -1, r ? p + 1 : -1, p - w, p + w, l ? p - w - 1 : -1, r ? p - w + 1 : -1, l ? p + w - 1 : -1, r ? p + w + 1 : -1]; };
-    const pieces = [];
+  // keep the stencil in one piece. The dark material is held together by the frame round the photo;
+  // every dark island floating in a light area (pupils, nostrils, lips) is tied to it by a bridge.
+  // Bridges take the cheapest route through the shading (Dijkstra, light pixels cost more the
+  // lighter they are), so they run along creases and shadows instead of in straight lines.
+  function bridgeIslands(m, w, h, tone, t, bw) {
+    const n = m.length, comp = new Int32Array(n).fill(-1), stack = new Int32Array(n), joined = [];
     for (let s = 0; s < n; s++) {
-      if (m[s] || comp[s] >= 0) continue;
-      const id = pieces.length, px = []; let top = 0, edge = false;
+      if (!m[s] || comp[s] >= 0) continue;
+      const id = joined.length; let top = 0, edge = false;
       stack[top++] = s; comp[s] = id;
       while (top) {
-        const p = stack[--top], x = p % w, y = (p / w) | 0; px.push(p);
+        const p = stack[--top], x = p % w, y = (p / w) | 0;
         if (!x || !y || x === w - 1 || y === h - 1) edge = true;
-        for (const q of nbrs(p)) if (q >= 0 && q < n && !m[q] && comp[q] < 0) { comp[q] = id; stack[top++] = q; }
+        for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) if (q >= 0 && q < n && m[q] && comp[q] < 0) { comp[q] = id; stack[top++] = q; }
       }
-      pieces.push({ px, edge });
+      joined.push(edge ? 1 : 0);
     }
-    if (!pieces.length) return;
-    if (!pieces.some(c => c.edge)) pieces.reduce((a, b) => (b.px.length > a.px.length ? b : a)).edge = true;
-    const joined = new Uint8Array(pieces.length);
-    pieces.forEach((c, i) => { if (c.edge) { joined[i] = 1; for (const p of c.px) land[p] = 1; } });
-    const r = Math.max(1, bw / 2), r2 = r * r, R = Math.ceil(r);
-    const stamp = p => {
-      const cx = p % w, cy = (p / w) | 0;
-      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
-        const x = cx + dx, y = cy + dy;
-        if (x >= 0 && y >= 0 && x < w && y < h && dx * dx + dy * dy <= r2) { m[y * w + x] = 0; land[y * w + x] = 1; }
-      }
+    let left = joined.filter(j => !j).length;
+    if (!left) return;
+    // binary heap of (cost, pixel)
+    let hk = new Float32Array(1 << 16), hv = new Int32Array(1 << 16), hn = 0;
+    const push = (k, v) => {
+      if (hn === hk.length) { const a = new Float32Array(hn * 2), b = new Int32Array(hn * 2); a.set(hk); b.set(hv); hk = a; hv = b; }
+      let i = hn++;
+      while (i) { const pa = (i - 1) >> 1; if (hk[pa] <= k) break; hk[i] = hk[pa]; hv[i] = hv[pa]; i = pa; }
+      hk[i] = k; hv[i] = v;
     };
-    const from = new Int32Array(n), seen = new Uint8Array(n), q = new Int32Array(n);
-    for (let round = 0; round < 16; round++) {
-      seen.fill(0); let qh = 0, qt = 0;
-      for (let p = 0; p < n; p++) if (land[p]) { seen[p] = 1; from[p] = -1; q[qt++] = p; }
-      const hit = new Map();   // piece → the cut-away pixel next to it that the search reached first
-      while (qh < qt) {
-        const p = q[qh++];
-        for (const t of nbrs8(p)) {
-          if (t < 0 || t >= n || seen[t]) continue;
-          if (m[t]) { seen[t] = 1; from[t] = p; q[qt++] = t; }
-          else if (!land[t] && !joined[comp[t]] && !hit.has(comp[t])) hit.set(comp[t], p);
-        }
+    const pop = () => {
+      const v = hv[0], k = hk[--hn], last = hv[hn]; let i = 0;
+      for (;;) { let c = i * 2 + 1; if (c >= hn) break; if (c + 1 < hn && hk[c + 1] < hk[c]) c++; if (hk[c] >= k) break; hk[i] = hk[c]; hv[i] = hv[c]; i = c; }
+      hk[i] = k; hv[i] = last; return v;
+    };
+    const dist = new Float32Array(n).fill(Infinity), from = new Int32Array(n).fill(-1), done = new Uint8Array(n), paths = [];
+    for (let p = 0; p < n; p++) if (m[p] && joined[comp[p]]) { dist[p] = 0; push(0, p); }
+    const step = (q, len) => (m[q] ? 0 : len * (0.15 + 8 * Math.max(0, tone[q] - t)));
+    while (hn && left) {
+      const p = pop(); if (done[p]) continue; done[p] = 1;
+      if (m[p] && !joined[comp[p]]) {
+        joined[comp[p]] = 1; left--;
+        const path = []; for (let k = from[p]; k >= 0 && !m[k]; k = from[k]) path.push(k);
+        paths.push(path);
       }
-      if (!hit.size) break;
-      for (const [id, p] of hit) {
-        const path = []; for (let k = p; k >= 0; k = from[k]) path.push(k);
-        path.forEach(stamp);
-        joined[id] = 1; for (const t of pieces[id].px) land[t] = 1;
+      const x = p % w, y = (p / w) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if ((!dx && !dy) || x + dx < 0 || x + dx >= w || y + dy < 0 || y + dy >= h) continue;
+        const q = p + dy * w + dx; if (done[q]) continue;
+        const nd = dist[p] + step(q, dx && dy ? 1.414 : 1);
+        if (nd < dist[q]) { dist[q] = nd; from[q] = p; push(nd, q); }
+      }
+    }
+    // draw each bridge as a smoothed curve of disks
+    const r = Math.max(1, bw / 2), R = Math.ceil(r);
+    for (const path of paths) {
+      let pts = path.map(p => [p % w, (p / w) | 0]);
+      for (let k = 0; k < 3; k++) pts = pts.map((pt, i) => {
+        if (!i || i === pts.length - 1) return pt;
+        const a = pts[Math.max(0, i - 2)], b = pts[i - 1], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)];
+        return [(a[0] + b[0] + pt[0] + c[0] + d[0]) / 5, (a[1] + b[1] + pt[1] + c[1] + d[1]) / 5];
+      });
+      for (const [cx, cy] of pts) for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+        const x = Math.round(cx + dx), y = Math.round(cy + dy);
+        if (x >= 0 && y >= 0 && x < w && y < h && (x - cx) ** 2 + (y - cy) ** 2 <= r * r) m[y * w + x] = 1;
       }
     }
   }
@@ -248,14 +261,17 @@
     const t = otsu(hist, n) + STENCIL.bias;
     let m = new Uint8Array(n);
     for (let p = 0; p < n; p++) m[p] = B[p] < t ? 1 : 0;
+    // a dark frame round the edge: the stencil's border, which holds every piece that reaches it
+    for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) m[k * w + x] = m[(h - 1 - k) * w + x] = 1;
+    for (let y = 0; y < h; y++) for (let k = 0; k < 3; k++) m[y * w + k] = m[y * w + w - 1 - k] = 1;
     // majority filter twice: smooths ragged contours and kills specks
     for (let k = 0; k < 2; k++) {
       const f = boxBlur(Float32Array.from(m), w, h, STENCIL.majority);
       for (let p = 0; p < n; p++) m[p] = f[p] > 0.5 ? 1 : 0;
     }
-    dropIslands(m, w, h, 1, Math.round(n * STENCIL.minArea));
-    dropIslands(m, w, h, 0, Math.round(n * STENCIL.minPiece));
-    bridgeIslands(m, w, h, STENCIL.bridgeMm * w / STENCIL.photoMm);
+    dropIslands(m, w, h, 0, Math.round(n * STENCIL.minArea));
+    dropIslands(m, w, h, 1, Math.round(n * STENCIL.minPiece));
+    bridgeIslands(m, w, h, B, t, STENCIL.bridgeMm * w / STENCIL.photoMm);
     return { m, w, h };
   }
 
@@ -279,8 +295,7 @@
     }
     for (let p = 0, i = 0; p < F.length; p++, i += 4) {
       const a = aa ? Math.min(1, Math.max(0, (F[p] - 0.5 + e) / (2 * e))) : F[p] >= 0.5 ? 1 : 0;   // 1 = light
-      for (let c = 0; c < 3; c++) d[i + c] = dark[c] + (light[c] - dark[c]) * a;
-      d[i + 3] = 255;
+      for (let c = 0; c < 4; c++) d[i + c] = (dark[c] ?? 255) + ((light[c] ?? 255) - (dark[c] ?? 255)) * a;
     }
     oc.putImageData(img, 0, 0);
     return out;
@@ -463,7 +478,7 @@
     const W = 960, H = 1200, cap = mk(W, H), cc = cap.getContext('2d', { willReadFrequently: true });
     drawCover(cc, state.source, W, H, state.mirror);
     state.mask = stencilMask(cap);
-    state.print = makePrint(renderStencil(state.mask, W, H, lutAt(state.tone, 0.12), lutAt(state.tone, 0.97), true), state.tone);
+    state.print = makePrint(renderStencil(state.mask, W, H, lutAt(state.tone, 0.12), lutAt(state.tone, 0.9), true), state.tone);
     state.printTone = state.tone;
 
     await wait(500);
@@ -599,18 +614,50 @@
     lines.forEach((l, i) => c.fillText(l, x, y + i * size * 1.22));
   }
 
-  function renderFront(d) {
-    const cv = mk(PW, PH), c = cv.getContext('2d'); paper(c);
-    const pr = state.print, ph = 1080, pw = ph * pr.width / pr.height;
-    c.drawImage(pr, 70, (PH - ph) / 2, pw, ph);
-    const tone = state.printTone, ink = toneColor(tone, 0.22), soft = toneColor(tone, 0.45);
-    const rx = 70 + pw + 70;
-    flower(c, PW - 250, 120, 1.8, toneColor(tone, 0.3), '#f3efe4');
+  // where the photo sits on the front (the print's photo area, without its brushed frame)
+  function photoRect() {
+    const pr = state.print, s = 1080 / pr.height, mg = (pr.width - 960) / 2 * s;
+    return { x: Math.round(70 + mg), y: Math.round((PH - 1080) / 2 + mg), w: Math.round(960 * s), h: Math.round(1200 * s), pw: 1080 * pr.width / pr.height };
+  }
+  // the card after a soak: butterfly pea tea stains the paper blue
+  function teaWash(c) {
+    c.fillStyle = '#3352a6'; c.fillRect(0, 0, PW, PH);
+    for (const [x, y, rr, col] of [[0.25, 0.3, 0.45, 'rgba(255,255,255,.14)'], [0.8, 0.75, 0.55, 'rgba(10,20,60,.3)'], [0.15, 0.85, 0.4, 'rgba(75,58,166,.3)']]) {
+      const g = c.createRadialGradient(x * PW, y * PH, 0, x * PW, y * PH, rr * PW);
+      g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g; c.fillRect(0, 0, PW, PH);
+    }
+    for (let i = 0; i < 40; i++) {
+      c.globalAlpha = rand(0.03, 0.08); c.fillStyle = Math.random() < 0.5 ? '#1b3f96' : '#5866b6';
+      c.beginPath(); c.ellipse(rand(0, PW), rand(0, PH), rand(40, 220), rand(20, 120), rand(0, 3), 0, 7); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  // look: 'ink' = the regular-ink print file, 'ghost' = the card before soaking (the clear acid
+  // portrait barely shows), 'wash' = tea-stained before the acid reacts, 'soaked' = bloomed pink
+  function renderFront(d, look = 'ink') {
+    const cv = mk(PW, PH), c = cv.getContext('2d'), wet = look === 'wash' || look === 'soaked';
+    if (wet) teaWash(c); else paper(c);
+    const r = photoRect();
+    const acid = { ghost: [[0, 0, 0, 0], [190, 178, 146, 20]], wash: [[0, 0, 0, 0], [120, 146, 214, 26]], soaked: [[0, 0, 0, 0], [255, 140, 200, 255]] }[look];
+    if (acid) c.drawImage(renderStencil(state.mask, r.w, r.h, acid[0], acid[1], true), r.x, r.y);
+    const tone = state.printTone, ink = wet ? '#dfe7f5' : toneColor(tone, 0.22), soft = wet ? '#b9c8e8' : toneColor(tone, 0.45);
+    const rx = 70 + r.pw + 70;
+    flower(c, PW - 250, 120, 1.8, wet ? '#dfe7f5' : toneColor(tone, 0.3), wet ? '#3352a6' : '#f3efe4');
     c.fillStyle = ink; c.textBaseline = 'alphabetic';
     c.font = 'italic 92px "Cormorant Garamond"'; c.fillText('pea booth', rx, 520);
     c.font = '34px "Courier Prime"'; c.fillStyle = soft;
     [`print no. ${state.no}`, `exposed ${d.date}`, `tone — ${TONES[tone].name}`, 'clitoria ternatea'].forEach((t, i) => c.fillText(t, rx, 610 + i * 50));
     if (d.to) { c.font = '76px Caveat'; c.fillStyle = ink; c.fillText(`for ${d.to}`, rx, PH - 150); }
+    if (look === 'ink') regMarks(c);
+    return cv;
+  }
+  // the portrait's light areas, printed (or brushed through the stencil) in acidic ink
+  function renderFrontAcid() {
+    const cv = mk(PW, PH), c = cv.getContext('2d'); paper(c, true);
+    const r = photoRect();
+    c.drawImage(renderStencil(state.mask, r.w, r.h, [255, 255, 255], [0, 0, 0], false), r.x, r.y);
+    regMarks(c);
     return cv;
   }
   function renderBack(d) {
@@ -637,12 +684,12 @@
     regMarks(c);
     return cv;
   }
-  // pure black / white stencil for the laser cutter, sitting exactly where the photo is on the front
+  // the laser-cut stencil, card-sized: black is the sheet that stays, white is cut away. Lay it on
+  // the front, edges flush, and brush the acid through the holes.
   function renderCut() {
-    const cv = mk(PW, PH), c = cv.getContext('2d'); paper(c, true);
-    const pr = state.print, s = 1080 / pr.height, mg = (pr.width - 960) / 2 * s;
-    const x = Math.round(70 + mg), y = Math.round((PH - 1080) / 2 + mg);
-    c.drawImage(renderStencil(state.mask, Math.round(960 * s), Math.round(1200 * s), [0, 0, 0], [255, 255, 255], false), x, y);
+    const cv = mk(PW, PH), c = cv.getContext('2d'), r = photoRect();
+    c.fillStyle = '#000'; c.fillRect(0, 0, PW, PH);
+    c.drawImage(renderStencil(state.mask, r.w, r.h, [0, 0, 0], [255, 255, 255], false), r.x, r.y);
     return cv;
   }
   function renderAcid(d) {
@@ -658,29 +705,32 @@
       msg: msgI.value.trim(), to: toI.value.trim(), from: fromI.value.trim(), font: fontOf(),
       date: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }).toLowerCase(),
     };
-    state.files = { front: renderFront(d), back: renderBack(d), acid: renderAcid(d), stencil: renderCut() };
-    $('#frontImg').src = state.files.front.toDataURL('image/png');
+    state.files = { front: renderFront(d), frontAcid: renderFrontAcid(), back: renderBack(d), acid: renderAcid(d), stencil: renderCut() };
+    $('#frontImg').src = renderFront(d, 'ghost').toDataURL('image/png');
+    $('#frontWash').src = renderFront(d, 'wash').toDataURL('image/png');
+    $('#frontBloom').src = renderFront(d, 'soaked').toDataURL('image/png');
+    frontFace.classList.remove('soaked');
     const fin = $('#backFinal');
     clearTimeout(fin._soak); fin.classList.remove('soaked'); fin.classList.add('ink-hidden');
     $('#card3d').classList.remove('flipped');
     requestAnimationFrame(() => fillBack(fin, d));
-    $('#printSheet').innerHTML = ['front', 'back', 'acid'].map(k => `<img src="${state.files[k].toDataURL('image/png')}" alt="">`).join('');
+    $('#printSheet').innerHTML = ['front', 'frontAcid', 'back', 'acid'].map(k => `<img src="${state.files[k].toDataURL('image/png')}" alt="">`).join('');
   }
 
   /* ───────────── keepsake ───────────── */
-  const card3d = $('#card3d');
+  const card3d = $('#card3d'), frontFace = $('.face.front', card3d);
   const flip = () => card3d.classList.toggle('flipped');
   card3d.addEventListener('click', flip);
   card3d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
   $('#flipBtn').addEventListener('click', flip);
   $('#soakBtn').addEventListener('click', () => {
-    const fin = $('#backFinal');
-    const go = () => soak(fin);
-    if (!card3d.classList.contains('flipped')) { card3d.classList.add('flipped'); setTimeout(go, 900); } else go();
+    // soak whichever side is facing up
+    if (card3d.classList.contains('flipped')) { soak($('#backFinal')); return; }
+    frontFace.classList.remove('soaked'); void frontFace.offsetWidth; frontFace.classList.add('soaked');
   });
   $$('[data-dl]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.dl, cv = state.files[k]; if (!cv) return;
-    const names = { front: 'front', back: 'back', acid: 'message-acid-layer', stencil: 'stencil-cut' };
+    const names = { front: 'front', frontAcid: 'front-acid-layer', back: 'back', acid: 'message-acid-layer', stencil: 'stencil-cut' };
     cv.toBlob(blob => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = `pea-booth-${state.no}-${names[k]}.png`;
