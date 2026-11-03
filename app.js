@@ -466,6 +466,7 @@
 
   /* ───────────── how it works ───────────── */
   $('#howBtn').addEventListener('click', () => $('#howDialog').showModal());
+  $('#toTop').addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
   /* ───────────── featured keepsakes on the line ───────────── */
   const KEEPSAKES = [
@@ -483,7 +484,7 @@
       <span class="pin"></span>
       <figure>
         <img src="img/keepsakes/${n}.webp" width="${w}" height="${h}" loading="lazy" alt="Featured keepsake: ${cap}">
-        <figcaption>no. ${n} · ${cap}</figcaption>
+        <figcaption>No. ${n} — ${cap}</figcaption>
       </figure>
     </li>`).join('');
 
@@ -526,12 +527,6 @@
 
     out.width = w; out.height = h;
     out.getContext('2d').drawImage(src, 0, 0);
-
-    // the page below takes the colour of the floor where the photo ends
-    const fl = c.getImageData(300, h - 40, 1400, 30).data;
-    let r = 0, g = 0, b = 0; for (let k = 0; k < fl.length; k += 4) { r += fl[k]; g += fl[k + 1]; b += fl[k + 2]; }
-    const n = fl.length / 4;
-    document.documentElement.style.setProperty('--wall', `rgb(${r / n | 0},${g / n | 0},${b / n | 0})`);
 
     // place the doorway hotspot and the enter tag over the photo
     const d = BOOTH.door, pct = (v, total) => (v / total * 100) + '%';
