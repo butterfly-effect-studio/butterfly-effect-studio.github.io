@@ -7,7 +7,7 @@
   <meta name="description" content="A butterfly pea photobooth: take one photo, hide a message in acid ink, and let the recipient reveal it with pea-flower tea.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Caveat:wght@400;600&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Courier+Prime:ital@0;1&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Caveat:wght@400;600&family=Pinyon+Script&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Courier+Prime:ital@0;1&family=Jost:wght@300;400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-scene="outside">
@@ -32,6 +32,32 @@
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="g"/>
       <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.15" result="gA"/>
       <feComposite in="d" in2="gA" operator="in"/>
+    </filter>
+    <filter id="watercolor" x="-6%" y="-20%" width="112%" height="140%">
+      <feMorphology in="SourceGraphic" operator="dilate" radius="1.6" result="thick"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="5" result="n"/>
+      <feDisplacementMap in="thick" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="wob"/>
+      <feMorphology in="wob" operator="erode" radius="1.4" result="inner"/>
+      <feComposite in="wob" in2="inner" operator="out" result="rim"/>
+      <feColorMatrix in="rim" type="matrix" values=".55 0 0 0 0  0 .55 0 0 0  0 0 .6 0 0  0 0 0 .7 0" result="rimDark"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.75 1.2" result="gA"/>
+      <feComposite in="wob" in2="gA" operator="in" result="granular"/>
+      <feComponentTransfer in="granular" result="wash"><feFuncA type="linear" slope=".82"/></feComponentTransfer>
+      <feMerge><feMergeNode in="wash"/><feMergeNode in="rimDark"/></feMerge>
+    </filter>
+    <filter id="watercolor-light" x="-6%" y="-20%" width="112%" height="140%">
+      <feMorphology in="SourceGraphic" operator="dilate" radius="1.4" result="thick"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="5" result="n"/>
+      <feDisplacementMap in="thick" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="wob"/>
+      <feMorphology in="wob" operator="erode" radius="1.4" result="inner"/>
+      <feComposite in="wob" in2="inner" operator="out" result="rim"/>
+      <feColorMatrix in="rim" type="matrix" values="1 0 0 0 0  0 .78 0 0 0  0 0 .9 0 0  0 0 0 .55 0" result="rimDark"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.75 1.2" result="gA"/>
+      <feComposite in="wob" in2="gA" operator="in" result="granular"/>
+      <feComponentTransfer in="granular" result="wash"><feFuncA type="linear" slope=".82"/></feComponentTransfer>
+      <feMerge><feMergeNode in="wash"/><feMergeNode in="rimDark"/></feMerge>
     </filter>
     <filter id="bleed" x="-10%" y="-10%" width="120%" height="120%">
       <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="11" result="n"/>
@@ -145,7 +171,7 @@
       </section>
 
       <section class="closing tone-blue">
-        <p class="script">let the light in</p>
+        <p class="script wc">let the light in</p>
         <button class="btn" type="button" data-go="inside">Step inside the booth</button>
       </section>
 
@@ -357,7 +383,7 @@
         <div class="pr-hero-art">
           <figure class="pr-hero-photo"><img src="img/process/steeping.jpg" alt="Dried butterfly pea flowers steeping in a strainer over a bowl of deep blue tea"></figure>
           <p class="vert cap">steeped · strained · tested</p>
-          <p class="pr-script" aria-hidden="true">the making of</p>
+          <p class="pr-script wc" aria-hidden="true">the making of</p>
         </div>
         <h1 class="display pr-title">How a cup of blue tea became a postcard that <em class="hi">keeps a secret</em>.</h1>
       </article>
@@ -591,7 +617,7 @@
       <!-- VIII. next -->
       <section class="chapter center next tone-blue">
         <p class="cap">What comes next</p>
-        <p class="script">a full postcard set</p>
+        <p class="script wc">a full postcard set</p>
         <ul class="next-list">
           <li>Printed card, BPF ink, stamps and packaging as one set</li>
           <li>Stronger ink, citric acid and binders tested for printing</li>
