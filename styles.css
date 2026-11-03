@@ -317,19 +317,29 @@ body { background-color: var(--wall, var(--paper)); transition: background-color
 .ritual-steps li::marker { font-family: var(--type); color: var(--ink); }
 .again { display: block; margin: 44px auto 0; }
 
-/* ───────── curtain wipe ───────── */
+/* ───────── curtain wipe: real blue velvet, drawn closed then open ───────── */
 .wipe { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 .wipe .half {
-  position: absolute; top: -5%; bottom: -5%; width: 54%;
+  position: absolute; top: -2%; bottom: -2%; width: 51%;
   background:
-    repeating-linear-gradient(90deg, rgba(12,36,87,.0) 0 26px, rgba(12,36,87,.28) 38px, rgba(255,255,255,.08) 52px, rgba(12,36,87,0) 64px),
-    linear-gradient(180deg, #2a5aae, #1b4596 70%, #163a82);
-  filter: url(#bleed);
-  transition: transform .8s cubic-bezier(.6,.05,.3,1);
+    linear-gradient(180deg, rgba(4, 10, 24, .55), transparent 9%, transparent 82%, rgba(4, 10, 24, .45)),
+    var(--curtain-tex, url("img/curtain.jpg")) 0 0 / auto 100% repeat-x,
+    #24506f;
+  filter: saturate(1.45) hue-rotate(6deg) brightness(.94) contrast(1.05);
+  box-shadow: 0 0 40px rgba(0, 0, 0, .45);
+  /* gathered at the side when open; spreads across when drawn closed */
+  transition: transform .9s cubic-bezier(.55, .05, .25, 1);
 }
-.wipe .l { left: -4%; transform: translateX(-104%); }
-.wipe .r { right: -4%; transform: translateX(104%); }
-.wipe.closed .l, .wipe.closed .r { transform: translateX(0); }
+.wipe .half::after { /* shadow where the two halves meet */
+  content: ''; position: absolute; top: 0; bottom: 0; width: 60px;
+}
+.wipe .l { left: 0; transform-origin: 0 50%; transform: scaleX(0); }
+.wipe .r { right: 0; transform-origin: 100% 50%; transform: scaleX(0); background-position: 0 0, 160px 0, 0 0; }
+.wipe .l::after { right: 0; background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .35)); }
+.wipe .r::after { left: 0; background: linear-gradient(270deg, transparent, rgba(0, 0, 0, .35)); }
+.wipe.closed .half { transform: scaleX(1); }
+.wipe .rod { position: absolute; left: 0; right: 0; top: 0; height: 14px; background: linear-gradient(180deg, #2c2f35, #9aa1a9 45%, #4a4f57); box-shadow: 0 4px 10px rgba(0, 0, 0, .5); opacity: 0; transition: opacity .4s ease; }
+.wipe.closed .rod { opacity: 1; }
 
 /* ───────── dialog ───────── */
 .how { max-width: 560px; width: calc(100% - 32px); border: 2px solid var(--ink); border-radius: var(--sketch-radius); background: var(--paper); color: var(--ink-deep); padding: 28px 30px; font-size: 18px; }

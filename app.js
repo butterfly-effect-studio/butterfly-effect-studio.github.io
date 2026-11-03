@@ -137,6 +137,17 @@
 
   /* ───────────── scenes ───────────── */
   const wipe = $('#wipe');
+  // tile the velvet as photo + mirror so the repeat has no visible seam
+  (() => {
+    const tex = new Image();
+    tex.onload = () => {
+      const c = mk(tex.width * 2, tex.height), x = c.getContext('2d');
+      x.drawImage(tex, 0, 0);
+      x.translate(tex.width * 2, 0); x.scale(-1, 1); x.drawImage(tex, 0, 0);
+      wipe.style.setProperty('--curtain-tex', `url(${c.toDataURL('image/jpeg', 0.9)})`);
+    };
+    tex.src = 'img/curtain.jpg';
+  })();
   function show(id) {
     $$('.scene').forEach(s => s.classList.toggle('active', s.id === id));
     window.scrollTo(0, 0);
@@ -145,7 +156,7 @@
   function curtainTo(id) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show(id);
     wipe.classList.add('closed');
-    setTimeout(() => { show(id); requestAnimationFrame(() => setTimeout(() => wipe.classList.remove('closed'), 120)); }, 820);
+    setTimeout(() => { show(id); requestAnimationFrame(() => setTimeout(() => wipe.classList.remove('closed'), 350)); }, 950);
   }
   $$('[data-go]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); curtainTo(el.dataset.go); }));
   $('#enterBtn').addEventListener('click', () => curtainTo('inside'));
