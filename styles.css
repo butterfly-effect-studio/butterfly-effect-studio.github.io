@@ -991,30 +991,37 @@ body { font-size: 15.5px; line-height: 1.65; }
 }
 .door-hit:hover .door-glow, .door-hit:focus-visible .door-glow, .photo-booth:has(.enter-tag:hover) .door-glow { --bloom-r: 95%; opacity: .7; }
 
-/* the enter sign: a soft vellum tag, printed in faded pea-blue ink */
+/* the enter sign: a brushed brass plate with thin engraved capitals */
 .enter-tag {
-  display: flex; flex-direction: column; align-items: center; gap: .35em;
-  padding: .85em 1.5em .75em 2.1em;
-  font-size: clamp(11px, 1vw, 15px);
+  display: flex; flex-direction: column; align-items: center; gap: .55em;
+  padding: 1.05em 1.7em .95em;
+  font-size: clamp(10px, .9vw, 14px);
   background:
-    var(--grain),
-    linear-gradient(160deg, rgba(255, 255, 255, .62), rgba(240, 238, 246, .48));
-  -webkit-backdrop-filter: blur(5px) saturate(.8); backdrop-filter: blur(5px) saturate(.8);
+    linear-gradient(118deg, transparent 30%, rgba(255, 252, 238, .5) 44%, transparent 58%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .07) 0 1px, rgba(90, 70, 30, .06) 1px 2px, transparent 2px 3px),
+    linear-gradient(180deg, #e7dcbd, #d3c49d 45%, #c7b68b 70%, #d9cba6);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
   border-radius: 2px;
-  box-shadow: 0 8px 22px rgba(10, 16, 30, .18), inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 0 18px rgba(255, 255, 255, .35);
-  transform: translate(-50%, -50%) rotate(-3deg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 240, .8), inset 0 -1px 0 rgba(90, 70, 30, .35),
+    inset 1px 0 0 rgba(255, 253, 240, .45), inset -1px 0 0 rgba(90, 70, 30, .25),
+    0 1px 1px rgba(0, 0, 0, .25), 0 6px 14px rgba(10, 16, 30, .3);
+  transform: translate(-50%, -50%);
 }
-.enter-tag::after { background: rgba(44, 84, 179, .25); box-shadow: inset 0 0 0 1px rgba(44, 84, 179, .35); }
-.enter-tag::before { background: rgba(239, 233, 220, .8); }
-.tag-script { font-family: var(--script); font-size: 2.1em; line-height: 1; color: var(--ink); opacity: .82; white-space: nowrap; }
-.tag-sub { font-family: var(--sans); font-size: .62em; letter-spacing: .3em; text-transform: uppercase; color: var(--ink); opacity: .55; }
-.enter-tag:hover, .enter-tag:focus-visible { background: var(--grain), linear-gradient(160deg, rgba(255, 255, 255, .74), rgba(240, 238, 246, .6)); }
-.enter-tag:hover .tag-script, .enter-tag:focus-visible .tag-script { opacity: 1; }
+.enter-tag::before, .enter-tag::after { content: none; }
+.tag-main, .tag-sub {
+  font-family: 'Jost', sans-serif; font-weight: 300; text-transform: uppercase; white-space: nowrap; line-height: 1;
+  color: #2a2620; text-shadow: 0 1px 0 rgba(255, 250, 230, .6), 0 -1px 0 rgba(60, 45, 20, .25);
+}
+.tag-main { font-size: 1.55em; letter-spacing: .2em; margin-right: -.2em; }
+.tag-sub { font-size: .62em; letter-spacing: .22em; opacity: .7; }
+.tag-arrow { width: .9em; height: .7em; background: #2a2620; clip-path: polygon(30% 0, 70% 0, 70% 45%, 100% 45%, 50% 100%, 0 45%, 30% 45%); opacity: .85; }
+.enter-tag:hover, .enter-tag:focus-visible { transform: translate(-50%, -50%) scale(1.04); filter: brightness(1.06); }
 
 /* titles: a softer, more legible script painted in translucent watercolor, like the pink script lines */
-:root { --title: 'Allura', 'Pinyon Script', cursive; }
+:root { --title: var(--serif); }
 .display, .display-s, .write-head h1, .ritual h2, .how h2 {
-  font-family: var(--title); font-weight: 400; line-height: 1.2;
+  font-family: var(--title); font-style: italic; font-weight: 400; line-height: 1.15;
   background:
     radial-gradient(ellipse 30% 60% at 18% 40%, rgba(214, 92, 168, .55), transparent 70%),
     radial-gradient(ellipse 26% 70% at 62% 60%, rgba(122, 86, 200, .8), transparent 70%),
@@ -1039,14 +1046,15 @@ body { font-size: 15.5px; line-height: 1.65; }
   filter: url(#watercolor-thin-light);
 }
 .tone-blue .display .hi, .tone-blue .display-s em { background: linear-gradient(100deg, #ffc2de, #f0b8ff); -webkit-background-clip: text; background-clip: text; }
-.display { font-size: clamp(42px, 4.8vw, 64px); }
-.ch-head .display, .pr-title { font-size: clamp(40px, 4.4vw, 58px); }
-.display-s { font-size: clamp(32px, 2.8vw, 38px); }
-.write-head h1 { font-size: clamp(44px, 5vw, 64px); }
-.ritual h2 { font-size: 40px; }
+.display { font-size: clamp(32px, 3.6vw, 46px); }
+.ch-head .display, .pr-title { font-size: clamp(30px, 3.3vw, 42px); }
+.display-s { font-size: clamp(22px, 2vw, 26px); }
+.write-head h1 { font-size: clamp(32px, 3.8vw, 46px); }
+.ritual h2 { font-size: 28px; }
 .insight .display-s { background: none; color: #fff4f9 !important; filter: none; font-family: var(--serif); }
 .insight .display-s em { background: none; color: var(--pink-hi) !important; }
 
 /* the doorway only blooms when the Step inside sign is hovered */
 .door-hit:hover .door-glow, .door-hit:focus-visible .door-glow { --bloom-r: 0%; opacity: 0; }
 .photo-booth:has(.enter-tag:hover) .door-glow, .photo-booth:has(.enter-tag:focus-visible) .door-glow { --bloom-r: 95%; opacity: .7; }
+.display .hi, .display-s em, .write-head h1 em { font-style: italic; }
