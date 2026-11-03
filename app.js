@@ -476,63 +476,50 @@
       </figure>
     </li>`).join('');
 
-  /* ───────────── the booth photograph, printed as a cyanotype ───────────── */
-  // regions in the source photo (img/booth.webp, 1610 × 2000)
+  /* ───────────── the booth photograph (full-screen room) ───────────── */
+  // regions in the source photo (img/booth-wide.webp, 2000 × 848)
   const BOOTH = {
-    door: { x: 795, y: 521, w: 345, h: 1157 },
-    rodY: 545,
-    tag: { x: 950, y: 830 },
-    sign: { x: 530, y: 359, w: 585, h: 116 },
-    card: { x: 650, y: 1041, w: 112, h: 154 },
-    price: { x: 1190, y: 767, w: 53, h: 152 },
+    src: 'img/booth-wide.webp',
+    door: { x: 995, y: 226, w: 144, h: 491 },
+    rodY: 235,
+    tag: { x: 1040, y: 345 },
+    sign: { x: 892, y: 158, w: 228, h: 42 },
+    card: { x: 937, y: 446, w: 42, h: 61 },
+    price: { x: 1159, y: 326, w: 22, h: 62 },
   };
   async function renderBooth() {
     const wrap = $('#photoBooth'), out = $('#boothCanvas');
-    const img = new Image(); img.src = 'img/booth.webp';
-    await Promise.all([img.decode(), document.fonts.load('800 80px Archivo'), document.fonts.load('700 20px Archivo')]);
+    const img = new Image(); img.src = BOOTH.src;
+    await Promise.all([img.decode(), document.fonts.load('800 40px Archivo'), document.fonts.load('700 8px Archivo')]);
     const w = img.naturalWidth, h = img.naturalHeight, src = mk(w, h), c = src.getContext('2d', { willReadFrequently: true });
     c.drawImage(img, 0, 0);
-    c.drawImage(img, 0, 10, w, 1, 0, 0, w, 10); // the photo's top rows have a dark scan edge; cover it
 
-    // replace the AI's garbled lettering with real type, before toning so it prints like everything else
+    // replace the AI's garbled lettering with real type
     const { sign, card, price } = BOOTH;
     c.save();
-    c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(28, 34, 48, .88)';
+    c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(28, 34, 48, .85)';
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '800 86px Archivo'; c.fontStretch = 'condensed';
-    c.fillText('PEA BOOTH', sign.x + sign.w / 2, sign.y + sign.h / 2 + 4);
+    c.font = '800 34px Archivo'; c.fontStretch = 'condensed';
+    c.fillText('PEA BOOTH', sign.x + sign.w / 2, sign.y + sign.h / 2 + 2);
     c.restore();
 
-    c.fillStyle = '#e4e0d4'; c.fillRect(card.x, card.y, card.w, card.h);
-    for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${rand(90, 140) | 0},${rand(70, 100) | 0},50,${rand(.02, .12)})`; c.fillRect(card.x + rand(0, card.w), card.y + rand(0, card.h), rand(1, 4), rand(1, 4)); }
-    c.fillStyle = '#232833'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '700 17px Archivo';
-    ['THIS IS AN', 'ORIGINAL', 'BUTTERFLY', 'PEA', 'PHOTOBOOTH'].forEach((t, i) => c.fillText(t, card.x + card.w / 2, card.y + 34 + i * 22));
+    c.fillStyle = '#e2ded2'; c.fillRect(card.x, card.y, card.w, card.h);
+    for (let i = 0; i < 80; i++) { c.fillStyle = `rgba(${rand(90, 140) | 0},${rand(70, 100) | 0},50,${rand(.03, .14)})`; c.fillRect(card.x + rand(0, card.w), card.y + rand(0, card.h), rand(.6, 2), rand(.6, 2)); }
+    c.fillStyle = '#262b36'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '700 6.6px Archivo';
+    ['THIS IS AN', 'ORIGINAL', 'BUTTERFLY', 'PEA', 'PHOTOBOOTH'].forEach((t, i) => c.fillText(t, card.x + card.w / 2, card.y + 13 + i * 9));
 
     c.fillStyle = '#1c212c'; c.fillRect(price.x, price.y, price.w, price.h);
-    c.fillStyle = '#e9e7df'; c.font = '700 13px Archivo'; c.fillText('PHOTO', price.x + price.w / 2, price.y + 20);
-    c.font = '800 84px Archivo'; c.fillText('1', price.x + price.w / 2, price.y + price.h / 2 + 12);
+    c.fillStyle = '#e9e7df'; c.font = '700 5px Archivo'; c.fillText('PHOTO', price.x + price.w / 2, price.y + 8);
+    c.font = '800 30px Archivo'; c.fillText('1', price.x + price.w / 2, price.y + price.h / 2 + 5);
 
+    out.width = w; out.height = h;
     out.getContext('2d').drawImage(src, 0, 0);
 
-    // continue the photo's own wall and floor out to the edges of the screen
-    const edge = (x0) => {
-      const stops = [];
-      for (let i = 0; i <= 20; i++) {
-        const y = Math.min(h - 6, Math.round(i / 20 * h));
-        const d = c.getImageData(x0, Math.max(0, y - 6), 8, 12).data;
-        let r = 0, g = 0, b = 0; for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; }
-        const n = d.length / 4; stops.push(`rgb(${r / n | 0},${g / n | 0},${b / n | 0}) ${i * 5}%`);
-      }
-      return `linear-gradient(180deg, ${stops.join(',')})`;
-    };
-    // the right edge is plain wall and floor; the left edge is a bright window, so both sides use the right
-    const side = edge(w - 10);
-    $('#bleedL').style.background = side;
-    $('#bleedR').style.background = side;
-    const top = c.getImageData(600, 60, 400, 140).data; // wall above the sign, where the photo meets the page // open wall above the sign
-    let r = 0, g = 0, b = 0; for (let k = 0; k < top.length; k += 4) { r += top[k]; g += top[k + 1]; b += top[k + 2]; }
-    const n = top.length / 4;
+    // the page below takes the colour of the floor where the photo ends
+    const fl = c.getImageData(300, h - 40, 1400, 30).data;
+    let r = 0, g = 0, b = 0; for (let k = 0; k < fl.length; k += 4) { r += fl[k]; g += fl[k + 1]; b += fl[k + 2]; }
+    const n = fl.length / 4;
     document.documentElement.style.setProperty('--wall', `rgb(${r / n | 0},${g / n | 0},${b / n | 0})`);
 
     // place the doorway hotspot and the enter tag over the photo
@@ -545,7 +532,7 @@
     wrap.style.setProperty('--ty', pct(BOOTH.tag.y, h));
     const fitString = () => {
       const tag = $('#enterBtn'), k = out.clientHeight / h;
-      wrap.style.setProperty('--string', Math.max(10, (BOOTH.tag.y - BOOTH.rodY) * k - tag.offsetHeight / 2) + 'px');
+      wrap.style.setProperty('--string', Math.max(8, (BOOTH.tag.y - BOOTH.rodY) * k - tag.offsetHeight / 2) + 'px');
     };
     fitString(); new ResizeObserver(fitString).observe(out);
     wrap.classList.remove('loading');

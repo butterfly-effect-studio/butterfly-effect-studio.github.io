@@ -71,16 +71,10 @@ body { background-color: var(--wall, var(--paper)); transition: background-color
   margin: -64px calc(-1 * clamp(16px, 4vw, 40px)) 0;
   height: max(560px, 100svh);
 }
-.photo-booth .bleed { position: absolute; bottom: 0; width: 50%; height: min(100%, calc(100vw * 2000 / 1610)); -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%); mask-image: linear-gradient(180deg, transparent, #000 10%); }
-.photo-booth .bleed.l { left: 0; }
-.photo-booth .bleed.r { right: 0; }
 .pb-frame {
-  position: absolute; z-index: 1; bottom: 0; left: 50%; transform: translateX(-50%);
-  height: min(100%, calc(100vw * 2000 / 1610)); aspect-ratio: 1610 / 2000;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 10%);
-  -webkit-mask-composite: source-in;
-          mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 10%);
-          mask-composite: intersect;
+  /* the room photo covers the screen; the booth stays centred */
+  position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: max(100%, calc(max(560px, 100svh) * 2000 / 848)); aspect-ratio: 2000 / 848;
 }
 #boothCanvas { display: block; width: 100%; height: 100%; }
 /* let the floor settle into the page colour below the photo */
