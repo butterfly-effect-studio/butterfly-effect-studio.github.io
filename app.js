@@ -42,8 +42,8 @@
   const rand = (a, b) => a + Math.random() * (b - a);
 
   // soft low-frequency blotches, like uneven brushed chemistry
-  function blotField(w, h) {
-    const sw = 9, sh = 11, small = mk(sw, sh), sc = small.getContext('2d');
+  function blotField(w, h, sw = 9, sh = 11) {
+    const small = mk(sw, sh), sc = small.getContext('2d');
     const id = sc.createImageData(sw, sh);
     for (let i = 0; i < sw * sh; i++) { const v = Math.random() * 255; id.data.set([v, v, v, 255], i * 4); }
     sc.putImageData(id, 0, 0);
@@ -672,14 +672,33 @@
     }
     c.globalAlpha = 1;
   }
+  // the acid portrait as it blooms: uneven watercolor pink that pools deeper at the edges and
+  // thins to translucent in places, where the tea shows through as violet
+  function watercolorStencil(mask, W, H) {
+    const cv = renderStencil(mask, W, H, [0, 0, 0, 0], [255, 255, 255, 255], true), c = cv.getContext('2d', { willReadFrequently: true });
+    const img = c.getImageData(0, 0, W, H), d = img.data, n = W * H, cov = new Float32Array(n);
+    for (let p = 0; p < n; p++) cov[p] = d[p * 4 + 3] / 255;
+    const soft = gauss(cov, W, H, 5), big = blotField(W, H), mid = blotField(W, H, 23, 29);
+    const pale = [255, 196, 224], deep = [238, 92, 164];
+    for (let p = 0, i = 0; p < n; p++, i += 4) {
+      if (!cov[p]) continue;
+      const edge = Math.max(0, cov[p] - soft[p]) * 1.6;
+      const v = Math.min(1, Math.max(0, 0.5 + big[p] * 0.9 + mid[p] * 0.6 + (Math.random() - 0.5) * 0.08 + edge));
+      for (let k = 0; k < 3; k++) d[i + k] = pale[k] + (deep[k] - pale[k]) * v;
+      d[i + 3] = 255 * cov[p] * (0.66 + 0.32 * v);
+    }
+    c.putImageData(img, 0, 0);
+    return cv;
+  }
   // look: 'ink' = the regular-ink print file, 'ghost' = the card before soaking (the clear acid
   // portrait barely shows), 'wash' = tea-stained before the acid reacts, 'soaked' = bloomed pink
   function renderFront(d, look = 'ink') {
     const cv = mk(PW, PH), c = cv.getContext('2d'), wet = look === 'wash' || look === 'soaked';
     if (wet) teaWash(c); else paper(c);
     const r = photoRect();
-    const acid = { ghost: [[0, 0, 0, 0], [190, 178, 146, 20]], wash: [[0, 0, 0, 0], [120, 146, 214, 26]], soaked: [[0, 0, 0, 0], [255, 140, 200, 255]] }[look];
+    const acid = { ghost: [[0, 0, 0, 0], [190, 178, 146, 20]], wash: [[0, 0, 0, 0], [120, 146, 214, 26]] }[look];
     if (acid) c.drawImage(renderStencil(state.mask, r.w, r.h, acid[0], acid[1], true), r.x, r.y);
+    if (look === 'soaked') c.drawImage(watercolorStencil(state.mask, r.w, r.h), r.x, r.y);
     const tone = state.printTone, ink = wet ? '#dfe7f5' : toneColor(tone, 0.22), soft = wet ? '#b9c8e8' : toneColor(tone, 0.45);
     const rx = 70 + r.pw + 70;
     flower(c, PW - 250, 120, 1.8, wet ? '#dfe7f5' : toneColor(tone, 0.3), wet ? '#3352a6' : '#f3efe4');

@@ -680,7 +680,7 @@ body::after { /* film grain over everything, never blocks clicks */
   opacity: 1;
 }
 .card-back.soaked { --msg-color: #ff86c8; }
-.card-back.soaked .cb-msg p { filter: url(#paint); text-shadow: 0 0 6px rgba(255, 120, 190, .35); }
+.card-back.soaked .cb-msg p { filter: url(#bloom-ink); text-shadow: 0 0 6px rgba(255, 120, 190, .35); }
 .card-back::after { /* hand-painted border that blooms with the message */
   content: ''; position: absolute; inset: 4.5%; border: 2px solid #ff86c8; border-radius: 6px 12px 8px 10px;
   filter: url(#paint); opacity: 0; transition: opacity 1.4s ease 2.4s; pointer-events: none;
