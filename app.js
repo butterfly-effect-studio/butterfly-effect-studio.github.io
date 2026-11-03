@@ -128,15 +128,19 @@
   }
 
   /* ───────────── stencil: a clean two-tone print you could laser-cut ───────────── */
+  // dark (blue / black) is cut away and lets the paint through; light (pink / white) is the paper
   const STENCIL = {
-    work: 480,        // working width; all sizes below are in these pixels
-    blur: 2,          // pre-threshold blur (3 box passes); bigger = rounder, simpler shapes
+    work: 720,        // working width; all sizes below are in these pixels
+    blur: 1,          // pre-threshold blur (3 box passes); bigger = rounder, simpler shapes
     detail: 2.4,      // local contrast boost; higher pulls eyes, brows, lips out of the skin
-    local: 9,         // neighborhood radius for that boost (≈ the size of an eye socket)
+    local: 13,        // neighborhood radius for that boost (≈ the size of an eye socket)
     bias: -0.05,      // added to the auto (Otsu) threshold, -0.15…0.15; + = more blue
     majority: 1,      // radius of the majority filter that cleans ragged edges
-    minArea: 0.0005,  // islands smaller than this share of the image are dropped
-    edge: 1.5,        // contour smoothing when scaling up, in working pixels
+    minArea: 0.0002,  // cut-outs smaller than this share of the image are filled in (≈ 1 mm)
+    minPiece: 0.0006, // loose paper smaller than this is cut away; bigger pieces get a bridge
+    bridgeMm: 0.9,    // bridge width that ties loose paper back to the sheet
+    photoMm: 64,      // printed width of the photo on the 6 × 4 in card, to convert mm → px
+    edge: 1,          // contour smoothing when scaling up, in working pixels
   };
 
   // threshold that best splits the histogram into two groups
@@ -169,6 +173,60 @@
     }
   }
 
+  // keep the paper in one piece: each paper island that doesn't reach the edge gets a thin bridge
+  // along the shortest path through the cut-away area to paper that does. Repeats for nested islands.
+  function bridgeIslands(m, w, h, bw) {
+    const n = m.length, land = new Uint8Array(n), comp = new Int32Array(n).fill(-1), stack = new Int32Array(n);
+    const nbrs = p => { const x = p % w; return [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]; };
+    // the bridge search may also step diagonally, so bridges run the short way instead of in L shapes
+    const nbrs8 = p => { const x = p % w, l = x > 0, r = x < w - 1;
+      return [l ? p - 1 : -1, r ? p + 1 : -1, p - w, p + w, l ? p - w - 1 : -1, r ? p - w + 1 : -1, l ? p + w - 1 : -1, r ? p + w + 1 : -1]; };
+    const pieces = [];
+    for (let s = 0; s < n; s++) {
+      if (m[s] || comp[s] >= 0) continue;
+      const id = pieces.length, px = []; let top = 0, edge = false;
+      stack[top++] = s; comp[s] = id;
+      while (top) {
+        const p = stack[--top], x = p % w, y = (p / w) | 0; px.push(p);
+        if (!x || !y || x === w - 1 || y === h - 1) edge = true;
+        for (const q of nbrs(p)) if (q >= 0 && q < n && !m[q] && comp[q] < 0) { comp[q] = id; stack[top++] = q; }
+      }
+      pieces.push({ px, edge });
+    }
+    if (!pieces.length) return;
+    if (!pieces.some(c => c.edge)) pieces.reduce((a, b) => (b.px.length > a.px.length ? b : a)).edge = true;
+    const joined = new Uint8Array(pieces.length);
+    pieces.forEach((c, i) => { if (c.edge) { joined[i] = 1; for (const p of c.px) land[p] = 1; } });
+    const r = Math.max(1, bw / 2), r2 = r * r, R = Math.ceil(r);
+    const stamp = p => {
+      const cx = p % w, cy = (p / w) | 0;
+      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+        const x = cx + dx, y = cy + dy;
+        if (x >= 0 && y >= 0 && x < w && y < h && dx * dx + dy * dy <= r2) { m[y * w + x] = 0; land[y * w + x] = 1; }
+      }
+    };
+    const from = new Int32Array(n), seen = new Uint8Array(n), q = new Int32Array(n);
+    for (let round = 0; round < 16; round++) {
+      seen.fill(0); let qh = 0, qt = 0;
+      for (let p = 0; p < n; p++) if (land[p]) { seen[p] = 1; from[p] = -1; q[qt++] = p; }
+      const hit = new Map();   // piece → the cut-away pixel next to it that the search reached first
+      while (qh < qt) {
+        const p = q[qh++];
+        for (const t of nbrs8(p)) {
+          if (t < 0 || t >= n || seen[t]) continue;
+          if (m[t]) { seen[t] = 1; from[t] = p; q[qt++] = t; }
+          else if (!land[t] && !joined[comp[t]] && !hit.has(comp[t])) hit.set(comp[t], p);
+        }
+      }
+      if (!hit.size) break;
+      for (const [id, p] of hit) {
+        const path = []; for (let k = p; k >= 0; k = from[k]) path.push(k);
+        path.forEach(stamp);
+        joined[id] = 1; for (const t of pieces[id].px) land[t] = 1;
+      }
+    }
+  }
+
   // photo canvas → binary mask (1 = dark / blue / cut), at working resolution
   function stencilMask(photo) {
     const w = STENCIL.work, h = Math.round(w * photo.height / photo.width), n = w * h;
@@ -195,9 +253,9 @@
       const f = boxBlur(Float32Array.from(m), w, h, STENCIL.majority);
       for (let p = 0; p < n; p++) m[p] = f[p] > 0.5 ? 1 : 0;
     }
-    const min = Math.round(n * STENCIL.minArea);
-    dropIslands(m, w, h, 1, min);
-    dropIslands(m, w, h, 0, min);
+    dropIslands(m, w, h, 1, Math.round(n * STENCIL.minArea));
+    dropIslands(m, w, h, 0, Math.round(n * STENCIL.minPiece));
+    bridgeIslands(m, w, h, STENCIL.bridgeMm * w / STENCIL.photoMm);
     return { m, w, h };
   }
 
@@ -213,6 +271,12 @@
     for (let p = 0; p < f.length; p++) f[p] = d[p * 4] / 255;
     const F = gauss(f, W, H, Math.max(1, Math.round(STENCIL.edge * W / w)));
     const e = aa ? 0.08 : 0;
+    if (!aa) {   // hard edge for the cutter: clear the odd pixel speck the scaling leaves behind
+      const bin = new Uint8Array(F.length);
+      for (let p = 0; p < F.length; p++) bin[p] = F[p] >= 0.5 ? 0 : 1;
+      dropIslands(bin, W, H, 0, 64); dropIslands(bin, W, H, 1, 64);
+      for (let p = 0; p < F.length; p++) F[p] = 1 - bin[p];
+    }
     for (let p = 0, i = 0; p < F.length; p++, i += 4) {
       const a = aa ? Math.min(1, Math.max(0, (F[p] - 0.5 + e) / (2 * e))) : F[p] >= 0.5 ? 1 : 0;   // 1 = light
       for (let c = 0; c < 3; c++) d[i + c] = dark[c] + (light[c] - dark[c]) * a;
