@@ -164,12 +164,14 @@
     skinDark: 0.6,    // on skin only pixels darker than Otsu × this are cut (hair across the face)
     eyeBias: 0,       // per-feature threshold shifts; + cuts more of that feature
     browBias: 0.02,
-    noseBias: -0.05,  // only the darkest part of the nose: nostrils and the shadow under the tip
+    noseBias: -0.12,  // only the darkest part of the nose: nostrils and the shadow under the tip
     lipBias: 0,
+    lipRed: 2.5,      // how much a lip's redness counts as darkness (lips are colour, not shadow)
     bridgeGrow: 0.35, // big sheet islands (the face inside the hair) may use longer bridges
     bridgeWiden: 4,   // ...and wider ones, up to this × bridgeMm, so the face hangs on a broad band
     massBlur: 3,      // outside the face: blur before the single threshold (bigger = calmer shapes)
-    massBias: 0,      // outside the face: + cuts more (darker hair and clothes become holes)
+    massBias: 0,      // outside the face: + cuts more. Only the darkest of three tones is cut, so a
+                      // mid-grey wall stays sheet while hair and dark clothes become holes
     sheetLooseMin: 0.003, // sheet islands this small that can't be bridged are cut away instead
   };
 
@@ -185,6 +187,19 @@
       if (v > best) { best = v; t = i; }
     }
     return t / 255;
+  }
+
+  // two thresholds that best split the histogram into three groups (dark / mid / light)
+  function otsu3(hist, total) {
+    const P = new Float64Array(257), S = new Float64Array(257);
+    for (let i = 0; i < 256; i++) { P[i + 1] = P[i] + hist[i]; S[i + 1] = S[i] + i * hist[i]; }
+    const cls = (a, b) => { const w = P[b] - P[a]; return w ? (S[b] - S[a]) ** 2 / w : 0; };
+    let best = -1, t1 = 85, t2 = 170;
+    for (let a = 1; a < 255; a++) for (let b = a + 1; b < 256; b++) {
+      const v = cls(0, a) + cls(a, b) + cls(b, 256);
+      if (v > best) { best = v; t1 = a; t2 = b; }
+    }
+    return [t1 / 255, t2 / 255];
   }
 
   // flip every 4-connected region of `val` smaller than `min` pixels
@@ -452,8 +467,11 @@
     const w = STENCIL.work, h = Math.round(w * photo.height / photo.width), n = w * h;
     const c = mk(w, h), cx = c.getContext('2d', { willReadFrequently: true });
     cx.imageSmoothingQuality = 'high'; cx.drawImage(photo, 0, 0, w, h);
-    const d = cx.getImageData(0, 0, w, h).data, L = new Float32Array(n);
-    for (let p = 0, i = 0; p < n; p++, i += 4) L[p] = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+    const d = cx.getImageData(0, 0, w, h).data, L = new Float32Array(n), Red = new Float32Array(n);
+    for (let p = 0, i = 0; p < n; p++, i += 4) {
+      L[p] = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+      Red[p] = Math.max(0, d[i] - (d[i + 1] + d[i + 2]) / 2) / 255;   // lips are redder than skin
+    }
     // stretch contrast between the 1st and 99th percentile
     const raw = new Uint32Array(256); for (let p = 0; p < n; p++) raw[(L[p] * 255) | 0]++;
     let lo = 0, hi = 255, acc = 0;
@@ -483,18 +501,22 @@
       const feats = [
         [pts(FACE.eyeR), eyeW * 0.28, STENCIL.eyeBias], [pts(FACE.eyeL), eyeW * 0.28, STENCIL.eyeBias],
         [hull(pts(FACE.browR)), eyeW * 0.12, STENCIL.browBias], [hull(pts(FACE.browL)), eyeW * 0.12, STENCIL.browBias],
-        [hull(pts(FACE.nose)), eyeW * 0.1, STENCIL.noseBias], [pts(FACE.lips), eyeW * 0.1, STENCIL.lipBias],
-      ].map(([poly, grow, bias]) => ({ sel: polyMask(poly, w, h, grow), bias }));
+        [hull(pts(FACE.nose)), eyeW * 0.06, STENCIL.noseBias], [pts(FACE.lips), eyeW * 0.08, STENCIL.lipBias, true],
+      ].map(([poly, grow, bias, lips]) => ({ sel: polyMask(poly, w, h, grow), bias, lips }));
       keep = new Uint8Array(n);
       for (const f of feats) for (let p = 0; p < n; p++) keep[p] |= f.sel[p];
       // skin stays sheet unless it is really dark (hair across the face); everything outside the
       // face (hair, clothes, background) is one smooth threshold, so it cuts as large calm shapes
-      const tg = otsu(...histOf(B)), G = gauss(L, w, h, STENCIL.massBlur), tm = otsu(...histOf(G)) + STENCIL.massBias;
+      const tg = otsu(...histOf(B)), G = gauss(L, w, h, STENCIL.massBlur);
+      const out = new Uint8Array(n); for (let p = 0; p < n; p++) out[p] = skin[p] ? 0 : 1;
+      const tm = otsu3(...histOf(G, out))[0] + STENCIL.massBias;
       for (let p = 0; p < n; p++) if (!keep[p]) m[p] = skin[p] ? (B[p] < tg * STENCIL.skinDark ? 1 : 0) : (G[p] < tm ? 1 : 0);
       // each feature splits its own pixels into dark and light
       for (const f of feats) {
-        const tf = otsu(...histOf(E, f.sel)) + f.bias;
-        for (let p = 0; p < n; p++) if (f.sel[p]) m[p] = E[p] < tf ? 1 : 0;
+        let V = E;
+        if (f.lips) { V = new Float32Array(n); for (let p = 0; p < n; p++) V[p] = Math.max(0, E[p] - Red[p] * STENCIL.lipRed); }
+        const tf = otsu(...histOf(V, f.sel)) + f.bias;
+        for (let p = 0; p < n; p++) if (f.sel[p]) m[p] = V[p] < tf ? 1 : 0;
       }
     }
     // a sheet border round the edge holds everything together
