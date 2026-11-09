@@ -170,6 +170,9 @@
     bridgeGrow: 0.35, // big sheet islands (the face inside the hair) may use longer bridges
     bridgeWiden: 4,   // ...and wider ones, up to this × bridgeMm, so the face hangs on a broad band
     massBlur: 3,      // outside the face: blur before the single threshold (bigger = calmer shapes)
+    bodyR: 24,        // body (person mask, outside the face): shading is measured against this neighborhood
+    bodyShade: 0.1,   // ...and cut where it is this much darker: neck shadow, collar, folds. Lower = more
+    outlineMm: 1.1,   // width of the outline along the body's silhouette (0 = none)
     massBias: 0,      // outside the face: + cuts more. Only the darkest of three tones is cut, so a
                       // mid-grey wall stays sheet while hair and dark clothes become holes
     sheetLooseMin: 0.003, // sheet islands this small that can't be bridged are cut away instead
@@ -417,18 +420,32 @@
   /* ───────────── face landmarks (MediaPipe, loaded on demand; the booth works without it) ───────────── */
   const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
   const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+  const MP_SEG = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite';
   let faceModel = null;
   function loadFaceModel() {
     if (!faceModel) faceModel = (async () => {
-      const { FaceLandmarker, FilesetResolver } = await import(`${MP}/vision_bundle.mjs`);
+      const { FaceLandmarker, ImageSegmenter, FilesetResolver } = await import(`${MP}/vision_bundle.mjs`);
       const files = await FilesetResolver.forVisionTasks(`${MP}/wasm`);
-      return FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: MP_MODEL, delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 1 });
+      const [landmarks, person] = await Promise.all([
+        FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: MP_MODEL, delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 1 }),
+        ImageSegmenter.createFromOptions(files, { baseOptions: { modelAssetPath: MP_SEG, delegate: 'CPU' }, runningMode: 'IMAGE', outputCategoryMask: false, outputConfidenceMasks: true }).catch(() => null),
+      ]);
+      return { landmarks, person };
     })().catch(err => { console.warn('face landmarks unavailable, using the plain stencil', err); return null; });
     return faceModel;
   }
+  // face landmarks plus a person mask (how likely each pixel is the sitter, not the background)
   async function detectFace(canvas) {
-    const lm = await Promise.race([loadFaceModel(), wait(6000).then(() => null)]);
-    try { return lm?.detect(canvas).faceLandmarks?.[0] || null; } catch { return null; }
+    const mp = await Promise.race([loadFaceModel(), wait(6000).then(() => null)]);
+    if (!mp) return null;
+    let face = null, person = null;
+    try { face = mp.landmarks.detect(canvas).faceLandmarks?.[0] || null; } catch { /* no face */ }
+    try {
+      const r = mp.person?.segment(canvas), mk0 = r?.confidenceMasks?.[r.confidenceMasks.length - 1];
+      if (mk0) person = { data: Float32Array.from(mk0.getAsFloat32Array()), w: mk0.width, h: mk0.height };
+      r?.close?.();
+    } catch { /* no mask */ }
+    return face ? Object.assign(face, { person }) : null;
   }
   // MediaPipe face-mesh indices for each feature outline
   const FACE = {
@@ -510,7 +527,23 @@
       const tg = otsu(...histOf(B)), G = gauss(L, w, h, STENCIL.massBlur);
       const out = new Uint8Array(n); for (let p = 0; p < n; p++) out[p] = skin[p] ? 0 : 1;
       const tm = otsu3(...histOf(G, out))[0] + STENCIL.massBias;
-      for (let p = 0; p < n; p++) if (!keep[p]) m[p] = skin[p] ? (B[p] < tg * STENCIL.skinDark ? 1 : 0) : (G[p] < tm ? 1 : 0);
+      // the person mask, at working resolution (1 everywhere if the segmenter didn't load)
+      const body = new Float32Array(n).fill(1), pm = face.person;
+      if (pm) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) body[y * w + x] = pm.data[Math.min(pm.h - 1, (y * pm.h / h) | 0) * pm.w + Math.min(pm.w - 1, (x * pm.w / w) | 0)];
+      const A2 = gauss(T, w, h, STENCIL.bodyR);
+      for (let p = 0; p < n; p++) {
+        if (keep[p]) continue;
+        if (skin[p]) m[p] = B[p] < tg * STENCIL.skinDark ? 1 : 0;
+        else if (body[p] > 0.5) m[p] = G[p] < tm || T[p] < A2[p] - STENCIL.bodyShade ? 1 : 0;   // neck shadow, collar, folds
+        else m[p] = G[p] < tm ? 1 : 0;                                                     // background stays sheet
+      }
+      // a soft outline where the body meets the background, so light clothes on a light wall still read
+      if (pm && STENCIL.outlineMm > 0) {
+        const half = STENCIL.outlineMm * w / STENCIL.photoMm / 2, bm = new Uint8Array(n);
+        for (let p = 0; p < n; p++) bm[p] = body[p] > 0.5 ? 1 : 0;
+        const din = chamfer(bm, w, h, 1), dout = chamfer(bm, w, h, 0);
+        for (let p = 0; p < n; p++) if (!skin[p] && !keep[p] && (din[p] / 3 <= half && din[p] > 0 || dout[p] / 3 <= half && dout[p] > 0)) { m[p] = 1; keep[p] = 1; }
+      }
       // each feature splits its own pixels into dark and light
       for (const f of feats) {
         let V = E;
