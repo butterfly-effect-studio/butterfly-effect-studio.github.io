@@ -1198,20 +1198,20 @@ ${d.map(p => `    <path d="${p}"/>`).join('\n')}
 
   /* ───────────── featured keepsakes on the line ───────────── */
   const KEEPSAKES = [
-    ['01', 1080, 1350, 'cyanotype · lace'],
-    ['02', 1382, 2000, 'cyanotype · petals'],
-    ['03', 1080, 1256, 'anthotype · beet'],
-    ['04', 1500, 1921, 'anthotype · violet'],
-    ['05', 462, 750, 'cyanotype · cornflower'],
-    ['06', 800, 1117, 'anthotype · portrait'],
-    ['07', 1191, 884, 'cyanotype · coral'],
-    ['08', 1440, 1901, 'cyanotype · portrait'],
+    ['01', 821, 1203, 'pea ink · flowers'],
+    ['02', 1318, 977, 'pea ink · butterfly'],
+    ['03', 773, 1203, 'pea ink · window'],
+    ['04', 747, 1237, 'pea ink · bloom'],
+    ['05', 1318, 976, 'pea ink · house'],
+    ['06', 928, 1359, 'pea ink · lace'],
+    ['07', 1203, 794, 'pea ink · wash'],
+    ['08', 751, 1400, 'pea ink · stencil'],
   ];
   $('#samples').innerHTML = KEEPSAKES.map(([n, w, h, cap], i) => `
     <li style="--tilt:${[-1.6, 1.2, -0.8, 1.8, -1.2, 0.9, -1.8, 1.4][i]}deg">
       <span class="pin"></span>
       <figure>
-        <img src="img/keepsakes/${n}.webp" width="${w}" height="${h}" loading="lazy" alt="Featured keepsake: ${cap}">
+        <img src="img/gallery/${n}.webp" width="${w}" height="${h}" loading="lazy" alt="Our painting: ${cap}">
         <figcaption>No. ${n}</figcaption>
       </figure>
     </li>`).join('');
