@@ -1404,3 +1404,7 @@ body[data-scene="inside"] .topbar .link-cap { color: #ece6d8; }
 body[data-scene="shop"] .topbar .cap, body[data-scene="shop"] .brand, body[data-scene="shop"] .link-cap { color: var(--ink-deep); }
 .home-invite { padding-top: 0; }
 #shop .ritual-3, #shop .closing { margin-top: clamp(60px, 9vh, 100px); }
+/* top bar: brand left, links right */
+.topbar { display: flex; justify-content: space-between; align-items: center; }
+.topbar .brand { justify-self: auto; }
+.tb-right { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 32px); }
