@@ -1469,3 +1469,6 @@ body { font-size: 15px; }
 .review blockquote { font-size: 18px; }
 .review.big blockquote { font-size: 20px; }
 .field input, .field textarea { font-size: 20px; }
+/* header painting runs edge to edge on any screen width, tucked under the top bar */
+.home-hero { width: 100vw; max-width: none; margin-left: calc(50% - 50vw) !important; margin-right: 0 !important; margin-top: calc(-1 * var(--bar-h, 80px)) !important; }
+html, body { overflow-x: clip; }

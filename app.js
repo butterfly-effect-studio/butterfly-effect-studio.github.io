@@ -119,6 +119,7 @@
   // top bar: white over the painted header, solid cream with dark grey text everywhere else
   const bar = $('.topbar');
   function syncBar() {
+    document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
     const scene = document.body.dataset.scene, hero = $('.home-hero');
     const overArt = scene === 'shop' && hero && hero.getBoundingClientRect().bottom > bar.offsetHeight + 4;
     bar.classList.toggle('on-art', !!overArt);
