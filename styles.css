@@ -1446,3 +1446,26 @@ body, .products, .chosen-row {
 .btn { font-style: normal; }
 .p-price { font-size: 13.5px !important; letter-spacing: .04em; }
 .hh-sub { text-shadow: 0 1px 10px rgba(60, 30, 80, .45); }
+
+/* ───────── smaller type overall ───────── */
+html { font-size: 15px; }
+body { font-size: 15px; }
+.cap, .link-cap, .tab, .btn, .pill, .p-kind { font-size: 10.5px !important; }
+.p-name { font-size: 12.5px !important; }
+.p-price { font-size: 12px !important; }
+.chosen-name { font-size: 17px !important; }
+.mk-note, .ed-copy p, .lede, .ritual-3 p:not(.num):not(.note-hand), .prose p, .facts li, .roman li, .card-steps p:not(.cap),
+.proto p:not(.cap), .flower-text > p:not(.cap), .carries b, .carries em, .tier-card > span, .kit li, .ed-f-copy .mk-note, .ritual-steps li, .dl span, .note { font-size: 12px !important; line-height: 1.7; }
+.hh-sub { font-size: 13px !important; }
+.p-index { font-size: 12px; }
+.display { font-size: clamp(26px, 3.4vw, 44px); }
+.display-s { font-size: clamp(19px, 1.9vw, 24px); }
+.ch-head .display { font-size: clamp(24px, 3vw, 38px); }
+.write-head h1 { font-size: clamp(28px, 3.8vw, 44px); }
+.cat-title { font-size: clamp(20px, 2.2vw, 26px); }
+.hh-title { font-size: clamp(54px, 8.5vw, 118px); }
+.brand { font-size: 22px; }
+.ed-f-title { font-size: clamp(17px, 1.8vw, 23px); }
+.review blockquote { font-size: 18px; }
+.review.big blockquote { font-size: 20px; }
+.field input, .field textarea { font-size: 20px; }
