@@ -128,7 +128,9 @@
   addEventListener('scroll', syncBar, { passive: true });
   addEventListener('resize', syncBar);
   function curtainTo(id) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show(id);
+    // the velvet curtain only when stepping into (or out of) the photobooth
+    const booth = id === 'inside' || document.body.dataset.scene === 'inside';
+    if (!booth || matchMedia('(prefers-reduced-motion: reduce)').matches) return show(id);
     wipe.classList.add('closed');
     setTimeout(() => { show(id); requestAnimationFrame(() => setTimeout(() => wipe.classList.remove('closed'), 350)); }, 950);
   }
