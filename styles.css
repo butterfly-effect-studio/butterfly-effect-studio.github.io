@@ -1408,3 +1408,11 @@ body[data-scene="shop"] .topbar .cap, body[data-scene="shop"] .brand, body[data-
 .topbar { display: flex; justify-content: space-between; align-items: center; }
 .topbar .brand { justify-self: auto; }
 .tb-right { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 32px); }
+
+/* sticky top bar: white over the painted header, dark grey on cream once scrolled */
+.topbar { position: sticky; top: 0; z-index: 30; transition: background-color .35s ease, box-shadow .35s ease; }
+.topbar .brand, .topbar .link-cap { transition: color .35s ease; }
+body .topbar.on-art .brand, body .topbar.on-art .link-cap, body .topbar.on-art .cap { color: #fffdf8; text-shadow: 0 1px 10px rgba(60, 30, 80, .25); }
+body .topbar.solid { background-color: rgba(250, 248, 241, .94); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 1px 0 var(--line); }
+body .topbar.solid .brand, body .topbar.solid .link-cap, body .topbar.solid .cap { color: #3b3d42; text-shadow: none; }
+.home-hero { margin-top: -87px; }

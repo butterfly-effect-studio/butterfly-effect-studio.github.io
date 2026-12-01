@@ -112,9 +112,20 @@
   function show(id) {
     $$('.scene').forEach(s => s.classList.toggle('active', s.id === id));
     document.body.dataset.scene = id;
+    requestAnimationFrame(syncBar);
     window.scrollTo(0, 0);
     if (id === 'inside') enterBooth(); else stopCamera();
   }
+  // top bar: white over the painted header, solid cream with dark grey text everywhere else
+  const bar = $('.topbar');
+  function syncBar() {
+    const scene = document.body.dataset.scene, hero = $('.home-hero');
+    const overArt = scene === 'shop' && hero && hero.getBoundingClientRect().bottom > bar.offsetHeight + 4;
+    bar.classList.toggle('on-art', !!overArt);
+    bar.classList.toggle('solid', !overArt && scene !== 'inside');
+  }
+  addEventListener('scroll', syncBar, { passive: true });
+  addEventListener('resize', syncBar);
   function curtainTo(id) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show(id);
     wipe.classList.add('closed');
@@ -676,6 +687,7 @@
   syncMake();
   renderShop();
   syncWrite();
+  syncBar();
   // a QR from an envelope lands here with #booth=<id>
   const m = location.hash.match(/^#booth=([a-z0-9]+)/);
   if (m) openReceiver(m[1]);
