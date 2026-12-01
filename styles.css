@@ -1519,3 +1519,4 @@ html, body { overflow-x: clip; }
 }
 .hh-title.wc-white span { background: none; color: transparent !important; filter: none; }
 .hh-title.wc-white { padding: .08em .3em .42em; margin-bottom: -.34em; filter: url(#paint) drop-shadow(0 2px 14px rgba(60, 30, 80, .22)); }
+.hh-title.wc-white { filter: url(#wash-white) drop-shadow(0 2px 16px rgba(60, 30, 80, .28)) !important; }
