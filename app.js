@@ -24,22 +24,22 @@
 
   // the shop. Cards open the card maker; everything else goes in the bag. Prices are placeholders.
   const PRODUCTS = [
-    { id: 'bloom',  cat: 'cards', occ: 'birthday', name: 'Bloom',      kind: 'Birthday card',          price: 8,  img: 'card-bloom',  back: 'card-bloom-back',  front: 'shop/art/bloom.jpg' },
-    { id: 'meadow', cat: 'cards', occ: 'thanks',   name: 'Meadow',     kind: 'Thank-you card',         price: 8,  img: 'card-meadow', back: 'card-meadow-back', front: 'shop/art/meadow.jpg' },
-    { id: 'petal',  cat: 'cards', occ: 'love',     name: 'Petal note', kind: 'Love card',              price: 8,  img: 'card-petal',  back: 'card-petal-back',  front: 'shop/art/petal.jpg' },
-    { id: 'drift',  cat: 'cards', occ: 'farewell', name: 'Drift',      kind: 'Moving & farewell card', price: 8,  img: 'card-drift',  back: 'card-drift-back',  front: 'shop/art/drift.jpg' },
-    { id: 'hearth', cat: 'cards', occ: 'holiday',  name: 'Hearth',     kind: 'Holiday & family card',  price: 8,  img: 'card-hearth', front: 'gallery/05.webp' },
-    { id: 'words',  cat: 'cards', occ: null,       name: 'Your words', kind: 'Card in your own words', price: 10, img: 'card-words',  front: 'gallery/01.webp' },
+    // preset cards: our scanned pea-ink paintings (names are placeholders)
+    { id: 'vase',    cat: 'cards', occ: 'birthday', name: 'Vase',       kind: 'Birthday card',          price: 8,  img: 'card-01', front: 'gallery/01.webp' },
+    { id: 'nebula',  cat: 'cards', occ: 'birthday', name: 'Nebula',     kind: 'Birthday card',          price: 8,  img: 'card-04', front: 'gallery/04.webp' },
+    { id: 'lace',    cat: 'cards', occ: 'thanks',   name: 'Lace',       kind: 'Thank-you card',         price: 8,  img: 'card-06', front: 'gallery/06.webp' },
+    { id: 'tide',    cat: 'cards', occ: 'thanks',   name: 'Tide',       kind: 'Thank-you card',         price: 8,  img: 'card-07', front: 'gallery/07.webp' },
+    { id: 'flutter', cat: 'cards', occ: 'love',     name: 'Flutter',    kind: 'Love card',              price: 8,  img: 'card-02', front: 'gallery/02.webp' },
+    { id: 'hearth',  cat: 'cards', occ: 'holiday',  name: 'Hearth',     kind: 'Holiday & family card',  price: 8,  img: 'card-05', front: 'gallery/05.webp' },
+    { id: 'window',  cat: 'cards', occ: 'farewell', name: 'Window',     kind: 'Moving & farewell card', price: 8,  img: 'card-03', front: 'gallery/03.webp' },
+    { id: 'words',   cat: 'cards', occ: null,       name: 'Silhouette', kind: 'Card in your own words', price: 10, img: 'card-08', front: 'gallery/08.webp' },
     { id: 'coaster-open',   cat: 'home', name: 'Open weave',   kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-open' },
     { id: 'coaster-sky',    cat: 'home', name: 'Sky',          kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-sky' },
     { id: 'coaster-square', cat: 'home', name: 'Square',       kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-square' },
     { id: 'yarn',           cat: 'home', name: 'Steeped yarn', kind: 'Pea-dyed yarn bundle', price: 14, img: 'yarn-bundle' },
     { id: 'flowers', cat: 'addons', name: 'Dried flowers', kind: 'Butterfly pea, a pinch', price: 1, img: 'dried-flowers', extra: 'flowers' },
   ];
-  const FRONTS = [
-    ...PRODUCTS.filter(p => p.front && p.front.startsWith('shop/')).map(p => [p.front, p.name]),
-    ...GALLERY.map(([n, , , cap]) => [`gallery/${n}.webp`, cap]),
-  ];
+  const FRONTS = GALLERY.map(([n, , , cap]) => [`gallery/${n}.webp`, cap]);
 
   const state = {
     tier: 'occasion', occasion: 'birthday', front: FRONTS[0][0], booth: false, bag: new Set(),
@@ -163,7 +163,7 @@
   function renderShop() {
     const list = PRODUCTS.filter(p => (!shopFilter.cat || p.cat === shopFilter.cat) && (!shopFilter.occ || p.occ === shopFilter.occ));
     $('#products').innerHTML = list.length ? list.map(tile).join('') : '<p class="mk-note">Nothing here yet.</p>';
-    $('#featured').innerHTML = PRODUCTS.filter(p => ['bloom', 'petal', 'coaster-sky', 'yarn'].includes(p.id)).map(tile).join('');
+    $('#featured').innerHTML = PRODUCTS.filter(p => ['nebula', 'flutter', 'coaster-sky', 'yarn'].includes(p.id)).map(tile).join('');
     $('#occTabs').hidden = shopFilter.cat !== 'cards';
   }
   $('#tabs').addEventListener('click', e => {

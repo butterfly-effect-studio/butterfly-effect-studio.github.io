@@ -43,9 +43,10 @@ The chemistry: BPF anthocyanins (ternatins) are blue near neutral pH, turn viole
 
 - **Name:** the site is now **Butterfly Effect**. The repo and folder stay `pea-booth`.
 - **Shop (`#shop`, top bar "Shop"):** an ivory boutique layout. Products float in thin outlined frames with numbered circles, then an ornament, a spaced serif name, the price and an underlined action. Tabs sit across the top (All / Cards / Coasters & yarn / Add-ons, with occasion tabs under Cards), and the landing shows a four-item "The Collection" row. Products are listed in `PRODUCTS` in `app.js`; prices are placeholders.
-  - **Cards:** Bloom (birthday), Meadow (thank you), Petal note (love), Drift (moving & farewell), Hearth (holiday, painting 05) and Your words (painting 01). The first four are placeholder designs from scanned petal-paper pieces, with the front and back scans shown on hover (`img/shop/card-*.jpg`; print fronts in `img/shop/art/`). Clicking a card opens `#make` with its occasion and front preset.
+  - **Cards:** the preset designs are our scanned pea-ink paintings (`img/gallery/01–08`; shop tiles `img/shop/card-01–08.jpg`): Vase and Nebula (birthday), Lace and Tide (thank you), Flutter (love), Hearth (holiday & family), Window (moving & farewell), and Silhouette (your own words, $10). The names are placeholders. Clicking a card opens `#make` with its occasion and front preset.
   - **Coasters and yarn:** three crochet coasters and a yarn bundle, all dyed with butterfly pea. Other items, plus dried flowers, go into the bag; the top bar shows the count and the card total includes them.
-- **Envelopes are not sold separately.** Every card comes in a handmade envelope pressed from recycled paper and spent petals. The process page has an "envelope" chapter with the pulp and drying photos (`img/process/petal-*.jpg`).
+- **Envelopes are not sold separately.** Every card comes in a handmade envelope pressed from recycled paper and spent petals. The process page has an "envelope" chapter with the pulp and drying photos and the scanned finished paper, front and back (`img/process/petal-*.jpg`).
+- **Coaster and yarn photos** are retouched cut-outs of the real pieces: neutral light, a clean edge, and the red cloth removed from the holes. AI regeneration would need the Figma connector, which isn't signed in.
 
 ## Site structure (scenes in `index.html`, switched by `curtainTo(id)` in `app.js`)
 
