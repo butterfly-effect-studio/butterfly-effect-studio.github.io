@@ -1416,3 +1416,10 @@ body .topbar.on-art .brand, body .topbar.on-art .link-cap, body .topbar.on-art .
 body .topbar.solid { background-color: rgba(250, 248, 241, .94); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 1px 0 var(--line); }
 body .topbar.solid .brand, body .topbar.solid .link-cap, body .topbar.solid .cap { color: #3b3d42; text-shadow: none; }
 .home-hero { margin-top: -87px; }
+
+/* real paper texture over every cream section (neutral grey tile, overlaid so the cream stays the same) */
+body, .products, .chosen-row {
+  background: url("img/tex/cream-paper.jpg") 0 0 / 640px auto, var(--paper);
+  background-blend-mode: overlay, normal;
+  background-attachment: fixed;
+}
