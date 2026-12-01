@@ -101,12 +101,22 @@
       <feMerge><feMergeNode in="wash"/><feMergeNode in="rimDark"/></feMerge>
     </filter>
     <filter id="wash-white" x="-4%" y="-10%" width="108%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="n"/>
-      <feMorphology in="SourceGraphic" operator="dilate" radius="0.6" result="f"/>
-      <feDisplacementMap in="f" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/>
-      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="11" result="b"/>
-      <feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.7 0.78" result="bA"/>
-      <feComposite in="d" in2="bA" operator="in"/>
+      <feMorphology in="SourceGraphic" operator="dilate" radius="0.7" result="f"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="5" result="n"/>
+      <feDisplacementMap in="f" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <!-- pigment pooling darker at the rim of each stroke -->
+      <feMorphology in="d" operator="erode" radius="1.1" result="inner"/>
+      <feComposite in="d" in2="inner" operator="out" result="rim"/>
+      <!-- blotchy wash: large soft patches of thicker and thinner paint -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="21" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -0.45" result="bA"/>
+      <feComposite in="d" in2="bA" operator="in" result="wash"/>
+      <!-- fine granulation -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.25" result="gA"/>
+      <feComposite in="wash" in2="gA" operator="in" result="granular"/>
+      <feComponentTransfer in="rim" result="rimSoft"><feFuncA type="linear" slope=".55"/></feComponentTransfer>
+      <feMerge><feMergeNode in="granular"/><feMergeNode in="rimSoft"/></feMerge>
     </filter>
     <filter id="typeink-thin" x="-2%" y="-20%" width="104%" height="140%">
       <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="4" result="n"/>
@@ -179,7 +189,6 @@
       <header class="home-hero">
         <img src="img/hero-pink.jpg" alt="A pea-ink painting in pink, lilac and green, swirls bloomed with butterfly pea tea">
         <div class="hh-copy">
-          <p class="hh-kicker">New collection</p>
           <p class="hh-title wc-white">Butterfly <span>Effect</span></p>
           <p class="hh-sub">Cards that keep a secret until they are steeped.</p>
           <button class="btn hh-btn" type="button" data-scroll="#tabs">Shop the collection</button>
