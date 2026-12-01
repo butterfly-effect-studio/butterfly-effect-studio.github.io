@@ -1379,3 +1379,13 @@ body[data-scene="inside"] .topbar .link-cap { color: #ece6d8; }
 /* ink-bled typewriter: Courier italic, slightly swollen, wobbled and broken like a worn ribbon */
 .p-index, .p-no { font-family: 'Courier Prime', 'Courier New', monospace; font-style: italic; color: #24262b; filter: url(#typeink); text-shadow: 0 0 .5px rgba(20, 22, 28, .35); font-weight: 400; }
 .p-index { color: #3a3c42; font-size: 14px; letter-spacing: .01em; text-align: left; line-height: 1.75; }
+
+/* ink-bled typewriter for captions and small labels */
+.photo figcaption, .samples figcaption, .cutout figcaption, .review figcaption, .map-fig figcaption,
+.pr-hero .corner, .ph-ticks span, .ed-copy .ed-kicker {
+  font-family: 'Courier Prime', 'Courier New', monospace; font-style: italic; font-weight: 400;
+  font-size: 12px; letter-spacing: .01em; text-transform: none;
+  color: #3a3c42; filter: url(#typeink); text-shadow: 0 0 .5px rgba(20, 22, 28, .3);
+}
+.ph-ticks span { font-size: 11px; }
+.tone-blue .photo figcaption, .tone-blue .cutout figcaption, .review.hand figcaption { color: #ffe6f1; text-shadow: 0 0 .5px rgba(255, 230, 241, .3); }
