@@ -1501,3 +1501,8 @@ html, body { overflow-x: clip; }
 .pose { font-size: 15px; }
 .upload { font-size: 11.5px; }
 .maker-plate i { font-size: 11px; color: #6a2f2a; }
+/* header title: two stacked lines with room for the swashes */
+.hh-title { font-size: clamp(50px, 7vw, 100px) !important; line-height: 1 !important; }
+.hh-title span { display: block !important; padding-left: 1.4em !important; margin-top: -.12em; }
+.hh-kicker { margin-bottom: 18px !important; }
+.hh-sub { margin: clamp(30px, 4vh, 44px) 0 clamp(22px, 3vh, 30px) !important; }
