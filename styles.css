@@ -1507,3 +1507,13 @@ html, body { overflow-x: clip; }
 .hh-kicker { margin-bottom: 18px !important; }
 .hh-sub { margin: clamp(30px, 4vh, 44px) 0 clamp(22px, 3vh, 30px) !important; }
 .hh-sub { margin-top: clamp(46px, 6vh, 64px) !important; }
+/* header title: white watercolor, uneven and a little translucent, painted like "let the light in" */
+.hh-title.wc-white, .hh-title.wc-white span {
+  background:
+    radial-gradient(ellipse 28% 60% at 18% 40%, rgba(255,255,255,.98), rgba(255,255,255,.7) 70%),
+    radial-gradient(ellipse 30% 70% at 70% 65%, rgba(255,240,250,.95), rgba(240,236,255,.65) 70%),
+    linear-gradient(100deg, rgba(255,255,255,.92), rgba(252,246,255,.72) 40%, rgba(255,255,255,.95) 70%, rgba(246,240,255,.7));
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  filter: url(#watercolor-light) drop-shadow(0 2px 14px rgba(60, 30, 80, .18));
+  text-shadow: none !important;
+}
