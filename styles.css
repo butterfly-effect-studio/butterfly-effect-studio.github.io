@@ -1444,3 +1444,5 @@ body, .products, .chosen-row {
 .hh-sub { color: #fffaf6; font-size: 15px; }
 .tone-blue .ritual-3 p:not(.num):not(.note-hand), .ritual-3.tone-blue p:not(.num):not(.note-hand) { color: #fff4f9; }
 .btn { font-style: normal; }
+.p-price { font-size: 13.5px !important; letter-spacing: .04em; }
+.hh-sub { text-shadow: 0 1px 10px rgba(60, 30, 80, .45); }
