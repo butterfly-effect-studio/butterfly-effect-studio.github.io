@@ -1,5 +1,5 @@
 :root {
-  --paper: #f5f2eb;
+  --paper: #faf8f1;
   --paper-2: #ebe6da;
   --ink: #2c54b3;          /* butterfly pea blue: the highlight */
   --ink-deep: #1c2333;     /* body text */
@@ -30,7 +30,7 @@ html, body { margin: 0; }
 body {
   background-color: var(--paper);
   /* paper grain */
-  background-image: var(--grain);
+  background-image: var(--grain); background-attachment: fixed;
   color: var(--ink-deep);
   font-family: var(--book);
   font-size: 18px;
@@ -270,7 +270,7 @@ body[data-scene="inside"] .topbar .cap, body[data-scene="inside"] .brand, body[d
 .screen-msg .big { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: 28px; color: #ece6d8; margin: 0 0 8px; line-height: 1.15; }
 .screen-msg .small { font-family: var(--serif); font-size: 16px; color: rgba(236, 230, 216, .7); margin: 0; max-width: 30ch; justify-self: center; }
 .screen-msg .btn { margin-top: 18px; justify-self: center; color: #ece6d8; border-color: rgba(236, 230, 216, .4); }
-.count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: 170px; color: #f5f2eb; text-shadow: 0 2px 30px rgba(0,0,0,.6); pointer-events: none; z-index: 2; }
+.count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: 170px; color: var(--paper); text-shadow: 0 2px 30px rgba(0,0,0,.6); pointer-events: none; z-index: 2; }
 .count:empty { display: none; }
 .count span { animation: pop 1s ease both; }
 @keyframes pop { 0% { transform: scale(1.5); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 100% { opacity: .15; } }
@@ -345,7 +345,7 @@ body[data-scene="inside"] .topbar .cap, body[data-scene="inside"] .brand, body[d
   --msg-font: var(--hand); --msg-size: 4.2cqw; --msg-color: var(--ink-deep);
   container-type: inline-size;
   position: relative; aspect-ratio: 3 / 2; background: var(--paper); overflow: hidden;
-  background-image: var(--grain);
+  background-image: var(--grain); background-attachment: fixed;
   box-shadow: 0 1px 0 rgba(12,36,87,.06), 0 14px 34px rgba(12,36,87,.14);
 }
 .card-back .wash-wrap { position: absolute; inset: -8%; filter: url(#bleed); pointer-events: none; }
@@ -1330,7 +1330,7 @@ body[data-scene="inside"] .topbar .link-cap { color: #ece6d8; }
 .shop-now { margin-top: 16px; font-size: 9px; }
 .products { row-gap: clamp(40px, 6vh, 64px); }
 .p-index { max-width: 900px; margin: clamp(60px, 9vh, 90px) auto 0; padding-top: 22px; border-top: 1px solid var(--line); font-family: var(--type); font-style: italic; font-size: 12.5px; line-height: 1.9; text-align: justify; color: rgba(28, 35, 51, .72); }
-.products { isolation: isolate; background-color: var(--paper); }
+.products { isolation: isolate; background: var(--grain), var(--paper); background-attachment: fixed; }
 .p-no { width: auto; height: auto; border: 0; border-radius: 0; background: none; display: block; transform: none; z-index: 1; }
 
 /* ───────── shop, editorial: main photo, rows of four, a feature block ───────── */
@@ -1374,4 +1374,8 @@ body[data-scene="inside"] .topbar .link-cap { color: #ece6d8; }
 .chosen-name { margin: 0 0 4px; font-family: var(--serif); font-style: italic; font-size: 26px; color: var(--ink-deep); }
 .chosen-row .mk-note { margin: 0 0 10px; }
 .mk-step[hidden] { display: none; }
-.chosen-row { isolation: isolate; background-color: var(--paper); }
+.chosen-row { isolation: isolate; background: var(--grain), var(--paper); background-attachment: fixed; }
+
+/* ink-bled typewriter: Courier italic, slightly swollen, wobbled and broken like a worn ribbon */
+.p-index, .p-no { font-family: 'Courier Prime', 'Courier New', monospace; font-style: italic; color: #24262b; filter: url(#typeink); text-shadow: 0 0 .5px rgba(20, 22, 28, .35); font-weight: 400; }
+.p-index { color: #3a3c42; font-size: 14px; letter-spacing: .01em; text-align: left; line-height: 1.75; }
