@@ -1492,3 +1492,12 @@ html, body { overflow-x: clip; }
 /* booth sign: the script wordmark instead of block letters */
 .maker-plate span { font-family: var(--script) !important; font-stretch: normal; font-weight: 400; font-size: 40px; letter-spacing: 0; text-transform: none; line-height: 1.05; padding: 0 6px; }
 .maker-plate i { margin-top: 4px; }
+/* booth: everything but the script sign in the typewriter */
+.screen-msg .big, .screen-msg .small, .pose, .upload, .maker-plate i, .frames-lamps .engrave, #lampLabel {
+  font-family: var(--tw) !important; font-style: italic; letter-spacing: .01em; text-transform: none; filter: url(#typeink);
+}
+.screen-msg .big { font-size: 19px; font-weight: 400; }
+.screen-msg .small { font-style: normal; font-size: 12.5px; line-height: 1.7; filter: url(#typeink-thin); }
+.pose { font-size: 15px; }
+.upload { font-size: 11.5px; }
+.maker-plate i { font-size: 11px; color: #6a2f2a; }
