@@ -150,7 +150,7 @@
     $$('input[name="extra"]:checked').forEach(x => total += +x.dataset.price);
     $('#mkTotal').textContent = '$' + total;
     const card = PRODUCTS.find(p => p.front === state.front && p.cat === 'cards') || PRODUCTS[0];
-    $('#chosenImg').src = `img/shop/${card.img}.jpg`;
+    $('#chosenImg').src = `img/shop/${card.img}.png`;
     $('#chosenName').textContent = card.name;
     $('#chosenKind').textContent = `${state.tier === 'own' ? 'Card in your own words' : card.kind} · $${state.tier === 'own' ? 10 : card.price}`;
   }
@@ -162,7 +162,7 @@
     <article class="product${inBag(p) ? ' in-bag' : ''}">
       <button class="p-img" type="button" data-product="${p.id}" aria-label="${p.cat === 'cards' ? 'Make this card' : (inBag(p) ? 'Remove from bag' : 'Add to bag')}: ${p.name}">
         <span class="p-no">${String(i + 1).padStart(2, '0')}.</span>
-        <img src="img/shop/${p.img}.jpg" alt="" loading="lazy">${p.back ? `<img class="p-back" src="img/shop/${p.back}.jpg" alt="" loading="lazy">` : ''}
+        <img src="img/shop/${p.img}.png" alt="" loading="lazy">${p.back ? `<img class="p-back" src="img/shop/${p.back}.png" alt="" loading="lazy">` : ''}
       </button>
       <div class="p-line"><p class="p-name">${p.name}${inBag(p) ? ' <span class="p-bagged">· in bag</span>' : ''}</p><p class="p-price">$${p.price}</p></div>
       <p class="p-kind">${p.kind}</p>
@@ -217,7 +217,7 @@
     const sub = lines.reduce((t, l) => t + l.price * l.qty, 0), ship = !sub || sub >= 25 ? 0 : 4;
     $('#bagList').innerHTML = lines.map(l => `
       <li class="bag-line">
-        <img src="img/shop/${l.img}.jpg" alt="">
+        <img src="img/shop/${l.img}.png" alt="">
         <div class="bl-info">
           <p class="p-name">${l.name}</p>
           <p class="p-kind">${l.kind}</p>

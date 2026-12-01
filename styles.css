@@ -1555,3 +1555,5 @@ html, body { overflow-x: clip; }
 .summary .link { display: block; margin: 0 auto; font-family: var(--tw); font-size: 11px; }
 .added-note { text-align: center; margin-top: 40px; }
 .bag-list { background: url("img/tex/cream-paper.jpg") 0 0 / 640px auto, var(--paper); background-blend-mode: overlay, normal; background-attachment: fixed; }
+/* product images are transparent PNGs now: no blend tricks needed */
+.p-img img, .bag-line img, .chosen-row img { mix-blend-mode: normal !important; }
