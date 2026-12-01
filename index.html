@@ -158,26 +158,26 @@
     <div class="landing">
 
       <section class="invite">
-        <h1 class="display">A photograph, and a note that appears only once it is <em class="hi">steeped<svg aria-hidden="true"><use href="#scribble"/></svg></em>.</h1>
-        <p class="lede">Invisible ink, revealed with butterfly pea tea.</p>
+        <h1 class="display">A card that keeps a secret until it is <em class="hi">steeped<svg aria-hidden="true"><use href="#scribble"/></svg></em>.</h1>
+        <p class="lede">Paint it with butterfly pea tea. The hidden words bloom pink.</p>
         <svg class="pm-mark" aria-hidden="true"><use href="#postmark"/></svg>
       </section>
 
       <section class="ritual-3 tone-blue" aria-label="How it works">
         <article>
           <div class="stamp-wrap" style="--tilt:-3deg"><div class="stamp"><img src="img/keepsakes/08.webp" alt="" loading="lazy"></div></div>
-          <h2 class="display-s">Sit for one photograph</h2>
-          <p class="note-hand">just one, make it count</p>
+          <h2 class="display-s">Choose a card</h2>
+          <p>For an occasion, or in your own words.</p>
         </article>
         <article>
           <div class="stamp-wrap" style="--tilt:2deg"><div class="stamp"><img src="img/keepsakes/06.webp" alt="" loading="lazy"></div></div>
-          <h2 class="display-s">Write in invisible ink</h2>
-          <p>The card arrives blank.</p>
+          <h2 class="display-s">Hide your words</h2>
+          <p>Printed in clear acid. It arrives blank.</p>
         </article>
         <article>
           <div class="stamp-wrap" style="--tilt:-1.5deg"><div class="stamp"><img src="img/keepsakes/02.webp" alt="" loading="lazy"></div></div>
-          <h2 class="display-s">Steep to reveal</h2>
-          <p>The words bloom <span class="bloom">pink</span>.</p>
+          <h2 class="display-s">Steep and paint</h2>
+          <p>One blue tea. The words bloom <span class="bloom">pink</span>.</p>
         </article>
       </section>
 
@@ -200,7 +200,7 @@
 
       <section class="closing tone-blue">
         <p class="script wc">let the light in</p>
-        <button class="btn" type="button" data-go="inside">Step inside the booth</button>
+        <button class="btn" type="button" data-go="make">Make a card</button>
       </section>
 
       <footer class="foot">
@@ -210,21 +210,78 @@
     </div>
   </section>
 
-  <!-- ───────────── 2. inside the booth ───────────── -->
-  <section class="scene" id="inside" aria-label="Inside the booth">
+  <!-- ───────────── 2. make a card ───────────── -->
+  <section class="scene" id="make" aria-label="Make a card">
+    <div class="make">
+      <div class="write-head">
+        <h1>Make a card</h1>
+        <p class="sub">A hidden note, painted open with butterfly pea tea.</p>
+      </div>
+
+      <form id="makeForm" autocomplete="off">
+        <fieldset class="mk-step">
+          <legend class="cap">The card</legend>
+          <div class="tiers">
+            <label class="tier"><input type="radio" name="tier" value="occasion" checked>
+              <span class="tier-card"><b class="display-s">For an occasion</b><span>A note written for the day, ready to steep.</span><em class="price" data-price="8">$8</em></span></label>
+            <label class="tier"><input type="radio" name="tier" value="own">
+              <span class="tier-card"><b class="display-s">In your own words</b><span>Your hidden message, printed in acid.</span><em class="price" data-price="10">$10</em></span></label>
+          </div>
+          <div class="occasions" id="occasions" role="radiogroup" aria-label="Occasion">
+            <label><input type="radio" name="occasion" value="birthday" checked><span class="pill">Birthday</span></label>
+            <label><input type="radio" name="occasion" value="thanks"><span class="pill">Thank you</span></label>
+            <label><input type="radio" name="occasion" value="holiday"><span class="pill">Holiday &amp; family</span></label>
+            <label><input type="radio" name="occasion" value="love"><span class="pill">Love</span></label>
+            <label><input type="radio" name="occasion" value="farewell"><span class="pill">Moving &amp; farewell</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="mk-step">
+          <legend class="cap">The painting</legend>
+          <p class="mk-note">Printed as a faint guide. They paint it with one blue tea: pink where acid waits, green where soda does.</p>
+          <div class="fronts" id="fronts"></div>
+        </fieldset>
+
+        <fieldset class="mk-step">
+          <legend class="cap">In the envelope</legend>
+          <ul class="kit">
+            <li class="incl"><span>Card, pea tea bag &amp; brush</span><em>included</em></li>
+            <li><label><input type="checkbox" name="extra" value="ink" data-price="2"> Extra vial of invisible ink</label><em>+$2</em></li>
+            <li><label><input type="checkbox" name="extra" value="swatch" data-price="2"> pH swatch palette</label><em>+$2</em></li>
+            <li><label><input type="checkbox" name="extra" value="flowers" data-price="1"> Dried butterfly pea flowers</label><em>+$1</em></li>
+            <li><label><input type="checkbox" name="extra" value="guide" data-price="0"> Brewing guide</label><em>free</em></li>
+          </ul>
+        </fieldset>
+
+        <fieldset class="mk-step booth-opt">
+          <legend class="cap">A booth for two</legend>
+          <label class="toggle"><input type="checkbox" id="boothOpt"><span class="sw" aria-hidden="true"></span>
+            <span><b>Add a shared photo strip</b> · free<br><span class="mk-note">Take your half of four frames. A QR code in the envelope lets them take the other half.</span></span></label>
+        </fieldset>
+
+        <div class="mk-total">
+          <p><span class="cap">Total</span> <b id="mkTotal">$8</b></p>
+          <button class="btn" type="submit">Write the note →</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ───────────── 3. the booth for two ───────────── -->
+  <section class="scene" id="inside" aria-label="The booth for two">
     <div class="booth-in">
       <div class="panel">
         <span class="rivet tl"></span><span class="rivet tr"></span><span class="rivet bl"></span><span class="rivet br"></span>
 
-        <div class="maker-plate"><span>Pea Booth</span><i>Photographs</i></div>
+        <div class="maker-plate"><span>Pea Booth</span><i>For two</i></div>
 
         <div class="panel-grid">
           <div class="cam-col">
             <div class="lens" aria-hidden="true"><i></i></div>
             <p class="engrave">look here</p>
             <div class="bezel">
-              <div class="screen-inner">
-                <canvas id="live" width="480" height="600" aria-label="Live camera preview"></canvas>
+              <div class="screen-inner frame-screen">
+                <canvas id="live" width="760" height="540" aria-label="Live camera preview beside the other half of the frame"></canvas>
                 <div class="screen-msg" id="screenMsg">
                   <p class="big">waking the camera…</p>
                   <p class="small">allow camera access when your browser asks</p>
@@ -234,23 +291,22 @@
                 <span class="glass" aria-hidden="true"></span>
               </div>
             </div>
+            <p class="pose" id="poseLine" aria-live="polite"></p>
 
-            <fieldset class="jewels" id="toneSwitch">
-              <legend class="engrave">tone</legend>
-              <label><input type="radio" name="tone" value="cyano" checked><span class="jewel" style="--j:#3d72d6"></span><span class="engrave">cyanotype</span></label>
-              <label><input type="radio" name="tone" value="pea"><span class="jewel" style="--j:#7a5ad8"></span><span class="engrave">pea blue</span></label>
-              <label><input type="radio" name="tone" value="bloom"><span class="jewel" style="--j:#e0559e"></span><span class="engrave">acid bloom</span></label>
-            </fieldset>
+            <div class="jewels frames-lamps" aria-label="Frames taken">
+              <span class="lamp-row"><i></i><i></i><i></i><i></i></span>
+              <span class="engrave" id="lampLabel">frame 1 of 4</span>
+            </div>
           </div>
 
           <div class="ctrl-col">
             <div class="card-instr">
               <span class="tape" aria-hidden="true"></span>
-              <p class="ci-head">Instructions</p>
-              <ol>
-                <li>Choose a tone.</li>
-                <li>Press and hold still.</li>
-                <li>Write your hidden note.</li>
+              <p class="ci-head" id="ciHead">A booth for two</p>
+              <ol id="ciSteps">
+                <li>Stand on the left of each frame.</li>
+                <li>Press. Four poses, three seconds each.</li>
+                <li>They fill the right side later.</li>
               </ol>
             </div>
 
@@ -266,14 +322,14 @@
               <span>no camera? use a photo</span>
             </label>
 
-            <p class="engrave slot-label">your print</p>
+            <p class="engrave slot-label">your strip</p>
             <div class="slot-real" aria-hidden="true"><i></i></div>
-            <div class="tray" id="tray">
-              <img id="printImg" alt="Your print">
+            <div class="tray strip" id="tray">
+              <img id="printImg" alt="Your photo strip">
             </div>
             <div class="print-actions" id="printActions">
-              <button class="btn ghost" id="retakeBtn" type="button">Retake</button>
-              <button class="btn" id="toWriteBtn" type="button">Write a message</button>
+              <button class="btn ghost" id="retakeBtn" type="button">Start over</button>
+              <button class="btn" id="boothDoneBtn" type="button">See my card</button>
             </div>
           </div>
         </div>
@@ -285,7 +341,7 @@
   <section class="scene" id="write" aria-label="Write your message">
     <div class="write">
       <div class="write-head">
-        <h1>Write in invisible ink</h1>
+        <h1 id="writeTitle">Write in invisible ink</h1>
         <p class="sub">It appears only in butterfly pea tea.</p>
       </div>
 
@@ -318,6 +374,7 @@
             <span>message <em id="counter">0 / 220</em></span>
             <textarea id="msgInput" maxlength="220" rows="6" placeholder="something you'd rather say slowly…"></textarea>
           </label>
+          <p class="mk-note preset-note" id="presetNote">The occasion note is set. <button class="link" type="button" id="ownInstead">write my own instead</button></p>
           <label class="field">
             <span>from</span>
             <input id="fromInput" maxlength="40" placeholder="your name">
@@ -329,8 +386,8 @@
             <label><input type="radio" name="font" value="serif"><span class="f-serif">letter</span></label>
           </fieldset>
           <div class="form-actions">
-            <button class="btn ghost" type="button" data-go="inside">← back to booth</button>
-            <button class="btn" type="submit">make my postcard →</button>
+            <button class="btn ghost" type="button" data-go="make">← back</button>
+            <button class="btn" type="submit" id="writeNext">See my card →</button>
           </div>
         </form>
       </div>
@@ -346,7 +403,7 @@
       </div>
 
       <div class="card3d" id="card3d" tabindex="0" role="button" aria-label="Flip postcard">
-        <div class="face front"><img id="frontImg" alt="Postcard front with your portrait, hidden in acid ink"><div class="front-soak"><img id="frontWash" alt=""><img id="frontBloom" alt=""></div></div>
+        <div class="face front"><img id="frontImg" alt="Postcard front: a faint painting guide, waiting for pea tea"><div class="front-soak"><img id="frontWash" alt=""><img id="frontBloom" alt=""></div></div>
         <div class="face back">
           <div class="card-back" id="backFinal">
             <div class="wash-wrap"><div class="wash"></div></div>
@@ -371,12 +428,9 @@
         <div class="ritual-col">
           <h2>print files</h2>
           <ul class="dl">
-            <li><button class="link" data-dl="front">front.png</button><span>regular ink</span></li>
-            <li><button class="link" data-dl="frontAcid">front-acid-layer.png</button><span>acidic ink, over the front: the portrait</span></li>
-            <li><button class="link" data-dl="back">back.png</button><span>regular ink</span></li>
+            <li><button class="link" data-dl="front">front.png</button><span>regular ink: the faint painting guide</span></li>
+            <li><button class="link" data-dl="back">back.png</button><span>regular ink: address side</span></li>
             <li><button class="link" data-dl="acid">message-acid-layer.png</button><span>acidic ink, over the back</span></li>
-            <li><button class="link" data-dl="stencil">stencil-cut.png</button><span>laser stencil preview: black is cut out. Brush the acid through the holes onto the front</span></li>
-            <li><span><button class="link" data-vec="svg">stencil-cut.svg</button> · <button class="link" data-vec="pdf">.pdf</button></span><span>for Illustrator and the laser: red (RGB 255, 0, 0) 0.001 in cut lines, 6 × 4 in</span></li>
           </ul>
           <p class="note">6 × 4 in, 300 dpi. Align the corner crosses.</p>
           <button class="btn ghost" id="printBtn" type="button">print all</button>
@@ -387,12 +441,22 @@
             <li>Print front and back.</li>
             <li>Print the back again in acidic ink.</li>
             <li>Post it. It looks blank.</li>
-            <li>Soak in pea tea. The words turn pink.</li>
+            <li>They brew the tea and paint. The words bloom pink.</li>
           </ol>
         </div>
       </div>
 
-      <button class="btn ghost again" id="againBtn" type="button">← take another</button>
+      <div class="booth-share" id="boothShare" hidden>
+        <canvas id="qrCanvas" width="220" height="220" aria-label="QR code for the booth for two"></canvas>
+        <div>
+          <p class="cap">Their half of the strip</p>
+          <p>This code goes in the envelope. It opens the booth with your four poses waiting.</p>
+          <p class="share-row"><button class="btn ghost" type="button" id="copyLink">Copy link</button> <button class="btn ghost" type="button" id="openTheirs">Try their side</button></p>
+          <p class="mk-note demo-note">Demo: photos are kept in this browser only.</p>
+        </div>
+      </div>
+
+      <button class="btn ghost again" id="againBtn" type="button">← make another</button>
     </div>
   </section>
   <!-- ───────────── 5. how it developed ───────────── -->
@@ -630,6 +694,17 @@
             <p>The words turn pink.</p>
           </li>
         </ol>
+
+        <div class="pbph">
+          <p class="cap">Paint by pH</p>
+          <h3 class="display-s">One blue paint, three colors</h3>
+          <div class="pbph-row">
+            <figure><i style="--c:#e98ac0"></i><figcaption><b>Acid zone</b>pink</figcaption></figure>
+            <figure><i style="--c:#3f62b8"></i><figcaption><b>Plain paper</b>blue</figcaption></figure>
+            <figure><i style="--c:#5fa38c"></i><figcaption><b>Soda zone</b>green</figcaption></figure>
+          </div>
+          <p class="mk-note">Parts of the card are pre-treated with citric acid or washing soda. Brushed with pea tea, each zone turns its own color.</p>
+        </div>
       </section>
 
       <!-- VIII. next -->
@@ -638,10 +713,10 @@
         <p class="script wc">a full postcard set</p>
         <ul class="next-list">
           <li>Paint-by-pH cards: one blue, three colors</li>
-          <li>Occasion cards, your own words, or a photo</li>
+          <li>Occasion cards, your own words, and a booth for two</li>
           <li>Envelopes made from spent petals</li>
         </ul>
-        <button class="btn" type="button" data-go="inside">Try the booth</button>
+        <button class="btn" type="button" data-go="make">Make a card</button>
       </section>
 
       <details class="sources">
@@ -681,6 +756,7 @@
 <!-- print-only sheet -->
 <div id="printSheet" aria-hidden="true"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
