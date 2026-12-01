@@ -1522,3 +1522,5 @@ html, body { overflow-x: clip; }
 .hh-title.wc-white { filter: url(#wash-white) drop-shadow(0 2px 16px rgba(60, 30, 80, .28)) !important; }
 .hh-title.wc-white { background: linear-gradient(100deg, #ffffff, #fbf4ff 35%, #ffffff 60%, #fff6fb 85%, #ffffff) !important; -webkit-background-clip: text !important; background-clip: text !important; }
 .hh-title.wc-white { padding-bottom: .7em !important; margin-bottom: -.62em !important; }
+.hh-title.wc-white span { padding-bottom: .65em; margin-bottom: -.65em; }
+.pm-mark { display: none; }
