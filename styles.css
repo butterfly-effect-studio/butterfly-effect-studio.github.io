@@ -1520,3 +1520,4 @@ html, body { overflow-x: clip; }
 .hh-title.wc-white span { background: none; color: transparent !important; filter: none; }
 .hh-title.wc-white { padding: .08em .3em .42em; margin-bottom: -.34em; filter: url(#paint) drop-shadow(0 2px 14px rgba(60, 30, 80, .22)); }
 .hh-title.wc-white { filter: url(#wash-white) drop-shadow(0 2px 16px rgba(60, 30, 80, .28)) !important; }
+.hh-title.wc-white { background: linear-gradient(100deg, #ffffff, #fbf4ff 35%, #ffffff 60%, #fff6fb 85%, #ffffff) !important; -webkit-background-clip: text !important; background-clip: text !important; }
