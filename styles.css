@@ -1482,3 +1482,10 @@ html, body { overflow-x: clip; }
 .o-q em { font-family: var(--tw); font-style: italic; filter: url(#typeink); }
 .lanes li { font-family: var(--tw) !important; font-style: italic; font-size: 12px !important; letter-spacing: .02em !important; text-transform: none !important; padding: 9px 16px !important; filter: url(#typeink); }
 .lanes .cap { font-size: 12px !important; color: #fff4f9 !important; }
+/* kind-words cards in the typewriter */
+.review blockquote, .review.big blockquote, .review.hand blockquote, .words-card blockquote {
+  font-family: var(--tw) !important; font-style: normal !important; font-size: 13.5px !important; line-height: 1.7 !important;
+  letter-spacing: 0; color: rgba(28, 35, 51, .82); filter: url(#typeink-thin) !important;
+}
+.review.big blockquote { font-size: 14px !important; }
+.review.hand blockquote, .words-card blockquote { font-style: italic !important; font-size: 16px !important; color: #ffd2e7 !important; filter: url(#typeink) !important; }
