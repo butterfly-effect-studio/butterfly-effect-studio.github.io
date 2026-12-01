@@ -121,7 +121,7 @@
     setTimeout(() => { show(id); requestAnimationFrame(() => setTimeout(() => wipe.classList.remove('closed'), 350)); }, 950);
   }
   $$('[data-go]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); curtainTo(el.dataset.go); }));
-  $('#enterBtn').addEventListener('click', () => curtainTo('make'));
+  $('#enterBtn').addEventListener('click', () => curtainTo('shop'));
 
   /* ───────────── make a card ───────────── */
   const makeForm = $('#makeForm');
@@ -141,6 +141,10 @@
     $('#bagRows').innerHTML = bagged.map(p => `<span>${p.kind} · ${p.name} <button class="link" type="button" data-unbag="${p.id}">remove</button></span><em>+$${p.price}</em>`).join('</li><li class="bag-rows">');
     $('#bagCount').textContent = bagged.length + $$('input[name="extra"]:checked').length;
     $('#mkTotal').textContent = '$' + total;
+    const card = PRODUCTS.find(p => p.front === state.front && p.cat === 'cards') || PRODUCTS[0];
+    $('#chosenImg').src = `img/shop/${card.img}.jpg`;
+    $('#chosenName').textContent = card.name;
+    $('#chosenKind').textContent = `${state.tier === 'own' ? 'Card in your own words' : card.kind} · $${state.tier === 'own' ? 10 : card.price}`;
   }
   makeForm.addEventListener('change', () => { syncMake(); renderShop(); });
   makeForm.addEventListener('click', e => { const id = e.target.dataset?.unbag; if (id) { state.bag.delete(id); syncBag(); } });
@@ -148,21 +152,34 @@
   /* ───────────── shop ───────────── */
   const inBag = p => p.extra ? !!$(`input[name="extra"][value="${p.extra}"]`)?.checked : state.bag.has(p.id);
   const tile = (p, i) => `
-    <article class="product">
-      <button class="p-img" type="button" data-product="${p.id}" aria-label="${p.kind}: ${p.name}">
+    <article class="product${inBag(p) ? ' in-bag' : ''}">
+      <button class="p-img" type="button" data-product="${p.id}" aria-label="${p.cat === 'cards' ? 'Make this card' : (inBag(p) ? 'Remove from bag' : 'Add to bag')}: ${p.name}">
+        <span class="p-no">${String(i + 1).padStart(2, '0')}.</span>
         <img src="img/shop/${p.img}.jpg" alt="" loading="lazy">${p.back ? `<img class="p-back" src="img/shop/${p.back}.jpg" alt="" loading="lazy">` : ''}
       </button>
-      <span class="p-no">${String(i + 1).padStart(2, '0')}.</span>
-      <svg class="p-orn" aria-hidden="true"><use href="#orn"/></svg>
+      <div class="p-line"><p class="p-name">${p.name}${inBag(p) ? ' <span class="p-bagged">· in bag</span>' : ''}</p><p class="p-price">$${p.price}</p></div>
       <p class="p-kind">${p.kind}</p>
-      <p class="p-name">${p.name}</p>
-      <p class="p-price">$${p.price}</p>
-      <button class="shop-now${inBag(p) ? ' on' : ''}" type="button" data-product="${p.id}">${p.cat === 'cards' ? 'Make this card' : (inBag(p) ? 'In your bag ✓' : 'Add to bag')}</button>
     </article>`;
+  const feature = () => {
+    const p = PRODUCTS.find(x => x.id === 'yarn');
+    return `
+    <article class="ed-feature">
+      <div class="ed-f-copy">
+        <p class="ed-f-title">limited batch, steeped yarn</p>
+        <p class="ed-f-by">dyed in butterfly pea</p>
+        <div class="ed-f-meta"><span>${p.kind}</span><span>$${p.price}</span></div>
+        <p class="mk-note">The same tea that colors the cards, soaked into cotton and wound by hand. Each bundle drifts from violet to pink to teal.</p>
+        <div class="ed-f-btns"><button class="btn ghost" type="button" data-go="process">The process</button><button class="btn" type="button" data-product="yarn">${inBag(p) ? 'In your bag ✓' : 'Add to bag'}</button></div>
+      </div>
+      <figure class="ed-f-img"><img src="img/process/dyed-yarn.jpg" alt="Hand-dyed yarn in violet, pink and teal laid on canvas" loading="lazy"></figure>
+    </article>`;
+  };
   const shopFilter = { cat: '', occ: '' };
   function renderShop() {
     const list = PRODUCTS.filter(p => (!shopFilter.cat || p.cat === shopFilter.cat) && (!shopFilter.occ || p.occ === shopFilter.occ));
-    $('#products').innerHTML = list.length ? list.map(tile).join('') : '<p class="mk-note">Nothing here yet.</p>';
+    const tiles = list.map(tile);
+    if (!shopFilter.cat && tiles.length > 4) tiles.splice(4, 0, feature());
+    $('#products').innerHTML = tiles.length ? tiles.join('') : '<p class="mk-note">Nothing here yet.</p>';
     $('#productIndex').textContent = list.map((p, i) => `${String(i + 1).padStart(2, '0')}. ${p.name}`).join(' / ');
     $('#featured').innerHTML = PRODUCTS.filter(p => ['nebula', 'flutter', 'coaster-sky', 'yarn'].includes(p.id)).map(tile).join('');
     $('#occTabs').hidden = shopFilter.cat !== 'cards';
@@ -638,7 +655,7 @@
     state.no = String(Math.floor(Math.random() * 9000) + 1000);
     state.boothId = null; state.left = []; state.right = []; state.role = 'sender';
     msgI.value = ''; syncWrite();
-    curtainTo('make');
+    curtainTo('shop');
   });
 
   $('#toTop').addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
@@ -710,7 +727,7 @@
     wrap.classList.remove('loading');
   }
   renderBooth().catch(err => console.error('booth photo failed to load', err));
-  $('#curtainBtn').addEventListener('click', () => curtainTo('make'));
+  $('#curtainBtn').addEventListener('click', () => curtainTo('shop'));
 
   syncMake();
   renderShop();

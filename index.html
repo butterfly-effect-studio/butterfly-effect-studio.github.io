@@ -214,7 +214,7 @@
 
       <section class="closing tone-blue">
         <p class="script wc">let the light in</p>
-        <button class="btn" type="button" data-go="make">Make a card</button>
+        <button class="btn" type="button" data-go="shop">Choose a card</button>
       </section>
 
       <footer class="foot">
@@ -227,10 +227,13 @@
   <!-- ───────────── shop ───────────── -->
   <section class="scene" id="shop" aria-label="Shop">
     <div class="shop">
-      <header class="shop-hero">
-        <p class="cap">Butterfly Effect</p>
-        <h1 class="cat-title big">The Collection</h1>
-        <p class="sub-it">steeped, pressed &amp; dyed by hand</p>
+      <header class="ed-hero">
+        <figure class="ed-main"><img src="img/process/painted-cards.jpg" alt="Cards painted with butterfly pea tea beside cups of tea, acid and soda"></figure>
+        <div class="ed-copy">
+          <p class="ed-kicker">New collection</p>
+          <p>Cards that keep a secret until they are steeped, coasters dyed in the same tea, and envelopes pressed from its petals.</p>
+        </div>
+        <p class="ed-script">Butterfly<br><span>Effect</span></p>
       </header>
       <nav class="tabs" id="tabs" aria-label="Collections">
         <button type="button" class="tab on" data-cat="">All</button>
@@ -260,7 +263,20 @@
       </div>
 
       <form id="makeForm" autocomplete="off">
-        <fieldset class="mk-step">
+        <section class="mk-step chosen" aria-label="Your card">
+          <p class="cap mk-legend">Your card</p>
+          <div class="chosen-row">
+            <img id="chosenImg" alt="">
+            <div>
+              <p class="chosen-name" id="chosenName"></p>
+              <p class="mk-note" id="chosenKind"></p>
+              <p class="mk-note">Printed as a faint guide. They paint it with one blue tea: pink where acid waits, green where soda does.</p>
+              <button class="link" type="button" data-go="shop">Choose a different card</button>
+            </div>
+          </div>
+        </section>
+
+        <fieldset class="mk-step" hidden>
           <legend class="cap">The card</legend>
           <div class="tiers">
             <label class="tier"><input type="radio" name="tier" value="occasion" checked>
@@ -277,7 +293,7 @@
           </div>
         </fieldset>
 
-        <fieldset class="mk-step">
+        <fieldset class="mk-step" hidden>
           <legend class="cap">The painting</legend>
           <p class="mk-note">Printed as a faint guide. They paint it with one blue tea: pink where acid waits, green where soda does.</p>
           <div class="fronts" id="fronts"></div>
@@ -776,7 +792,7 @@
           <li>Occasion cards, your own words, and a booth for two</li>
           <li>Envelopes made from spent petals</li>
         </ul>
-        <button class="btn" type="button" data-go="make">Make a card</button>
+        <button class="btn" type="button" data-go="shop">Choose a card</button>
       </section>
 
       <details class="sources">
