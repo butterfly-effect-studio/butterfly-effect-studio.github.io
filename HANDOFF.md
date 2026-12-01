@@ -63,6 +63,17 @@ Top to bottom:
 
 The booth for two is still available as an option in the card maker.
 
+## Bag and checkout
+
+The "Bag (n)" link opens `#bag`, a real cart:
+- **Finished cards:** a card goes into the bag automatically once you reach the keepsake page. It shows the recipient, a "hidden note" tag, a booth-for-two tag if used, and its envelope extras.
+- **Shop items:** coasters, yarn and dried flowers, with quantity +/−.
+- **Lines:** each has a Remove button.
+- **Order summary:** subtotal, then shipping ($4, free over $25; placeholder), then the total.
+- **Checkout button:** demo only. It shows a "class prototype, no payment taken" note.
+
+All bag logic is in `bagLines` and `syncBag` in `app.js`.
+
 ## Site structure (scenes in `index.html`, switched by `curtainTo(id)` in `app.js`)
 
 1. **`#outside` (landing):** the booth photo hero, with "Step inside" going to `#make`. Below it: "A card that keeps a secret until it is steeped", three steps (choose a card / hide your words / steep and paint), our pea-ink paintings on the clothesline (`img/gallery/01–08`), a process teaser, and a "Make a card" close.

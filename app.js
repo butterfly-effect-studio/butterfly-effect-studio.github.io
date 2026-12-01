@@ -37,12 +37,12 @@
     { id: 'coaster-sky',    cat: 'home', name: 'Sky',          kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-sky' },
     { id: 'coaster-square', cat: 'home', name: 'Square',       kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-square' },
     { id: 'yarn',           cat: 'home', name: 'Steeped yarn', kind: 'Pea-dyed yarn ball', price: 14, img: 'yarn-bundle' },
-    { id: 'flowers', cat: 'addons', name: 'Dried flowers', kind: 'Butterfly pea, a pinch', price: 1, img: 'dried-flowers', extra: 'flowers' },
+    { id: 'flowers', cat: 'addons', name: 'Dried flowers', kind: 'Butterfly pea, a pinch', price: 1, img: 'dried-flowers' },
   ];
   const FRONTS = GALLERY.map(([n, , , cap]) => [`gallery/${n}.webp`, cap]);
 
   const state = {
-    tier: 'occasion', occasion: 'birthday', front: FRONTS[0][0], booth: false, bag: new Set(),
+    tier: 'occasion', occasion: 'birthday', front: FRONTS[0][0], booth: false, bag: new Map(), cards: [],
     no: String(Math.floor(Math.random() * 9000) + 1000),
     files: {},
     role: 'sender',      // 'sender' takes the left halves; 'receiver' fills the right halves
@@ -148,11 +148,6 @@
     $('#occasions').hidden = state.tier !== 'occasion';
     let total = +$(`input[name="tier"][value="${state.tier}"]`).closest('.tier').querySelector('.price').dataset.price;
     $$('input[name="extra"]:checked').forEach(x => total += +x.dataset.price);
-    const bagged = PRODUCTS.filter(p => state.bag.has(p.id) && !p.extra);
-    bagged.forEach(p => total += p.price);
-    $('#bagRows').hidden = !bagged.length;
-    $('#bagRows').innerHTML = bagged.map(p => `<span>${p.kind} · ${p.name} <button class="link" type="button" data-unbag="${p.id}">remove</button></span><em>+$${p.price}</em>`).join('</li><li class="bag-rows">');
-    $('#bagCount').textContent = bagged.length + $$('input[name="extra"]:checked').length;
     $('#mkTotal').textContent = '$' + total;
     const card = PRODUCTS.find(p => p.front === state.front && p.cat === 'cards') || PRODUCTS[0];
     $('#chosenImg').src = `img/shop/${card.img}.jpg`;
@@ -160,10 +155,9 @@
     $('#chosenKind').textContent = `${state.tier === 'own' ? 'Card in your own words' : card.kind} · $${state.tier === 'own' ? 10 : card.price}`;
   }
   makeForm.addEventListener('change', () => { syncMake(); renderShop(); });
-  makeForm.addEventListener('click', e => { const id = e.target.dataset?.unbag; if (id) { state.bag.delete(id); syncBag(); } });
 
   /* ───────────── shop ───────────── */
-  const inBag = p => p.extra ? !!$(`input[name="extra"][value="${p.extra}"]`)?.checked : state.bag.has(p.id);
+  const inBag = p => state.bag.has(p.id);
   const tile = (p, i) => `
     <article class="product${inBag(p) ? ' in-bag' : ''}">
       <button class="p-img" type="button" data-product="${p.id}" aria-label="${p.cat === 'cards' ? 'Make this card' : (inBag(p) ? 'Remove from bag' : 'Add to bag')}: ${p.name}">
@@ -209,7 +203,54 @@
     $$('#occTabs .tab').forEach(x => x.classList.toggle('on', x === t));
     renderShop();
   });
-  function syncBag() { syncMake(); renderShop(); }
+  /* ───────────── bag / checkout ───────────── */
+  const EXTRAS = { ink: ['Extra vial of invisible ink', 2], swatch: ['pH swatch palette', 2], flowers: ['Dried butterfly pea flowers', 1], guide: ['Brewing guide', 0] };
+  const money = n => '$' + n;
+  function bagLines() {
+    const cards = state.cards.map(c => ({ key: 'c:' + c.no, img: c.img, name: c.name, kind: c.kind, price: c.price + c.extras.reduce((t, e) => t + EXTRAS[e][1], 0), qty: 1, card: c }));
+    const items = [...state.bag].map(([id, qty]) => { const p = PRODUCTS.find(x => x.id === id); return { key: 'p:' + id, img: p.img, name: p.name, kind: p.kind, price: p.price, qty }; });
+    return [...cards, ...items];
+  }
+  function syncBag() {
+    const lines = bagLines(), count = lines.reduce((t, l) => t + l.qty, 0);
+    $('#bagCount').textContent = count;
+    const sub = lines.reduce((t, l) => t + l.price * l.qty, 0), ship = !sub || sub >= 25 ? 0 : 4;
+    $('#bagList').innerHTML = lines.map(l => `
+      <li class="bag-line">
+        <img src="img/shop/${l.img}.jpg" alt="">
+        <div class="bl-info">
+          <p class="p-name">${l.name}</p>
+          <p class="p-kind">${l.kind}</p>
+          ${l.card ? `<p class="mk-note">${l.card.to ? 'For ' + l.card.to + ' · ' : ''}hidden note${l.card.booth ? ' · booth for two' : ''}${l.card.extras.length ? '<br>+ ' + l.card.extras.map(e => EXTRAS[e][0]).join(', ') : ''}</p>` : ''}
+          <div class="bl-ctrl">
+            ${l.card ? '' : `<span class="qty"><button type="button" data-qty="${l.key}" data-d="-1" aria-label="One less">−</button><b>${l.qty}</b><button type="button" data-qty="${l.key}" data-d="1" aria-label="One more">+</button></span>`}
+            <button class="link" type="button" data-remove="${l.key}">Remove</button>
+          </div>
+        </div>
+        <p class="p-price">${money(l.price * l.qty)}</p>
+      </li>`).join('');
+    $('#bagEmpty').hidden = !!lines.length;
+    $('#summary').hidden = !lines.length;
+    $('#bagSub').textContent = count ? `${count} item${count > 1 ? 's' : ''}` : '';
+    $('#sumSub').textContent = money(sub);
+    $('#sumShip').textContent = ship ? money(ship) : 'Free';
+    $('#sumTotal').textContent = money(sub + ship);
+    $('#checkoutNote').hidden = true;
+    renderShop();
+  }
+  $('#bagList').addEventListener('click', e => {
+    const q = e.target.closest('[data-qty]'), r = e.target.closest('[data-remove]');
+    if (q) {
+      const id = q.dataset.qty.slice(2), n = (state.bag.get(id) || 0) + +q.dataset.d;
+      if (n > 0) state.bag.set(id, n); else state.bag.delete(id);
+    }
+    if (r) {
+      const [type, id] = [r.dataset.remove.slice(0, 1), r.dataset.remove.slice(2)];
+      if (type === 'c') state.cards = state.cards.filter(c => c.no !== id); else state.bag.delete(id);
+    }
+    syncBag();
+  });
+  $('#checkoutBtn').addEventListener('click', () => { $('#checkoutNote').hidden = false; });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-product]'); if (!b) return;
     const p = PRODUCTS.find(x => x.id === b.dataset.product);
@@ -219,8 +260,7 @@
       const fr = $(`input[name="front"][value="${p.front}"]`); if (fr) fr.checked = true;
       syncMake(); curtainTo('make'); return;
     }
-    if (p.extra) { const x = $(`input[name="extra"][value="${p.extra}"]`); x.checked = !x.checked; }
-    else if (state.bag.has(p.id)) state.bag.delete(p.id); else state.bag.add(p.id);
+    if (state.bag.has(p.id)) state.bag.delete(p.id); else state.bag.set(p.id, 1);
     syncBag();
   });
   makeForm.addEventListener('submit', e => { e.preventDefault(); syncMake(); prepWrite(); curtainTo('write'); });
@@ -614,6 +654,11 @@
       boothUrl: state.booth && state.boothId ? boothUrl(state.boothId) : null,
     };
     state.files = { front: await renderFront('ink'), back: renderBack(d), acid: renderAcid(d) };
+    const prod = PRODUCTS.find(p => p.front === state.front && p.cat === 'cards') || PRODUCTS[0];
+    const entry = { no: state.no, img: prod.img, name: prod.name, kind: state.tier === 'own' ? 'Card in your own words' : prod.kind,
+      price: state.tier === 'own' ? 10 : prod.price, extras: [...(state.extras || [])], to: d.to, booth: !!d.boothUrl };
+    state.cards = state.cards.filter(c => c.no !== state.no).concat(entry);
+    syncBag();
     $('#frontImg').src = (await renderFront('ghost')).toDataURL('image/png');
     $('#frontWash').src = (await renderFront('wash')).toDataURL('image/png');
     $('#frontBloom').src = (await renderFront('soaked')).toDataURL('image/png');
@@ -666,6 +711,7 @@
   $('#againBtn').addEventListener('click', () => {
     state.no = String(Math.floor(Math.random() * 9000) + 1000);
     state.boothId = null; state.left = []; state.right = []; state.role = 'sender';
+    $$('input[name="extra"]').forEach(x => { x.checked = false; }); syncMake();
     msgI.value = ''; syncWrite();
     curtainTo('shop');
   });
@@ -687,7 +733,7 @@
 
 
   syncMake();
-  renderShop();
+  syncBag();
   syncWrite();
   syncBar();
   // a QR from an envelope lands here with #booth=<id>

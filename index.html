@@ -178,7 +178,7 @@
 
 <header class="topbar">
   <a class="brand" href="#" data-go="shop">Butterfly Effect</a>
-  <nav class="tb-right"><button class="cap link-cap" type="button" data-go="shop">Shop</button> <button class="cap link-cap" type="button" data-go="process">The process</button> <button class="cap link-cap tb-bag" type="button" data-go="make">Bag (<span id="bagCount">0</span>)</button></nav>
+  <nav class="tb-right"><button class="cap link-cap" type="button" data-go="shop">Shop</button> <button class="cap link-cap" type="button" data-go="process">The process</button> <button class="cap link-cap tb-bag" type="button" data-go="bag">Bag (<span id="bagCount">0</span>)</button></nav>
 </header>
 
 <main>
@@ -264,6 +264,37 @@
     </div>
   </section>
 
+  <!-- ───────────── bag / checkout ───────────── -->
+  <section class="scene" id="bag" aria-label="Your bag">
+    <div class="bag">
+      <header class="bag-head">
+        <h1 class="cat-title big">Your bag</h1>
+        <p class="cap" id="bagSub"></p>
+      </header>
+      <div class="bag-grid">
+        <div>
+          <ul class="bag-list" id="bagList"></ul>
+          <div class="bag-empty" id="bagEmpty">
+            <p class="mk-note">Your bag is empty.</p>
+            <button class="btn" type="button" data-go="shop">Choose a card</button>
+          </div>
+        </div>
+        <aside class="summary" id="summary">
+          <p class="cap">Order summary</p>
+          <dl>
+            <div><dt>Subtotal</dt><dd id="sumSub">$0</dd></div>
+            <div><dt>Shipping</dt><dd id="sumShip">$0</dd></div>
+            <div class="total"><dt>Total</dt><dd id="sumTotal">$0</dd></div>
+          </dl>
+          <p class="mk-note" id="shipNote">Free shipping over $25. Every card ships in a petal-paper envelope.</p>
+          <button class="btn checkout" type="button" id="checkoutBtn">Checkout</button>
+          <button class="link" type="button" data-go="shop">Continue shopping</button>
+          <p class="mk-note demo-note" id="checkoutNote" hidden>This is a class prototype, so no payment is taken. Thank you for trying it.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <!-- ───────────── 2. make a card ───────────── -->
   <section class="scene" id="make" aria-label="Make a card">
     <div class="make">
@@ -313,7 +344,6 @@
           <legend class="cap">In the envelope</legend>
           <ul class="kit">
             <li class="incl"><span>Card, petal-paper envelope, pea tea bag &amp; brush</span><em>included</em></li>
-            <li class="bag-rows" id="bagRows" hidden></li>
             <li><label><input type="checkbox" name="extra" value="ink" data-price="2"> Extra vial of invisible ink</label><em>+$2</em></li>
             <li><label><input type="checkbox" name="extra" value="swatch" data-price="2"> pH swatch palette</label><em>+$2</em></li>
             <li><label><input type="checkbox" name="extra" value="flowers" data-price="1"> Dried butterfly pea flowers</label><em>+$1</em></li>
@@ -524,6 +554,7 @@
         </div>
       </div>
 
+      <p class="mk-note added-note">Added to your bag. <button class="link" type="button" data-go="bag">View bag</button></p>
       <button class="btn ghost again" id="againBtn" type="button">← make another</button>
     </div>
   </section>
