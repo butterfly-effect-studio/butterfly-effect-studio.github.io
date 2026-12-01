@@ -1423,3 +1423,24 @@ body, .products, .chosen-row {
   background-blend-mode: overlay, normal;
   background-attachment: fixed;
 }
+
+/* ───────── typewriter for all small text (titles keep their serif and script) ───────── */
+:root { --tw: 'Courier Prime', 'Courier New', monospace; }
+/* labels, names, prices: the worn-ribbon ink */
+.cap, .link-cap, .tab, .p-name, .p-price, .p-kind, .p-bagged, .chosen-name, .ed-f-meta, .ed-kicker, .hh-kicker,
+.btn, .shop-now, .pill, .kit em, .tier-card .price, .field > span, .field legend, .engrave, .ci-head, .carries .cap, .pbph-row b {
+  font-family: var(--tw) !important; font-style: italic; font-weight: 400; letter-spacing: .02em; text-transform: none;
+  filter: url(#typeink); text-shadow: 0 0 .5px currentColor;
+}
+.p-name, .chosen-name { font-size: 14px; }
+.p-price, .p-kind, .cap, .link-cap, .tab, .btn, .pill { font-size: 12px; }
+.chosen-name { font-size: 20px; }
+/* captions and small paragraphs: thinner ink, lighter, a touch more leading */
+.mk-note, .ed-copy p, .lede, .ritual-3 p:not(.num):not(.note-hand), .prose p, .facts li, .roman li, .card-steps p:not(.cap),
+.proto p:not(.cap), .flower-text > p:not(.cap), .carries b, .carries em, .tier-card > span, .kit li, .ed-f-copy .mk-note, .ritual-steps li, .dl span, .note, .hh-sub {
+  font-family: var(--tw) !important; font-style: normal; font-weight: 400; font-size: 13.5px; line-height: 1.75;
+  letter-spacing: 0; color: rgba(28, 35, 51, .74); filter: url(#typeink-thin);
+}
+.hh-sub { color: #fffaf6; font-size: 15px; }
+.tone-blue .ritual-3 p:not(.num):not(.note-hand), .ritual-3.tone-blue p:not(.num):not(.note-hand) { color: #fff4f9; }
+.btn { font-style: normal; }
