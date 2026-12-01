@@ -1489,3 +1489,6 @@ html, body { overflow-x: clip; }
 }
 .review.big blockquote { font-size: 14px !important; }
 .review.hand blockquote, .words-card blockquote { font-style: italic !important; font-size: 16px !important; color: #ffd2e7 !important; filter: url(#typeink) !important; }
+/* booth sign: the script wordmark instead of block letters */
+.maker-plate span { font-family: var(--script) !important; font-stretch: normal; font-weight: 400; font-size: 40px; letter-spacing: 0; text-transform: none; line-height: 1.05; padding: 0 6px; }
+.maker-plate i { margin-top: 4px; }
