@@ -100,7 +100,7 @@
       <feComponentTransfer in="granular" result="wash"><feFuncA type="linear" slope=".98"/></feComponentTransfer>
       <feMerge><feMergeNode in="wash"/><feMergeNode in="rimDark"/></feMerge>
     </filter>
-    <filter id="wash-white" x="-4%" y="-10%" width="108%" height="120%">
+    <filter id="wash-white" x="-6%" y="-15%" width="112%" height="150%">
       <feMorphology in="SourceGraphic" operator="dilate" radius="0.7" result="f"/>
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="5" result="n"/>
       <feDisplacementMap in="f" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
