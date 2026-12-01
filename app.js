@@ -150,9 +150,9 @@
   const tile = (p, i) => `
     <article class="product">
       <button class="p-img" type="button" data-product="${p.id}" aria-label="${p.kind}: ${p.name}">
-        <span class="p-no">${String(i + 1).padStart(2, '0')}</span>
         <img src="img/shop/${p.img}.jpg" alt="" loading="lazy">${p.back ? `<img class="p-back" src="img/shop/${p.back}.jpg" alt="" loading="lazy">` : ''}
       </button>
+      <span class="p-no">${String(i + 1).padStart(2, '0')}.</span>
       <svg class="p-orn" aria-hidden="true"><use href="#orn"/></svg>
       <p class="p-kind">${p.kind}</p>
       <p class="p-name">${p.name}</p>
@@ -163,6 +163,7 @@
   function renderShop() {
     const list = PRODUCTS.filter(p => (!shopFilter.cat || p.cat === shopFilter.cat) && (!shopFilter.occ || p.occ === shopFilter.occ));
     $('#products').innerHTML = list.length ? list.map(tile).join('') : '<p class="mk-note">Nothing here yet.</p>';
+    $('#productIndex').textContent = list.map((p, i) => `${String(i + 1).padStart(2, '0')}. ${p.name}`).join(' / ');
     $('#featured').innerHTML = PRODUCTS.filter(p => ['nebula', 'flutter', 'coaster-sky', 'yarn'].includes(p.id)).map(tile).join('');
     $('#occTabs').hidden = shopFilter.cat !== 'cards';
   }
