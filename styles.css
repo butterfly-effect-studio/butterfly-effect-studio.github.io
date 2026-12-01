@@ -1472,3 +1472,8 @@ body { font-size: 15px; }
 /* header painting runs edge to edge on any screen width, tucked under the top bar */
 .home-hero { width: 100vw; max-width: none; margin-left: calc(50% - 50vw) !important; margin-right: 0 !important; margin-top: calc(-1 * var(--bar-h, 80px)) !important; }
 html, body { overflow-x: clip; }
+
+/* no zoom on hover: scaling broke the paper blend and showed the white photo edge */
+.p-img:hover img { transform: none !important; }
+.p-img img { transition: opacity .6s ease !important; }
+.p-img:hover img:not(.p-back) { opacity: .88; }
