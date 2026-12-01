@@ -1477,3 +1477,8 @@ html, body { overflow-x: clip; }
 .p-img:hover img { transform: none !important; }
 .p-img img { transition: opacity .6s ease !important; }
 .p-img:hover img:not(.p-back) { opacity: .88; }
+/* guiding question + swim lanes in the typewriter too */
+.o-q { font-family: var(--tw) !important; font-size: clamp(15px, 1.5vw, 18px) !important; line-height: 1.65; letter-spacing: 0; filter: url(#typeink-thin); }
+.o-q em { font-family: var(--tw); font-style: italic; filter: url(#typeink); }
+.lanes li { font-family: var(--tw) !important; font-style: italic; font-size: 12px !important; letter-spacing: .02em !important; text-transform: none !important; padding: 9px 16px !important; filter: url(#typeink); }
+.lanes .cap { font-size: 12px !important; color: #fff4f9 !important; }
