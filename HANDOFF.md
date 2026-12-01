@@ -48,6 +48,21 @@ The chemistry: BPF anthocyanins (ternatins) are blue near neutral pH, turn viole
 - **Envelopes are not sold separately.** Every card comes in a handmade envelope pressed from recycled paper and spent petals. The process page has an "envelope" chapter with the pulp and drying photos and the scanned finished paper, front and back (`img/process/petal-*.jpg`).
 - **Coaster and yarn photos** are retouched cut-outs of the real pieces: neutral light, a clean edge, and the red cloth removed from the holes. AI regeneration would need the Figma connector, which isn't signed in.
 
+## Home page (Dec 1)
+
+The shop is now the home page (`#shop`, which opens first). The old photobooth landing (the booth photo, `#outside`) has been removed.
+
+Top to bottom:
+1. A full-width painted header: Ashley's pink pea-ink painting (`img/hero-pink.jpg`, cropped from the Xerox scan) with *Butterfly Effect* in script and a "Shop the collection" button.
+2. The invitation line.
+3. The category tabs and the product grid, with the yarn feature block and the typewriter index line.
+4. The "how it works" blue band.
+5. The "Painted in pea ink" clothesline gallery.
+6. The process teaser.
+7. The "let the light in" closing band and the footer.
+
+The booth for two is still available as an option in the card maker.
+
 ## Site structure (scenes in `index.html`, switched by `curtainTo(id)` in `app.js`)
 
 1. **`#outside` (landing):** the booth photo hero, with "Step inside" going to `#make`. Below it: "A card that keeps a secret until it is steeped", three steps (choose a card / hide your words / steep and paint), our pea-ink paintings on the clothesline (`img/gallery/01–08`), a process teaser, and a "Make a card" close.

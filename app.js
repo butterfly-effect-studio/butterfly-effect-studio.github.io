@@ -121,7 +121,6 @@
     setTimeout(() => { show(id); requestAnimationFrame(() => setTimeout(() => wipe.classList.remove('closed'), 350)); }, 950);
   }
   $$('[data-go]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); curtainTo(el.dataset.go); }));
-  $('#enterBtn').addEventListener('click', () => curtainTo('shop'));
 
   /* ───────────── make a card ───────────── */
   const makeForm = $('#makeForm');
@@ -181,7 +180,7 @@
     if (!shopFilter.cat && tiles.length > 4) tiles.splice(4, 0, feature());
     $('#products').innerHTML = tiles.length ? tiles.join('') : '<p class="mk-note">Nothing here yet.</p>';
     $('#productIndex').textContent = list.map((p, i) => `${String(i + 1).padStart(2, '0')}. ${p.name}`).join(' / ');
-    $('#featured').innerHTML = PRODUCTS.filter(p => ['nebula', 'flutter', 'coaster-sky', 'yarn'].includes(p.id)).map(tile).join('');
+    const ft = $('#featured'); if (ft) ft.innerHTML = PRODUCTS.filter(p => ['nebula', 'flutter', 'coaster-sky', 'yarn'].includes(p.id)).map(tile).join('');
     $('#occTabs').hidden = shopFilter.cat !== 'cards';
   }
   $('#tabs').addEventListener('click', e => {
@@ -658,7 +657,8 @@
     curtainTo('shop');
   });
 
-  $('#toTop').addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('#toTop')?.addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $$('[data-scroll]').forEach(b => b.addEventListener('click', () => $(b.dataset.scroll).scrollIntoView({ behavior: 'smooth', block: 'start' })));
 
   /* ───────────── featured keepsakes on the line ───────────── */
   const KEEPSAKES = GALLERY.map(([n, w, h, cap]) => [n, w, h, 'pea ink · ' + cap]);
@@ -671,63 +671,7 @@
       </figure>
     </li>`).join('');
 
-  /* ───────────── the booth photograph (full-screen room) ───────────── */
-  // regions in the source photo (img/booth-wide.webp, 2000 × 848)
-  const BOOTH = {
-    src: 'img/booth-wide.webp',
-    door: { x: 995, y: 226, w: 144, h: 491 },
-    rodY: 235,
-    tag: { x: 1040, y: 345 },
-    sign: { x: 892, y: 158, w: 228, h: 42 },
-    card: { x: 937, y: 446, w: 42, h: 61 },
-    price: { x: 1159, y: 326, w: 22, h: 62 },
-  };
-  async function renderBooth() {
-    const wrap = $('#photoBooth'), out = $('#boothCanvas');
-    const img = new Image(); img.src = BOOTH.src;
-    await Promise.all([img.decode(), document.fonts.load('800 40px Archivo'), document.fonts.load('700 8px Archivo')]);
-    const w = img.naturalWidth, h = img.naturalHeight, src = mk(w, h), c = src.getContext('2d', { willReadFrequently: true });
-    c.drawImage(img, 0, 0);
 
-    // replace the AI's garbled lettering with real type
-    const { sign, card, price } = BOOTH;
-    c.save();
-    c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(28, 34, 48, .85)';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '800 25px Archivo'; c.fontStretch = 'condensed';
-    c.fillText('BUTTERFLY EFFECT', sign.x + sign.w / 2, sign.y + sign.h / 2 + 2);
-    c.restore();
-
-    c.fillStyle = '#e2ded2'; c.fillRect(card.x, card.y, card.w, card.h);
-    for (let i = 0; i < 80; i++) { c.fillStyle = `rgba(${rand(90, 140) | 0},${rand(70, 100) | 0},50,${rand(.03, .14)})`; c.fillRect(card.x + rand(0, card.w), card.y + rand(0, card.h), rand(.6, 2), rand(.6, 2)); }
-    c.fillStyle = '#262b36'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '700 6.6px Archivo';
-    ['THIS IS AN', 'ORIGINAL', 'BUTTERFLY', 'PEA', 'PHOTOBOOTH'].forEach((t, i) => c.fillText(t, card.x + card.w / 2, card.y + 13 + i * 9));
-
-    c.fillStyle = '#1c212c'; c.fillRect(price.x, price.y, price.w, price.h);
-    c.fillStyle = '#e9e7df'; c.font = '700 5px Archivo'; c.fillText('PHOTO', price.x + price.w / 2, price.y + 8);
-    c.font = '800 30px Archivo'; c.fillText('1', price.x + price.w / 2, price.y + price.h / 2 + 5);
-
-    out.width = w; out.height = h;
-    out.getContext('2d').drawImage(src, 0, 0);
-
-    // place the doorway hotspot and the enter tag over the photo
-    const d = BOOTH.door, pct = (v, total) => (v / total * 100) + '%';
-    wrap.style.setProperty('--x', pct(d.x, w));
-    wrap.style.setProperty('--y', pct(d.y, h));
-    wrap.style.setProperty('--w', pct(d.w, w));
-    wrap.style.setProperty('--h', pct(d.h, h));
-    wrap.style.setProperty('--tx', pct(BOOTH.tag.x, w));
-    wrap.style.setProperty('--ty', pct(BOOTH.tag.y, h));
-    const fitString = () => {
-      const tag = $('#enterBtn'), k = out.clientHeight / h;
-      wrap.style.setProperty('--string', Math.max(8, (BOOTH.tag.y - BOOTH.rodY) * k - tag.offsetHeight / 2) + 'px');
-    };
-    fitString(); new ResizeObserver(fitString).observe(out);
-    wrap.classList.remove('loading');
-  }
-  renderBooth().catch(err => console.error('booth photo failed to load', err));
-  $('#curtainBtn').addEventListener('click', () => curtainTo('shop'));
 
   syncMake();
   renderShop();

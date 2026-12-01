@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Caveat:wght@400;600&family=Sue+Ellen+Francisco&family=Pinyon+Script&family=Allura&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Courier+Prime:ital@0;1&family=Jost:wght@300;400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body data-scene="outside">
+<body data-scene="shop">
 
 <!-- shared SVG filters: watercolor bleed + hand-drawn wobble -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -153,29 +153,47 @@
 
 <header class="topbar">
   <nav class="tb-left"><button class="cap link-cap" type="button" data-go="shop">Shop</button> <button class="cap link-cap" type="button" data-go="process">The process</button></nav>
-  <a class="brand" href="#" data-go="outside">Butterfly Effect</a>
+  <a class="brand" href="#" data-go="shop">Butterfly Effect</a>
   <button class="cap link-cap tb-bag" type="button" data-go="make">Bag (<span id="bagCount">0</span>)</button>
 </header>
 
 <main>
 
-  <!-- ───────────── 1. outside the booth ───────────── -->
-  <section class="scene active" id="outside" aria-label="The photobooth">
-    <div class="photo-booth loading" id="photoBooth">
-      <div class="pb-frame" id="pbFrame">
-        <canvas id="boothCanvas" width="2000" height="848" aria-label="A photograph of a vintage photobooth standing in a sunlit white gallery"></canvas>
-        <button class="door-hit" id="curtainBtn" type="button" aria-label="Pull the curtain and step inside"><span class="door-glow"></span></button>
-        <button class="enter-tag" id="enterBtn" type="button"><span class="tag-main">Step inside</span></button>
-      </div>
-    </div>
-
-    <div class="landing">
-
-      <section class="invite">
+  <!-- ───────────── shop ───────────── -->
+  <section class="scene active" id="shop" aria-label="Butterfly Effect">
+    <div class="shop">
+      <header class="home-hero">
+        <img src="img/hero-pink.jpg" alt="A pea-ink painting in pink, lilac and green, swirls bloomed with butterfly pea tea">
+        <div class="hh-copy">
+          <p class="hh-kicker">New collection</p>
+          <p class="hh-title">Butterfly <span>Effect</span></p>
+          <p class="hh-sub">Cards that keep a secret until they are steeped.</p>
+          <button class="btn hh-btn" type="button" data-scroll="#tabs">Shop the collection</button>
+        </div>
+      </header>
+      <section class="invite home-invite">
         <h1 class="display">A card that keeps a secret until it is <em class="hi">steeped<svg aria-hidden="true"><use href="#scribble"/></svg></em>.</h1>
         <p class="lede">Paint it with butterfly pea tea. The hidden words bloom pink.</p>
         <svg class="pm-mark" aria-hidden="true"><use href="#postmark"/></svg>
       </section>
+
+
+      <nav class="tabs" id="tabs" aria-label="Collections">
+        <button type="button" class="tab on" data-cat="">All</button>
+        <button type="button" class="tab" data-cat="cards">Cards</button>
+        <button type="button" class="tab" data-cat="home">Coasters &amp; yarn</button>
+        <button type="button" class="tab" data-cat="addons">Add-ons</button>
+      </nav>
+      <div class="occ-tabs" id="occTabs" hidden>
+        <button type="button" class="tab sm on" data-occ="">Every occasion</button>
+        <button type="button" class="tab sm" data-occ="birthday">Birthday</button>
+        <button type="button" class="tab sm" data-occ="thanks">Thank you</button>
+        <button type="button" class="tab sm" data-occ="holiday">Holiday &amp; family</button>
+        <button type="button" class="tab sm" data-occ="love">Love</button>
+        <button type="button" class="tab sm" data-occ="farewell">Moving &amp; farewell</button>
+      </div>
+      <div class="products" id="products"></div>
+      <p class="p-index" id="productIndex"></p>
 
       <section class="ritual-3 tone-blue" aria-label="How it works">
         <article>
@@ -193,15 +211,6 @@
           <h2 class="display-s">Steep and paint</h2>
           <p>One blue tea. The words bloom <span class="bloom">pink</span>.</p>
         </article>
-      </section>
-
-      <section class="shop-row">
-        <header class="shop-head">
-          <h2 class="cat-title">The Collection</h2>
-          <p class="cap trending">Made by hand</p>
-        </header>
-        <div class="products four" id="featured"></div>
-        <p class="center-link"><button class="shop-now" type="button" data-go="shop">See all</button></p>
       </section>
 
       <section class="collection">
@@ -230,36 +239,6 @@
         <span class="cap">Butterfly Effect © 2026</span>
         <a class="cap" href="#" id="toTop">Back to top ↑</a>
       </footer>
-    </div>
-  </section>
-
-  <!-- ───────────── shop ───────────── -->
-  <section class="scene" id="shop" aria-label="Shop">
-    <div class="shop">
-      <header class="ed-hero">
-        <figure class="ed-main"><img src="img/process/painted-cards.jpg" alt="Cards painted with butterfly pea tea beside cups of tea, acid and soda"></figure>
-        <div class="ed-copy">
-          <p class="ed-kicker">New collection</p>
-          <p>Cards that keep a secret until they are steeped, coasters dyed in the same tea, and envelopes pressed from its petals.</p>
-        </div>
-        <p class="ed-script">Butterfly<br><span>Effect</span></p>
-      </header>
-      <nav class="tabs" id="tabs" aria-label="Collections">
-        <button type="button" class="tab on" data-cat="">All</button>
-        <button type="button" class="tab" data-cat="cards">Cards</button>
-        <button type="button" class="tab" data-cat="home">Coasters &amp; yarn</button>
-        <button type="button" class="tab" data-cat="addons">Add-ons</button>
-      </nav>
-      <div class="occ-tabs" id="occTabs" hidden>
-        <button type="button" class="tab sm on" data-occ="">Every occasion</button>
-        <button type="button" class="tab sm" data-occ="birthday">Birthday</button>
-        <button type="button" class="tab sm" data-occ="thanks">Thank you</button>
-        <button type="button" class="tab sm" data-occ="holiday">Holiday &amp; family</button>
-        <button type="button" class="tab sm" data-occ="love">Love</button>
-        <button type="button" class="tab sm" data-occ="farewell">Moving &amp; farewell</button>
-      </div>
-      <div class="products" id="products"></div>
-      <p class="p-index" id="productIndex"></p>
     </div>
   </section>
 
@@ -827,7 +806,7 @@
       <footer class="foot">
         <span class="cap">Butterfly Effect © 2026</span>
         <span class="cap">Ashley · Chamonix · Christian</span>
-        <a class="cap" href="#" data-go="outside">Back to the booth ↑</a>
+        <a class="cap" href="#" data-go="shop">Back to the shop ↑</a>
       </footer>
     </div>
   </section>
