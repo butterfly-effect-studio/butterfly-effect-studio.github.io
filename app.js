@@ -36,7 +36,7 @@
     { id: 'coaster-open',   cat: 'home', name: 'Open weave',   kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-open' },
     { id: 'coaster-sky',    cat: 'home', name: 'Sky',          kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-sky' },
     { id: 'coaster-square', cat: 'home', name: 'Square',       kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-square' },
-    { id: 'yarn',           cat: 'home', name: 'Steeped yarn', kind: 'Pea-dyed yarn bundle', price: 14, img: 'yarn-bundle' },
+    { id: 'yarn',           cat: 'home', name: 'Steeped yarn', kind: 'Pea-dyed yarn ball', price: 14, img: 'yarn-bundle' },
     { id: 'flowers', cat: 'addons', name: 'Dried flowers', kind: 'Butterfly pea, a pinch', price: 1, img: 'dried-flowers', extra: 'flowers' },
   ];
   const FRONTS = GALLERY.map(([n, , , cap]) => [`gallery/${n}.webp`, cap]);
