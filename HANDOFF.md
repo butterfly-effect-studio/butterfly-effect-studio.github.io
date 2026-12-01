@@ -1,4 +1,4 @@
-# Pea Booth: handoff for another Claude session
+# Butterfly Effect (formerly Pea Booth): handoff for another Claude session
 
 Paste this into the other chat. Attach `index.html`, `styles.css` and `app.js` from the same folder if that chat can't open the files itself.
 
@@ -38,6 +38,14 @@ The chemistry: BPF anthocyanins (ternatins) are blue near neutral pH, turn viole
 - **The booth is digital and two-person**, like a Photoism celebrity frame or the couple app's "house of us" booth. The sender shoots the left half of 4 frames, a QR code on the card's back opens the booth for the receiver, and they fill the right halves to make a 2×6 strip.
 - **Removed:** the AI photo-to-stencil, the laser export and MediaPipe. Reviewers questioned turning photos into stencils with AI.
 - **Survey (6 responses):** most want botanical and hand-illustrated designs; everyone wants extra ink vials, most want a pH swatch palette and dried flowers; birthdays are the top occasion. What makes a card special is handwriting, your own painting, and saying things you don't say out loud.
+
+## Name and shop (Dec 1)
+
+- **Name:** the site is now **Butterfly Effect**. The repo and folder stay `pea-booth`.
+- **Shop (`#shop`, top bar "Shop"):** an ivory boutique layout. Products float in thin outlined frames with numbered circles, then an ornament, a spaced serif name, the price and an underlined action. Tabs sit across the top (All / Cards / Coasters & yarn / Add-ons, with occasion tabs under Cards), and the landing shows a four-item "The Collection" row. Products are listed in `PRODUCTS` in `app.js`; prices are placeholders.
+  - **Cards:** Bloom (birthday), Meadow (thank you), Petal note (love), Drift (moving & farewell), Hearth (holiday, painting 05) and Your words (painting 01). The first four are placeholder designs from scanned petal-paper pieces, with the front and back scans shown on hover (`img/shop/card-*.jpg`; print fronts in `img/shop/art/`). Clicking a card opens `#make` with its occasion and front preset.
+  - **Coasters and yarn:** three crochet coasters and a yarn bundle, all dyed with butterfly pea. Other items, plus dried flowers, go into the bag; the top bar shows the count and the card total includes them.
+- **Envelopes are not sold separately.** Every card comes in a handmade envelope pressed from recycled paper and spent petals. The process page has an "envelope" chapter with the pulp and drying photos (`img/process/petal-*.jpg`).
 
 ## Site structure (scenes in `index.html`, switched by `curtainTo(id)` in `app.js`)
 

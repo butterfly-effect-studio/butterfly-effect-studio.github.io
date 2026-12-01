@@ -1,4 +1,4 @@
-/* Pea Booth: a hidden-message card for butterfly pea tea, with an optional booth for two. */
+/* Butterfly Effect: a hidden-message card for butterfly pea tea, with an optional booth for two. */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -22,8 +22,27 @@
     ['05', 1318, 976, 'house'], ['06', 928, 1359, 'lace'], ['07', 1203, 794, 'wash'], ['08', 751, 1400, 'stencil'],
   ];
 
+  // the shop. Cards open the card maker; everything else goes in the bag. Prices are placeholders.
+  const PRODUCTS = [
+    { id: 'bloom',  cat: 'cards', occ: 'birthday', name: 'Bloom',      kind: 'Birthday card',          price: 8,  img: 'card-bloom',  back: 'card-bloom-back',  front: 'shop/art/bloom.jpg' },
+    { id: 'meadow', cat: 'cards', occ: 'thanks',   name: 'Meadow',     kind: 'Thank-you card',         price: 8,  img: 'card-meadow', back: 'card-meadow-back', front: 'shop/art/meadow.jpg' },
+    { id: 'petal',  cat: 'cards', occ: 'love',     name: 'Petal note', kind: 'Love card',              price: 8,  img: 'card-petal',  back: 'card-petal-back',  front: 'shop/art/petal.jpg' },
+    { id: 'drift',  cat: 'cards', occ: 'farewell', name: 'Drift',      kind: 'Moving & farewell card', price: 8,  img: 'card-drift',  back: 'card-drift-back',  front: 'shop/art/drift.jpg' },
+    { id: 'hearth', cat: 'cards', occ: 'holiday',  name: 'Hearth',     kind: 'Holiday & family card',  price: 8,  img: 'card-hearth', front: 'gallery/05.webp' },
+    { id: 'words',  cat: 'cards', occ: null,       name: 'Your words', kind: 'Card in your own words', price: 10, img: 'card-words',  front: 'gallery/01.webp' },
+    { id: 'coaster-open',   cat: 'home', name: 'Open weave',   kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-open' },
+    { id: 'coaster-sky',    cat: 'home', name: 'Sky',          kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-sky' },
+    { id: 'coaster-square', cat: 'home', name: 'Square',       kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-square' },
+    { id: 'yarn',           cat: 'home', name: 'Steeped yarn', kind: 'Pea-dyed yarn bundle', price: 14, img: 'yarn-bundle' },
+    { id: 'flowers', cat: 'addons', name: 'Dried flowers', kind: 'Butterfly pea, a pinch', price: 1, img: 'dried-flowers', extra: 'flowers' },
+  ];
+  const FRONTS = [
+    ...PRODUCTS.filter(p => p.front && p.front.startsWith('shop/')).map(p => [p.front, p.name]),
+    ...GALLERY.map(([n, , , cap]) => [`gallery/${n}.webp`, cap]),
+  ];
+
   const state = {
-    tier: 'occasion', occasion: 'birthday', front: '01', booth: false,
+    tier: 'occasion', occasion: 'birthday', front: FRONTS[0][0], booth: false, bag: new Set(),
     no: String(Math.floor(Math.random() * 9000) + 1000),
     files: {},
     role: 'sender',      // 'sender' takes the left halves; 'receiver' fills the right halves
@@ -106,9 +125,9 @@
 
   /* ───────────── make a card ───────────── */
   const makeForm = $('#makeForm');
-  $('#fronts').innerHTML = GALLERY.map(([n, w, h, cap], i) => `
-    <label class="front-opt"><input type="radio" name="front" value="${n}"${i ? '' : ' checked'}>
-      <span><img src="img/gallery/${n}.webp" width="${w}" height="${h}" alt="Painting: ${cap}" loading="lazy"></span></label>`).join('');
+  $('#fronts').innerHTML = FRONTS.map(([src, cap], i) => `
+    <label class="front-opt"><input type="radio" name="front" value="${src}"${i ? '' : ' checked'}>
+      <span><img src="img/${src}" alt="Card front: ${cap}" loading="lazy"></span></label>`).join('');
   function syncMake() {
     const f = new FormData(makeForm);
     state.tier = f.get('tier'); state.occasion = f.get('occasion'); state.front = f.get('front');
@@ -116,9 +135,64 @@
     $('#occasions').hidden = state.tier !== 'occasion';
     let total = +$(`input[name="tier"][value="${state.tier}"]`).closest('.tier').querySelector('.price').dataset.price;
     $$('input[name="extra"]:checked').forEach(x => total += +x.dataset.price);
+    const bagged = PRODUCTS.filter(p => state.bag.has(p.id) && !p.extra);
+    bagged.forEach(p => total += p.price);
+    $('#bagRows').hidden = !bagged.length;
+    $('#bagRows').innerHTML = bagged.map(p => `<span>${p.kind} · ${p.name} <button class="link" type="button" data-unbag="${p.id}">remove</button></span><em>+$${p.price}</em>`).join('</li><li class="bag-rows">');
+    $('#bagCount').textContent = bagged.length + $$('input[name="extra"]:checked').length;
     $('#mkTotal').textContent = '$' + total;
   }
-  makeForm.addEventListener('change', syncMake);
+  makeForm.addEventListener('change', () => { syncMake(); renderShop(); });
+  makeForm.addEventListener('click', e => { const id = e.target.dataset?.unbag; if (id) { state.bag.delete(id); syncBag(); } });
+
+  /* ───────────── shop ───────────── */
+  const inBag = p => p.extra ? !!$(`input[name="extra"][value="${p.extra}"]`)?.checked : state.bag.has(p.id);
+  const tile = (p, i) => `
+    <article class="product">
+      <button class="p-img" type="button" data-product="${p.id}" aria-label="${p.kind}: ${p.name}">
+        <span class="p-no">${String(i + 1).padStart(2, '0')}</span>
+        <img src="img/shop/${p.img}.jpg" alt="" loading="lazy">${p.back ? `<img class="p-back" src="img/shop/${p.back}.jpg" alt="" loading="lazy">` : ''}
+      </button>
+      <svg class="p-orn" aria-hidden="true"><use href="#orn"/></svg>
+      <p class="p-kind">${p.kind}</p>
+      <p class="p-name">${p.name}</p>
+      <p class="p-price">$${p.price}</p>
+      <button class="shop-now${inBag(p) ? ' on' : ''}" type="button" data-product="${p.id}">${p.cat === 'cards' ? 'Make this card' : (inBag(p) ? 'In your bag ✓' : 'Add to bag')}</button>
+    </article>`;
+  const shopFilter = { cat: '', occ: '' };
+  function renderShop() {
+    const list = PRODUCTS.filter(p => (!shopFilter.cat || p.cat === shopFilter.cat) && (!shopFilter.occ || p.occ === shopFilter.occ));
+    $('#products').innerHTML = list.length ? list.map(tile).join('') : '<p class="mk-note">Nothing here yet.</p>';
+    $('#featured').innerHTML = PRODUCTS.filter(p => ['bloom', 'petal', 'coaster-sky', 'yarn'].includes(p.id)).map(tile).join('');
+    $('#occTabs').hidden = shopFilter.cat !== 'cards';
+  }
+  $('#tabs').addEventListener('click', e => {
+    const t = e.target.closest('[data-cat]'); if (!t) return;
+    shopFilter.cat = t.dataset.cat; shopFilter.occ = '';
+    $$('#tabs .tab').forEach(x => x.classList.toggle('on', x === t));
+    $$('#occTabs .tab').forEach(x => x.classList.toggle('on', !x.dataset.occ));
+    renderShop();
+  });
+  $('#occTabs').addEventListener('click', e => {
+    const t = e.target.closest('[data-occ]'); if (!t) return;
+    shopFilter.occ = t.dataset.occ;
+    $$('#occTabs .tab').forEach(x => x.classList.toggle('on', x === t));
+    renderShop();
+  });
+  function syncBag() { syncMake(); renderShop(); }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-product]'); if (!b) return;
+    const p = PRODUCTS.find(x => x.id === b.dataset.product);
+    if (p.cat === 'cards') {
+      $(`input[name="tier"][value="${p.occ ? 'occasion' : 'own'}"]`).checked = true;
+      if (p.occ) $(`input[name="occasion"][value="${p.occ}"]`).checked = true;
+      const fr = $(`input[name="front"][value="${p.front}"]`); if (fr) fr.checked = true;
+      syncMake(); curtainTo('make'); return;
+    }
+    if (p.extra) { const x = $(`input[name="extra"][value="${p.extra}"]`); x.checked = !x.checked; }
+    else if (state.bag.has(p.id)) state.bag.delete(p.id); else state.bag.add(p.id);
+    syncBag();
+  });
   makeForm.addEventListener('submit', e => { e.preventDefault(); syncMake(); prepWrite(); curtainTo('write'); });
 
   /* ───────────── write ───────────── */
@@ -300,7 +374,7 @@
     }
     const fy = m + 4 * hh + 3 * gap;
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillStyle = '#1c2333'; x.font = 'italic 64px "Cormorant Garamond"'; x.fillText('pea booth', W / 2, fy + 70);
+    x.fillStyle = '#1c2333'; x.font = 'italic 64px "Cormorant Garamond"'; x.fillText('butterfly effect', W / 2, fy + 70);
     x.fillStyle = '#8a8578'; x.font = '22px "Bodoni Moda"';
     x.fillText(`FOR TWO · ${meta.date.toUpperCase()}`, W / 2, fy + 124);
     if (meta.to || meta.from) { x.fillStyle = '#2c54b3'; x.font = '44px Caveat'; x.fillText([meta.from, meta.to].filter(Boolean).join(' & '), W / 2, fy + 172); }
@@ -345,7 +419,7 @@
     if (state.role === 'sender') state.left = []; else state.right = [];
   });
   $('#boothDoneBtn').addEventListener('click', async () => {
-    if (state.role === 'receiver') { download(state.strip, `pea-booth-strip-${state.boothId}.png`); return; }
+    if (state.role === 'receiver') { download(state.strip, `butterfly-effect-strip-${state.boothId}.png`); return; }
     await buildKeepsake();
     curtainTo('keep');
   });
@@ -446,13 +520,13 @@
   }
   // the front: one of our paintings. Printed as a faint guide; once painted with pea tea it shows in full.
   const frontArt = {};
-  async function frontImage() { return frontArt[state.front] || (frontArt[state.front] = await loadImg(`img/gallery/${state.front}.webp`)); }
+  async function frontImage() { return frontArt[state.front] || (frontArt[state.front] = await loadImg(`img/${state.front}`)); }
   async function renderFront(look = 'ink') {
     const cv = mk(PW, PH), c = cv.getContext('2d'), art = await frontImage();
     if (look === 'wash') teaWash(c); else paper(c);
     const s = Math.min((PW - 240) / art.naturalWidth, (PH - 200) / art.naturalHeight), w = art.naturalWidth * s, h = art.naturalHeight * s;
     const x = (PW - w) / 2, y = (PH - h) / 2;
-    if (look === 'soaked') { c.globalAlpha = 0.95; c.drawImage(art, x, y, w, h); }
+    if (look === 'soaked') { c.globalAlpha = 0.95; c.globalCompositeOperation = 'multiply'; c.drawImage(art, x, y, w, h); }
     else {
       c.filter = 'grayscale(1) contrast(1.4) brightness(1.05)';
       c.globalAlpha = look === 'wash' ? 0.25 : 0.16; c.globalCompositeOperation = 'multiply';
@@ -547,7 +621,7 @@
   }
   $$('[data-dl]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.dl, cv = state.files[k]; if (!cv) return;
-    download(cv, `pea-booth-${state.no}-${{ front: 'front', back: 'back', acid: 'message-acid-layer' }[k]}.png`);
+    download(cv, `butterfly-effect-${state.no}-${{ front: 'front', back: 'back', acid: 'message-acid-layer' }[k]}.png`);
   }));
   $('#printBtn').addEventListener('click', () => window.print());
   $('#copyLink').addEventListener('click', async e => {
@@ -602,8 +676,8 @@
     c.save();
     c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(28, 34, 48, .85)';
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '800 34px Archivo'; c.fontStretch = 'condensed';
-    c.fillText('PEA BOOTH', sign.x + sign.w / 2, sign.y + sign.h / 2 + 2);
+    c.font = '800 25px Archivo'; c.fontStretch = 'condensed';
+    c.fillText('BUTTERFLY EFFECT', sign.x + sign.w / 2, sign.y + sign.h / 2 + 2);
     c.restore();
 
     c.fillStyle = '#e2ded2'; c.fillRect(card.x, card.y, card.w, card.h);
@@ -638,6 +712,7 @@
   $('#curtainBtn').addEventListener('click', () => curtainTo('make'));
 
   syncMake();
+  renderShop();
   syncWrite();
   // a QR from an envelope lands here with #booth=<id>
   const m = location.hash.match(/^#booth=([a-z0-9]+)/);

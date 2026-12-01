@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pea Booth</title>
+  <title>Butterfly Effect</title>
   <meta name="description" content="A butterfly pea photobooth: take one photo, hide a message in acid ink, and let the recipient reveal it with pea-flower tea.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,10 +114,15 @@
       <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="2.4"/>
       <circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-width="1.4"/>
       <path id="pmArc" d="M18 60 A42 42 0 1 1 102 60" fill="none"/>
-      <text font-family="Jost, sans-serif" font-size="11" letter-spacing="3.2" fill="currentColor"><textPath href="#pmArc" startOffset="50%" text-anchor="middle">PEA BOOTH · STEEPED</textPath></text>
+      <text font-family="Jost, sans-serif" font-size="11" letter-spacing="3.2" fill="currentColor"><textPath href="#pmArc" startOffset="50%" text-anchor="middle">BUTTERFLY EFFECT</textPath></text>
       <text x="60" y="58" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" letter-spacing="2" fill="currentColor">NOV</text>
       <text x="60" y="76" text-anchor="middle" font-family="Jost, sans-serif" font-size="15" letter-spacing="1.5" fill="currentColor">2026</text>
       <path d="M120 38 C140 32 160 44 180 38 S 205 34 218 38 M120 52 C140 46 160 58 180 52 S 205 48 218 52 M120 66 C140 60 160 72 180 66 S 205 62 218 66 M120 80 C140 74 160 86 180 80 S 205 76 218 80" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    </symbol>
+    <symbol id="orn" viewBox="0 0 120 12">
+      <path d="M2 6 H44 M76 6 H118" stroke="currentColor" stroke-width=".8"/>
+      <path d="M60 6 C55 0 48 1 50 6 C48 11 55 12 60 6 C65 12 72 11 70 6 C72 1 65 0 60 6 Z" fill="none" stroke="currentColor" stroke-width=".9"/>
+      <circle cx="47" cy="6" r="1.2" fill="currentColor"/><circle cx="73" cy="6" r="1.2" fill="currentColor"/>
     </symbol>
     <symbol id="scribble" viewBox="0 0 240 14" preserveAspectRatio="none">
       <path d="M2 9 C 30 3, 62 12, 96 7 S 160 3, 196 8 S 228 10, 238 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -138,9 +143,9 @@
 </svg>
 
 <header class="topbar">
-  <span class="cap tb-left">Studio · Butterfly Pea</span>
-  <a class="brand" href="#" data-go="outside">Pea Booth</a>
-  <button class="cap link-cap" type="button" data-go="process">The process</button>
+  <nav class="tb-left"><button class="cap link-cap" type="button" data-go="shop">Shop</button> <button class="cap link-cap" type="button" data-go="process">The process</button></nav>
+  <a class="brand" href="#" data-go="outside">Butterfly Effect</a>
+  <button class="cap link-cap tb-bag" type="button" data-go="make">Bag (<span id="bagCount">0</span>)</button>
 </header>
 
 <main>
@@ -181,6 +186,15 @@
         </article>
       </section>
 
+      <section class="shop-row">
+        <header class="shop-head">
+          <h2 class="cat-title">The Collection</h2>
+          <p class="cap trending">Made by hand</p>
+        </header>
+        <div class="products four" id="featured"></div>
+        <p class="center-link"><button class="shop-now" type="button" data-go="shop">See all</button></p>
+      </section>
+
       <section class="collection">
         <header class="sec-head">
           <h2 class="display">Painted in <em class="hi">pea ink</em></h2>
@@ -204,9 +218,35 @@
       </section>
 
       <footer class="foot">
-        <span class="cap">Pea Booth © 2026</span>
+        <span class="cap">Butterfly Effect © 2026</span>
         <a class="cap" href="#" id="toTop">Back to top ↑</a>
       </footer>
+    </div>
+  </section>
+
+  <!-- ───────────── shop ───────────── -->
+  <section class="scene" id="shop" aria-label="Shop">
+    <div class="shop">
+      <header class="shop-hero">
+        <p class="cap">Butterfly Effect</p>
+        <h1 class="cat-title big">The Collection</h1>
+        <p class="sub-it">steeped, pressed &amp; dyed by hand</p>
+      </header>
+      <nav class="tabs" id="tabs" aria-label="Collections">
+        <button type="button" class="tab on" data-cat="">All</button>
+        <button type="button" class="tab" data-cat="cards">Cards</button>
+        <button type="button" class="tab" data-cat="home">Coasters &amp; yarn</button>
+        <button type="button" class="tab" data-cat="addons">Add-ons</button>
+      </nav>
+      <div class="occ-tabs" id="occTabs" hidden>
+        <button type="button" class="tab sm on" data-occ="">Every occasion</button>
+        <button type="button" class="tab sm" data-occ="birthday">Birthday</button>
+        <button type="button" class="tab sm" data-occ="thanks">Thank you</button>
+        <button type="button" class="tab sm" data-occ="holiday">Holiday &amp; family</button>
+        <button type="button" class="tab sm" data-occ="love">Love</button>
+        <button type="button" class="tab sm" data-occ="farewell">Moving &amp; farewell</button>
+      </div>
+      <div class="products" id="products"></div>
     </div>
   </section>
 
@@ -245,7 +285,8 @@
         <fieldset class="mk-step">
           <legend class="cap">In the envelope</legend>
           <ul class="kit">
-            <li class="incl"><span>Card, pea tea bag &amp; brush</span><em>included</em></li>
+            <li class="incl"><span>Card, petal-paper envelope, pea tea bag &amp; brush</span><em>included</em></li>
+            <li class="bag-rows" id="bagRows" hidden></li>
             <li><label><input type="checkbox" name="extra" value="ink" data-price="2"> Extra vial of invisible ink</label><em>+$2</em></li>
             <li><label><input type="checkbox" name="extra" value="swatch" data-price="2"> pH swatch palette</label><em>+$2</em></li>
             <li><label><input type="checkbox" name="extra" value="flowers" data-price="1"> Dried butterfly pea flowers</label><em>+$1</em></li>
@@ -273,7 +314,7 @@
       <div class="panel">
         <span class="rivet tl"></span><span class="rivet tr"></span><span class="rivet bl"></span><span class="rivet br"></span>
 
-        <div class="maker-plate"><span>Pea Booth</span><i>For two</i></div>
+        <div class="maker-plate"><span>Butterfly Effect</span><i>A booth for two</i></div>
 
         <div class="panel-grid">
           <div class="cam-col">
@@ -627,6 +668,20 @@
         </div>
       </section>
 
+      <!-- envelope paper -->
+      <section class="chapter">
+        <header class="ch-head">
+          <p class="cap">The envelope</p>
+          <h2 class="display">Paper made from what was <em class="hi">left over</em></h2>
+        </header>
+        <div class="gallery g3">
+          <figure class="photo"><img src="img/process/petal-pulp-blend.jpg" alt="Recycled paper blended into a blue pulp with spent butterfly pea petals" loading="lazy"><figcaption class="cap">Recycled paper + spent petals</figcaption></figure>
+          <figure class="photo"><img src="img/process/petal-pulp.jpg" alt="Blue petal pulp draining in a strainer" loading="lazy"><figcaption class="cap">Drained pulp</figcaption></figure>
+          <figure class="photo"><img src="img/process/petal-paper-drying.jpg" alt="Sheets of handmade petal paper drying on towels" loading="lazy"><figcaption class="cap">Sheets drying</figcaption></figure>
+        </div>
+        <p class="prose-c ink">Every card goes out in an envelope pressed from recycled paper and the petals left after brewing.</p>
+      </section>
+
       <!-- VI. prototypes -->
       <section class="chapter">
         <header class="ch-head">
@@ -740,7 +795,7 @@
       </details>
 
       <footer class="foot">
-        <span class="cap">Pea Booth © 2026</span>
+        <span class="cap">Butterfly Effect © 2026</span>
         <span class="cap">Ashley · Chamonix · Christian</span>
         <a class="cap" href="#" data-go="outside">Back to the booth ↑</a>
       </footer>

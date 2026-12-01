@@ -1,4 +1,4 @@
-# Pea Booth
+# Butterfly Effect
 
 An online photobooth for a butterfly pea food design project. You take one photo, write a hidden message, and get a postcard to print. The message is printed in clear acidic ink; when the recipient soaks the card in butterfly pea tea, the paper turns blue and the words appear pink.
 
