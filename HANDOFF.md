@@ -1,4 +1,4 @@
-# Butterfly Effect (formerly Pea Booth): handoff for another Claude session
+# Butterfly Effect: handoff for another Claude session
 
 Paste this into the other chat. Attach `index.html`, `styles.css` and `app.js` from the same folder if that chat can't open the files itself.
 
@@ -6,7 +6,7 @@ Paste this into the other chat. Attach `index.html`, `styles.css` and `app.js` f
 
 RISD Food Design group project by Ashley, Chamonix and Christian. Butterfly pea flower (BPF, *Clitoria ternatea*) is the hero ingredient.
 
-Pea Booth is an online photobooth:
+It began as an online photobooth called Pea Booth:
 1. A visitor takes one photo with their camera.
 2. They write a hidden message.
 3. The site produces print files for a postcard. The message is printed in clear citric-acid ink, so the card arrives looking blank.
@@ -16,8 +16,8 @@ The chemistry: BPF anthocyanins (ternatins) are blue near neutral pH, turn viole
 
 ## Where it lives
 
-- **Folder:** `~/Desktop/RISD/PORTFOLIO RISD/포폴 website/2026 new website/pea-booth`
-- **GitHub:** private repo `apaik08/pea-booth`, branch `main`
+- **Folder:** `~/Desktop/RISD/PORTFOLIO RISD/포폴 website/2026 new website/butterfly-effect`
+- **GitHub:** private repo `apaik08/butterfly-effect`, branch `main`
 - **Run locally:** `~/.local/node/bin/node server.js`, then open http://localhost:3200. Node isn't on PATH. The camera needs localhost or https.
 - **Stack:** a plain static site (`index.html`, `styles.css`, `app.js`, `server.js`) with no build step or dependencies. Keep it that way.
 
@@ -41,7 +41,7 @@ The chemistry: BPF anthocyanins (ternatins) are blue near neutral pH, turn viole
 
 ## Name and shop (Dec 1)
 
-- **Name:** the site is now **Butterfly Effect**. The repo and folder stay `pea-booth`.
+- **Name:** **Butterfly Effect** (formerly Pea Booth). The repo and folder are `butterfly-effect`.
 - **Shop (`#shop`, top bar "Shop"):** an ivory boutique layout. Products float in thin outlined frames with numbered circles, then an ornament, a spaced serif name, the price and an underlined action. Tabs sit across the top (All / Cards / Coasters & yarn / Add-ons, with occasion tabs under Cards), and the landing shows a four-item "The Collection" row. Products are listed in `PRODUCTS` in `app.js`; prices are placeholders.
   - **Cards:** the preset designs are our scanned pea-ink paintings (`img/gallery/01–08`; shop tiles `img/shop/card-01–08.png`): Vase and Nebula (birthday), Lace and Tide (thank you), Flutter (love), Hearth (holiday & family), Window (moving & farewell), and Silhouette (your own words, $10). The names are placeholders. Clicking a card opens `#make` with its occasion and front preset.
   - **Coasters and yarn:** three crochet coasters and a yarn bundle, all dyed with butterfly pea. Other items, plus dried flowers, go into the bag; the top bar shows the count and the card total includes them.

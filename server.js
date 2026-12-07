@@ -25,4 +25,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(buf);
   });
-}).listen(port, () => console.log(`pea booth → http://localhost:${port}`));
+}).listen(port, () => console.log(`butterfly effect → http://localhost:${port}`));

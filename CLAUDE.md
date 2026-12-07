@@ -1,4 +1,4 @@
-# Butterfly Effect (repo: pea-booth): notes for Claude
+# Butterfly Effect: notes for Claude
 
 Two people work on this repo, each with their own Claude. Read README.md for what the project is.
 

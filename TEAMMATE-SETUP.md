@@ -2,11 +2,11 @@
 
 We share one GitHub repo. Each person edits on their own laptop (with their own Claude Code if they like), and we stay in sync with **pull before, push after**.
 
-Repo: https://github.com/apaik08/pea-booth (private, so Ashley has to invite you first)
+Repo: https://github.com/apaik08/butterfly-effect (private, so Ashley has to invite you first)
 
 ## 1. One-time setup (about 10 minutes)
 
-1. **Get access.** Send Ashley your GitHub username. Accept the invite email, or open https://github.com/apaik08/pea-booth/invitations.
+1. **Get access.** Send Ashley your GitHub username. Accept the invite email, or open https://github.com/apaik08/butterfly-effect/invitations.
 2. **Install the tools:**
    - Git (Mac: run `xcode-select --install` in Terminal)
    - Node.js LTS from https://nodejs.org
@@ -14,8 +14,8 @@ Repo: https://github.com/apaik08/pea-booth (private, so Ashley has to invite you
 3. **Download the project.** In Terminal, run:
    ```bash
    cd ~/Desktop
-   git clone https://github.com/apaik08/pea-booth.git
-   cd pea-booth
+   git clone https://github.com/apaik08/butterfly-effect.git
+   cd butterfly-effect
    ```
    If it asks you to log in, use GitHub Desktop, or install the GitHub CLI (`brew install gh`, then `gh auth login`).
 4. **Run it:**
@@ -38,7 +38,7 @@ In GitHub Desktop, this is **Fetch/Pull**, then edit, then write a summary, then
 
 ## 3. Using Claude Code
 
-Open the `pea-booth` folder in Claude Code. It reads `CLAUDE.md` automatically, which tells it to pull before and commit and push after each change. For the full picture of the project, ask it to read `HANDOFF.md`.
+Open the `butterfly-effect` folder in Claude Code. It reads `CLAUDE.md` automatically, which tells it to pull before and commit and push after each change. For the full picture of the project, ask it to read `HANDOFF.md`.
 
 ## 4. Avoiding clashes
 
