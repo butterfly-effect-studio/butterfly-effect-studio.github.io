@@ -58,6 +58,8 @@ SB = 45
 PPEM = 512
 pxu = PPEM / UPEM  # strike px per unit
 
+VIS = 20  # alpha above this counts as visible petal
+
 def crop(L):
     y0 = min(p['y0'] for p in L['parts']); y1 = max(p['y1'] for p in L['parts'])
     x0 = min(p['x0'] for p in L['parts']); x1 = max(p['x1'] for p in L['parts'])
@@ -67,7 +69,16 @@ def crop(L):
     keep = ndi.binary_dilation(keep, iterations=3)  # labels were dilated already; safety
     rgba = A[y0:y1, x0:x1].copy()
     rgba[..., 3] = np.where(keep, rgba[..., 3], 0)
-    return rgba, (y0, y1, x0, x1)
+    # drop loose specks, then crop tight to the visible ink so the image never
+    # extends past the traced outline (Chrome clips color bitmaps to the outline box)
+    vis = rgba[..., 3] > VIS
+    vl, vn = ndi.label(vis)
+    sizes = ndi.sum(vis, vl, range(1, vn + 1))
+    vis = np.isin(vl, 1 + np.flatnonzero(sizes >= 60))
+    rgba[..., 3] = np.where(vis | ndi.binary_dilation(vis, iterations=1), rgba[..., 3], 0)
+    ys, xs = np.nonzero(vis)
+    ty0, ty1, tx0, tx1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    return rgba[ty0:ty1, tx0:tx1].copy(), (y0 + ty0, y0 + ty1, x0 + tx0, x0 + tx1)
 
 glyphs = {}
 for ch, L in letters.items():
@@ -81,8 +92,8 @@ for ch, L in letters.items():
     def to_u(px, py, y0=y0, ref_y=ref_y, ref_u=ref_u):  # crop coords -> font units
         return (px * s, ref_u - (py + y0 - ref_y) * s)
     # trace
-    m = rgba[..., 3] > 110
-    bm = potrace.Bitmap(m)
+    m = rgba[..., 3] > VIS
+    bm = potrace.Bitmap(~m)
     path = bm.trace(turdsize=40, alphamax=1.0, opttolerance=0.4)
     glyphs[ch] = dict(rgba=rgba, path=path, to_u=to_u, crop=(y0, y1, x0, x1))
     Image.fromarray(rgba).save(f'{OUT}/letters/{ch}.png', optimize=True)
@@ -106,6 +117,7 @@ pen = T2CharStringPen(500, None); pen.moveTo((50, 0)); pen.lineTo((450, 0)); pen
 charstrings['.notdef'] = pen.getCharString(); metrics['.notdef'] = (500, 50)
 pen = T2CharStringPen(300, None); charstrings['space'] = pen.getCharString(); metrics['space'] = (300, 0)
 
+obox = {}
 def build_glyph(name, path, to_u):
     bp = BoundsPen(None); draw(path, to_u, bp, 0)
     xmin, ymin, xmax, ymax = bp.bounds
@@ -114,6 +126,7 @@ def build_glyph(name, path, to_u):
     pen = T2CharStringPen(adv, None); draw(path, to_u, pen, dx)
     charstrings[name] = pen.getCharString()
     metrics[name] = (adv, SB)
+    obox[name] = (SB, ymin)  # outline box corner after shifting
     return dx
 
 images = {}
@@ -130,7 +143,7 @@ for ch in 'abcdefghijklmnopqrstuvwxyz':
 d = letters['i']['dot']
 dl = dict(parts=[d]); rgba, (y0, y1, x0, x1) = crop(dl)
 to_u = lambda px, py, H=y1-y0: (px * s * 0.8, (H - py) * s * 0.8)
-bm = potrace.Bitmap(rgba[..., 3] > 110); dpath = bm.trace(turdsize=40, alphamax=1.0, opttolerance=0.4)
+bm = potrace.Bitmap(~(rgba[..., 3] > VIS)); dpath = bm.trace(turdsize=40, alphamax=1.0, opttolerance=0.4)
 dx = build_glyph('period', dpath, to_u)
 images['period'] = dict(rgba=rgba, left=dx, bottom=0, w=(x1 - x0) * s * 0.8, h=(y1 - y0) * s * 0.8)
 Image.fromarray(rgba).save(f'{OUT}/letters/period.png', optimize=True)
@@ -160,15 +173,17 @@ fb.setupOS2(sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=120, usWinAscen
             sxHeight=XH, sCapHeight=XH, fsType=0, achVendID='BFLY')
 fb.setupPost()
 
-# sbix (Apple, Chrome)
+# sbix (Apple, Chrome). Apple, Skia and FreeType place the bitmap relative to the
+# outline's bounding-box corner (xMin, yMin), not the glyph origin, so offsets are
+# measured from that corner.
 sbix = newTable('sbix'); sbix.version = 1; sbix.flags = 1
 strike = Strike(ppem=PPEM, resolution=72)
 pngs = {}
 for name, im in images.items():
     wpx, hpx = round(im['w'] * pxu), round(im['h'] * pxu)
     pngs[name] = data = png_at(im, wpx, hpx)
-    strike.glyphs[name] = SbixGlyph(glyphName=name, graphicType='png ', originOffsetX=round(im['left'] * pxu),
-                                    originOffsetY=round(im['bottom'] * pxu), imageData=data)
+    strike.glyphs[name] = SbixGlyph(glyphName=name, graphicType='png ', originOffsetX=round((im['left'] - obox[name][0]) * pxu),
+                                    originOffsetY=round((im['bottom'] - obox[name][1]) * pxu), imageData=data)
 sbix.strikes[PPEM] = strike
 fb.font['sbix'] = sbix
 
