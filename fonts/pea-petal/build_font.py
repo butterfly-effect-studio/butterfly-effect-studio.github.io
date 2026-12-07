@@ -78,14 +78,15 @@ def letter_piece(ch):
 # Each piece: src, then size by h (height) or w (width), placed by bottom (or cy = vertical
 # centre), cx = horizontal centre in units (pieces stack on one axis); rot = degrees clockwise; mirror; sx = horizontal squeeze.
 O = dict(src='o', h=118, bottom=-OVER)                        # a tiny flower is the dot
-COMMA = dict(src='jbody', h=230, bottom=-130, rot=10)
+COMMA = [dict(O, h=125, bottom=-4),                           # a tiny flower dot ...
+         dict(src='l', h=175, bottom=-125, rot=28, cx=-22)]   # ... with a slanted petal tail
 TICK = dict(src='idot', h=150, bottom=520)
 SPEC = {
     'x': [dict(src='x', h=XH + OVER, bottom=-OVER, rot=30)],
     'period': [O],
-    'comma': [COMMA],
+    'comma': COMMA,
     'colon': [O, dict(O, bottom=330)],
-    'semicolon': [dict(O, bottom=330, cx=10), COMMA],
+    'semicolon': [dict(O, bottom=330)] + COMMA,
     'exclam': [dict(src='l', h=520, bottom=170), O],
     'question': [dict(src='c', h=430, bottom=200, mirror=True), dict(O, cx=-20)],
     'quotesingle': [TICK], 'quoteright': [TICK], 'quoteleft': [dict(TICK, rot=180)],
@@ -94,8 +95,8 @@ SPEC = {
     'hyphen': [dict(src='l', w=260, cy=230, rot=90)],
     'endash': [dict(src='l', w=420, cy=230, rot=90)],
     'emdash': [dict(src='l', w=700, cy=230, rot=90, sx=1.0)],
-    'parenleft': [dict(src='c', h=820, bottom=-170, sx=0.42)],
-    'parenright': [dict(src='c', h=820, bottom=-170, sx=0.42, mirror=True)],
+    'parenleft': [dict(src='l', h=820, bottom=-170, bend=0.16)],              # the l, gently bowed
+    'parenright': [dict(src='l', h=820, bottom=-170, bend=0.16, mirror=True)],
     'slash': [dict(src='l', h=820, bottom=-140, rot=22)],
     'plus': [dict(src='x', h=430, bottom=20)],                 # the x as it was laid down
     'asterisk': [dict(src='x', h=250, bottom=430, rot=30)],
@@ -108,8 +109,18 @@ UNI = {'period': 0x2E, 'comma': 0x2C, 'colon': 0x3A, 'semicolon': 0x3B, 'exclam'
        'quotedblright': 0x201D, 'quotedblleft': 0x201C, 'hyphen': 0x2D, 'endash': 0x2013, 'emdash': 0x2014,
        'parenleft': 0x28, 'parenright': 0x29, 'slash': 0x2F, 'plus': 0x2B, 'asterisk': 0x2A, 'ellipsis': 0x2026}
 
+def bend(im, amount):
+    """Bow a petal into an arc: rows shift right toward the ends, so the middle bulges left."""
+    a = np.asarray(im); h, w = a.shape[:2]; extra = int(round(amount * h))
+    out = np.zeros((h, w + extra, 4), a.dtype)
+    for y in range(h):
+        d = int(round(extra * ((y - h / 2) / (h / 2)) ** 2))
+        out[y, d:d + w] = a[y]
+    return Image.fromarray(out)
+
 def render_piece(p):
     im = SOURCES[p['src']]
+    if p.get('bend'): im = bend(im, p['bend'])
     if p.get('mirror'): im = im.transpose(Image.FLIP_LEFT_RIGHT)
     if p.get('rot'): im = tight(im.rotate(-p['rot'], Image.BICUBIC, expand=True))
     if 'w' in p: s = p['w'] * R / im.width
