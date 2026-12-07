@@ -1597,3 +1597,8 @@ html, body { overflow-x: clip; }
 .shop .home-hero:has(+ .ritual-3.demo) { margin-bottom: 0 !important; }
 .shop .home-hero + .ritual-3.tone-blue.demo { margin-top: 0 !important; border-top: 0; }
 .ritual-3.demo + .tabs { margin-top: clamp(60px, 9vh, 100px); }
+/* two demos side by side, the second a step lower */
+.ritual-3.tone-blue.demo { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.demo-gif { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 2vw, 28px); width: min(100%, 680px); }
+.demo-gif img + img { margin-top: clamp(30px, 6vh, 70px); }
+@media (max-width: 820px) { .demo-gif { width: min(100%, 460px); } }

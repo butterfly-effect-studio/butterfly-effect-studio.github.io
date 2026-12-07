@@ -5,6 +5,7 @@ from scipy.spatial import ConvexHull
 from PIL import ImageDraw, ImageFilter
 BG = (236, 240, 243)  # one even scanner-white for every frame
 I, OUT, PREV = sys.argv[1], sys.argv[2], sys.argv[3]
+WHICH = sys.argv[4] if len(sys.argv) > 4 else "green"
 FRAMES = list(range(4, 11))
 CARD = {(10, 0): [(373, 338), (874, 344), (862, 1051), (356, 1036)]}
 # target: envelope bottom edge from (X0,Y0) to (X0+EW,Y0) on a CW x CH canvas
@@ -110,7 +111,7 @@ import pickle
 frames = []
 for n in FRAMES:
     im, bg, envs = corners(n)
-    bl, br, clean, vis = envs[1] if n == 4 else envs[0]   # the green envelope
+    bl, br, clean, vis = (envs[1] if n == 4 else envs[0]) if WHICH == "green" else (envs[0] if n == 4 else envs[1])
     rgba = warp(clean, bg, bl, br)
     v = Image.fromarray(vis[..., 0]).transform((CW, CH), Image.AFFINE, rgba_A[0], Image.BILINEAR) if False else None
     src = np.array(br, float) - np.array(bl, float); s_ = np.hypot(*src) / EW; a = np.arctan2(src[1], src[0])
