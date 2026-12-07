@@ -118,3 +118,7 @@ All bag logic is in `bagLines` and `syncBag` in `app.js`.
 ## Pea Petal font (Dec 6)
 
 `fonts/pea-petal/` holds a color font made from Ashley's a–z alphabet of real butterfly pea petals: `PeaPetal.otf` to install, `PeaPetal.woff2` for the web, a type tester at `/fonts/pea-petal/`, and `build_font.py` to rebuild it. The source is `source/letters/` (full-resolution cut-outs of each letter from the original scan) plus a 2000 px copy of the whole sheet; the original scan file is lost. Every letter is scaled to shared heights (x-height 470, ascenders 690, descenders -220) on one baseline. The photographic petals live in the `sbix` table (Apple, Chrome) and the `SVG ` table (Firefox, Adobe). Apps without color-font support fall back to traced solid outlines. Capitals type as the same lowercase petals, and `.` is the i's dot.
+
+## Petal type page (Dec 7)
+
+Top bar "Petal type" opens `#type`: visitors type in Pea Petal on a 6×4 cream postcard (a canvas), set the size, and download it as an 1800×1200 PNG. All of its code is in `petal.js`, its styles are the last block of `styles.css`, and the 4 MB font loads only when the page is opened.

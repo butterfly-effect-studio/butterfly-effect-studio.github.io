@@ -178,7 +178,7 @@
 
 <header class="topbar">
   <a class="brand" href="#" data-go="shop">Butterfly Effect</a>
-  <nav class="tb-right"><button class="cap link-cap" type="button" data-go="shop">Shop</button> <button class="cap link-cap" type="button" data-go="process">The process</button> <button class="cap link-cap tb-bag" type="button" data-go="bag">Bag (<span id="bagCount">0</span>)</button></nav>
+  <nav class="tb-right"><button class="cap link-cap" type="button" data-go="shop">Shop</button> <button class="cap link-cap" type="button" data-go="process">The process</button> <button class="cap link-cap" type="button" data-go="type">Petal type</button> <button class="cap link-cap tb-bag" type="button" data-go="bag">Bag (<span id="bagCount">0</span>)</button></nav>
 </header>
 
 <main>
@@ -558,6 +558,27 @@
       <button class="btn ghost again" id="againBtn" type="button">← make another</button>
     </div>
   </section>
+  <!-- ───────────── pea petal type ───────────── -->
+  <section class="scene" id="type" aria-label="Pea Petal type">
+    <div class="pt">
+      <header class="bag-head">
+        <h1 class="cat-title big">Pea Petal</h1>
+        <p class="cap">Letters laid out in butterfly pea petals, a to z.</p>
+      </header>
+      <canvas class="pt-card" id="ptCard" width="1800" height="1200" aria-label="Your petal postcard"></canvas>
+      <div class="pt-controls">
+        <label class="pt-words"><span class="cap">Your words</span>
+          <textarea id="ptText" rows="2" spellcheck="false" maxlength="240">a hidden note, painted open.</textarea></label>
+        <label class="pt-size"><span class="cap">Size</span>
+          <input type="range" id="ptSize" min="80" max="420" value="210"></label>
+        <div class="pt-actions">
+          <button class="btn" type="button" id="ptDownload">Download postcard</button>
+          <a class="link" href="fonts/pea-petal/PeaPetal.otf" download>Get the font</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ───────────── 5. how it developed ───────────── -->
   <section class="scene" id="process" aria-label="How it developed">
     <div class="process">
@@ -875,5 +896,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="app.js"></script>
+<script src="petal.js"></script>
 </body>
 </html>
