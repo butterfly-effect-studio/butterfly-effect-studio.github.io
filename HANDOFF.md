@@ -43,7 +43,7 @@ The chemistry: BPF anthocyanins (ternatins) are blue near neutral pH, turn viole
 
 - **Name:** the site is now **Butterfly Effect**. The repo and folder stay `pea-booth`.
 - **Shop (`#shop`, top bar "Shop"):** an ivory boutique layout. Products float in thin outlined frames with numbered circles, then an ornament, a spaced serif name, the price and an underlined action. Tabs sit across the top (All / Cards / Coasters & yarn / Add-ons, with occasion tabs under Cards), and the landing shows a four-item "The Collection" row. Products are listed in `PRODUCTS` in `app.js`; prices are placeholders.
-  - **Cards:** the preset designs are our scanned pea-ink paintings (`img/gallery/01–08`; shop tiles `img/shop/card-01–08.jpg`): Vase and Nebula (birthday), Lace and Tide (thank you), Flutter (love), Hearth (holiday & family), Window (moving & farewell), and Silhouette (your own words, $10). The names are placeholders. Clicking a card opens `#make` with its occasion and front preset.
+  - **Cards:** the preset designs are our scanned pea-ink paintings (`img/gallery/01–08`; shop tiles `img/shop/card-01–08.png`): Vase and Nebula (birthday), Lace and Tide (thank you), Flutter (love), Hearth (holiday & family), Window (moving & farewell), and Silhouette (your own words, $10). The names are placeholders. Clicking a card opens `#make` with its occasion and front preset.
   - **Coasters and yarn:** three crochet coasters and a yarn bundle, all dyed with butterfly pea. Other items, plus dried flowers, go into the bag; the top bar shows the count and the card total includes them.
 - **Envelopes are not sold separately.** Every card comes in a handmade envelope pressed from recycled paper and spent petals. The process page has an "envelope" chapter with the pulp and drying photos and the scanned finished paper, front and back (`img/process/petal-*.jpg`).
 - **Coaster and yarn photos** are retouched cut-outs of the real pieces: neutral light, a clean edge, and the red cloth removed from the holes. AI regeneration would need the Figma connector, which isn't signed in.
@@ -53,9 +53,9 @@ The chemistry: BPF anthocyanins (ternatins) are blue near neutral pH, turn viole
 The shop is now the home page (`#shop`, which opens first). The old photobooth landing (the booth photo, `#outside`) has been removed.
 
 Top to bottom:
-1. A full-width painted header: Ashley's pink pea-ink painting (`img/hero-pink.jpg`, cropped from the Xerox scan) with *Butterfly Effect* in script and a "Shop the collection" button.
+1. A full-width painted header: Ashley's pea-ink watercolor (`img/hero-pink.jpg`) with *Butterfly Effect* in white watercolor script and a "Shop the collection" button.
 2. The invitation line.
-3. The category tabs and the product grid, with the yarn feature block and the typewriter index line.
+3. The category tabs and the product grid, with the typewriter index line.
 4. The "how it works" blue band.
 5. The "Painted in pea ink" clothesline gallery.
 6. The process teaser.
@@ -76,36 +76,37 @@ All bag logic is in `bagLines` and `syncBag` in `app.js`.
 
 ## Site structure (scenes in `index.html`, switched by `curtainTo(id)` in `app.js`)
 
-1. **`#outside` (landing):** the booth photo hero, with "Step inside" going to `#make`. Below it: "A card that keeps a secret until it is steeped", three steps (choose a card / hide your words / steep and paint), our pea-ink paintings on the clothesline (`img/gallery/01–08`), a process teaser, and a "Make a card" close.
-2. **`#make`:** pick a tier and occasion, a front painting (from `img/gallery`), envelope extras, and the optional booth for two. Shows a running total.
-3. **`#write`:** the hidden message. Occasion notes are preset and read-only, with a "write my own instead" link. Fields are to, from and handwriting.
-4. **`#inside` (the booth for two):** a split frame with the live camera on one half; pose prompts; 4 lamps; one press shoots all 4 poses; the strip slides out of the slot. Its roles:
-   - **sender:** shoots the left halves and saves them under a booth id
-   - **receiver:** opened by `#booth=<id>`; fills the right halves and saves the strip
+1. **`#shop` (home):**
+   - a full-width painted header (`img/hero-pink.jpg`) with *Butterfly Effect* in white watercolor script (`#wash-white` filter)
+   - the invitation line, the category tabs and the product grid
+   - the "how it works" blue band, the "Painted in pea ink" clothesline, the process teaser, and the "let the light in" closing band
+2. **`#make`:** "Your card" (the chosen design), envelope extras, the optional booth for two, and a running total.
+3. **`#write`:** the hidden message. Occasion notes are preset, with a "write my own instead" link. Fields are to, from and handwriting.
+4. **`#inside` (the booth for two):**
+   - the sender shoots the left halves of 4 frames
+   - the receiver opens `#booth=<id>` and fills the right halves to make a 2×6 strip
 5. **`#keep`:**
    - the card flips, and soaking turns the faint guide into the full painting
-   - print files: `front` (faint guide), `back` (with a QR code when the booth is on), `message-acid-layer`
-   - a share panel with the QR code, copy link and "try their side"
-6. **`#process`:** as before, plus a "Paint by pH: one blue paint, three colors" explainer in the chemistry chapter.
+   - print files: front, back (with a QR code when the booth is on) and the acid layer
+   - the finished card is added to the bag
+6. **`#bag`:** the checkout page (see "Bag and checkout" above).
+7. **`#process`:** the project story, the chemistry, kind words from testers, the petal-paper envelope, prototypes and works cited.
 
-Storage is **demo only** for now. `store.save` and `store.load` in `app.js` use localStorage, so the receiver must use the same browser. Swapping those two calls to Supabase (storage plus a table, with photos deleted after the strip is done) makes the QR work across phones; that's the next step before publishing. The QR code is drawn with `qrcode-generator` from cdnjs.
+**Transitions:** the velvet curtain plays only when entering or leaving the booth. Every other page fades.
+
+**Top bar:** sticky. White text over the painting, and dark grey on a cream bar once you scroll.
+
+**Storage is demo only.** `store.save` and `store.load` in `app.js` use localStorage, so the receiver must use the same browser. Swapping those two calls to Supabase makes the QR work across phones; that's the next step before publishing.
 
 ## Visual system (tokens at the top of `styles.css`)
 
-- **Paper sections:** ivory `--paper #f5f2eb`, text `--ink-deep #1c2333`, BPF highlight `--ink #2c54b3`, with faint blue watercolor washes (`img/tex/wash.jpg`) bleeding in at the edges.
-- **Blue bands (`.tone-blue`):** `--band #6a87b2` with real paper and dyed-fabric textures (`img/tex/paper.jpg`, `fabric.jpg`) blended over it. Text is pink: `--pink #ffe6f1`, highlights `--pink-hi #ffc2de`.
+- **Paper:** `--paper #faf8f1` with a real paper texture overlaid (`img/tex/cream-paper.jpg`).
+- **Blue bands (`.tone-blue`):** `--band #6a87b2` with real paper and fabric textures, and pink text (`--pink`, `--pink-hi`).
 - **Type:**
-  - headlines: Cormorant Garamond italic, some as watercolor script (`.wc`)
-  - body: EB Garamond (`--book`)
-  - small caps captions: Bodoni Moda (`--sans`, `.cap`)
-  - letterpress labels: IM Fell English
-  - handwritten asides: Sue Ellen Francisco (`--marker`)
-- **Photos:**
-  - process photos have a soft vintage grade baked into the files
-  - some are lifted cut-outs (`img/process/cut/*.png`) floating with drop shadows
-  - framed ones have masking tape and lifted shadows
-- **Acid pink is reserved for the revealed message.** The revealed print is textured pea blue with pink, slightly wobbly painted lettering.
-- **Transitions:** a real blue velvet curtain (`img/curtain.jpg`) closes and opens between scenes.
+  - big titles: Cormorant Garamond italic and Pinyon Script (`--script`), some in watercolor
+  - all small text (names, prices, labels, buttons, captions): Courier Prime (`--tw`) with an ink-bleed filter. Use `#typeink` for labels and `#typeink-thin` for captions and paragraphs.
+- **Product images:** transparent PNG cut-outs in `img/shop/`, so there are no white boxes.
+- **Acid pink is reserved for the revealed message.**
 
 ## Open items
 
