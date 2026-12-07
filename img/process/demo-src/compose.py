@@ -10,6 +10,14 @@ def blank(n):
     if n != 10:
         pk = Image.new('L', f.size, 0); ImageDraw.Draw(pk).polygon(POCKET, fill=255)
         card &= ~(np.asarray(pk) > 0)
+        # inside the card box, envelope-coloured paper (the envelope's inner back) is not card
+        rgb = a[..., :3]; envcol = np.median(rgb[1000:1100, 200:800].reshape(-1, 3), axis=0)
+        envlike = ndi.binary_opening(np.sqrt(((rgb - envcol) ** 2).sum(2)) < 30, iterations=3)
+        if n in (6, 7, 8): card &= ~envlike
+        card = ndi.binary_opening(ndi.binary_fill_holes(card), iterations=4)
+        # leftover pink paint right at the card edge belongs to the card too
+        pinkish = (rgb[..., 0] - rgb[..., 1] > 22) & (np.asarray(f)[..., 3] > 0)
+        if n >= 8: card |= ndi.binary_dilation(card, iterations=10) & ndi.binary_dilation(pinkish, iterations=2)
     m = np.asarray(Image.fromarray((card * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))).astype(float)[..., None] / 255
     paper = np.full(a.shape[:2] + (3,), [248, 246, 240], float) + rng.normal(0, 1.6, a.shape[:2] + (1,))
     a[..., :3] = a[..., :3] * (1 - m) + paper * m
