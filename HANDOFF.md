@@ -43,8 +43,8 @@ The chemistry: BPF anthocyanins (ternatins) are blue near neutral pH, turn viole
 
 - **Name:** **Butterfly Effect** (formerly Pea Booth). The repo and folder are `butterfly-effect`.
 - **Shop (`#shop`, top bar "Shop"):** an ivory boutique layout. Products float in thin outlined frames with numbered circles, then an ornament, a spaced serif name, the price and an underlined action. Tabs sit across the top (All / Cards / Coasters & yarn / Add-ons, with occasion tabs under Cards), and the landing shows a four-item "The Collection" row. Products are listed in `PRODUCTS` in `app.js`; prices are placeholders.
-  - **Cards:** the preset designs are our scanned pea-ink paintings (`img/gallery/01–08`; shop tiles `img/shop/card-01–08.png`): Vase and Nebula (birthday), Lace and Tide (thank you), Flutter (love), Hearth (holiday & family), Window (moving & farewell), and Silhouette (your own words, $10). The names are placeholders. Clicking a card opens `#make` with its occasion and front preset.
-  - **Coasters and yarn:** three crochet coasters and a yarn bundle, all dyed with butterfly pea. Other items, plus dried flowers, go into the bag; the top bar shows the count and the card total includes them.
+  - **Cards (Dec 7):** 13 high-quality scans of our pea-ink postcards in `img/gallery/01–13.webp`, used for the shop tiles, card fronts and clothesline. Three are for an occasion: Bouquet (congrats), Ornament (holiday & seasonal) and Bellflower (get well soon). The other ten are "Everyday". Card occasion filter: Every occasion / Congrats / Get well soon / Holiday & seasonal / Everyday. Names are placeholders. Clicking a card opens `#make` with its occasion and front preset; the "your own words" tier is still chosen there.
+  - **Coasters and yarn:** three crochet coasters and a yarn bundle, all dyed with butterfly pea. These go into the bag (the dried-flowers shop item was removed Dec 7; dried flowers remain an envelope extra); the top bar shows the count and the card total includes them.
 - **Envelopes are not sold separately.** Every card comes in a handmade envelope pressed from recycled paper and spent petals. The process page has an "envelope" chapter with the pulp and drying photos and the scanned finished paper, front and back (`img/process/petal-*.jpg`).
 - **Coaster and yarn photos** are retouched cut-outs of the real pieces: neutral light, a clean edge, and the red cloth removed from the holes. AI regeneration would need the Figma connector, which isn't signed in.
 
@@ -67,7 +67,7 @@ The booth for two is still available as an option in the card maker.
 
 The "Bag (n)" link opens `#bag`, a real cart:
 - **Finished cards:** a card goes into the bag automatically once you reach the keepsake page. It shows the recipient, a "hidden note" tag, a booth-for-two tag if used, and its envelope extras.
-- **Shop items:** coasters, yarn and dried flowers, with quantity +/−.
+- **Shop items:** coasters and yarn, with quantity +/−.
 - **Lines:** each has a Remove button.
 - **Order summary:** subtotal, then shipping ($4, free over $25; placeholder), then the total.
 - **Checkout button:** demo only. It shows a "class prototype, no payment taken" note.

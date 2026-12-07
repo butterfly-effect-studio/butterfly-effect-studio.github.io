@@ -15,30 +15,39 @@
     holiday:  { name: 'Holiday & family', msg: 'Wherever we are this year, you feel like home. Happy holidays.' },
     love:     { name: 'Love', msg: 'Thinking of you, always, and a little more today.' },
     farewell: { name: 'Moving & farewell', msg: 'Wherever you go next, a piece of here goes with you.' },
+    congrats: { name: 'Congratulations', msg: 'Congratulations. You worked for this, and it shows.' },
+    getwell:  { name: 'Get well soon', msg: 'Rest, drink something warm, and get well soon. I\'m thinking of you.' },
   };
   // our own pea-ink paintings: the card fronts, and the clothesline on the landing
   const GALLERY = [
-    ['01', 821, 1203, 'flowers'], ['02', 1318, 977, 'butterfly'], ['03', 773, 1203, 'window'], ['04', 747, 1237, 'bloom'],
-    ['05', 1318, 976, 'house'], ['06', 928, 1359, 'lace'], ['07', 1203, 794, 'wash'], ['08', 751, 1400, 'stencil'],
+    ['01', 589, 824, 'congrats'], ['02', 589, 822, 'ornament'], ['03', 514, 726, 'get well soon'], ['04', 591, 818, 'butterfly'],
+    ['05', 476, 698, 'vase'], ['06', 589, 823, 'nebula'], ['07', 582, 818, 'ripple'], ['08', 583, 814, 'bloom'],
+    ['09', 698, 462, 'tide'], ['10', 839, 594, 'window'], ['11', 829, 588, 'gable'], ['12', 707, 468, 'room'], ['13', 705, 470, 'moss'],
   ];
 
   // the shop. Cards open the card maker; everything else goes in the bag. Prices are placeholders.
   const PRODUCTS = [
-    // preset cards: our scanned pea-ink paintings (names are placeholders)
-    { id: 'vase',    cat: 'cards', occ: 'birthday', name: 'Vase',       kind: 'Birthday card',          price: 8,  img: 'card-01', front: 'gallery/01.webp' },
-    { id: 'nebula',  cat: 'cards', occ: 'birthday', name: 'Nebula',     kind: 'Birthday card',          price: 8,  img: 'card-04', front: 'gallery/04.webp' },
-    { id: 'lace',    cat: 'cards', occ: 'thanks',   name: 'Lace',       kind: 'Thank-you card',         price: 8,  img: 'card-06', front: 'gallery/06.webp' },
-    { id: 'tide',    cat: 'cards', occ: 'thanks',   name: 'Tide',       kind: 'Thank-you card',         price: 8,  img: 'card-07', front: 'gallery/07.webp' },
-    { id: 'flutter', cat: 'cards', occ: 'love',     name: 'Flutter',    kind: 'Love card',              price: 8,  img: 'card-02', front: 'gallery/02.webp' },
-    { id: 'hearth',  cat: 'cards', occ: 'holiday',  name: 'Hearth',     kind: 'Holiday & family card',  price: 8,  img: 'card-05', front: 'gallery/05.webp' },
-    { id: 'window',  cat: 'cards', occ: 'farewell', name: 'Window',     kind: 'Moving & farewell card', price: 8,  img: 'card-03', front: 'gallery/03.webp' },
-    { id: 'words',   cat: 'cards', occ: null,       name: 'Silhouette', kind: 'Card in your own words', price: 10, img: 'card-08', front: 'gallery/08.webp' },
+    // preset cards: our scanned pea-ink paintings (names are placeholders). occ = the occasion filter; 'everyday' fits any
+    { id: 'congrats', cat: 'cards', occ: 'congrats', name: 'Bouquet',    kind: 'Congratulations card', price: 8, img: 'gallery/01.webp', front: 'gallery/01.webp' },
+    { id: 'ornament', cat: 'cards', occ: 'holiday',  name: 'Ornament',   kind: 'Holiday card',         price: 8, img: 'gallery/02.webp', front: 'gallery/02.webp' },
+    { id: 'getwell',  cat: 'cards', occ: 'getwell',  name: 'Bellflower', kind: 'Get well soon card',   price: 8, img: 'gallery/03.webp', front: 'gallery/03.webp' },
+    { id: 'flutter',  cat: 'cards', occ: 'everyday', name: 'Flutter',    kind: 'Everyday card',        price: 8, img: 'gallery/04.webp', front: 'gallery/04.webp' },
+    { id: 'vase',     cat: 'cards', occ: 'everyday', name: 'Vase',       kind: 'Everyday card',        price: 8, img: 'gallery/05.webp', front: 'gallery/05.webp' },
+    { id: 'nebula',   cat: 'cards', occ: 'everyday', name: 'Nebula',     kind: 'Everyday card',        price: 8, img: 'gallery/06.webp', front: 'gallery/06.webp' },
+    { id: 'ripple',   cat: 'cards', occ: 'everyday', name: 'Ripple',     kind: 'Everyday card',        price: 8, img: 'gallery/07.webp', front: 'gallery/07.webp' },
+    { id: 'bloom',    cat: 'cards', occ: 'everyday', name: 'Bloom',      kind: 'Everyday card',        price: 8, img: 'gallery/08.webp', front: 'gallery/08.webp' },
+    { id: 'tide',     cat: 'cards', occ: 'everyday', name: 'Tide',       kind: 'Everyday card',        price: 8, img: 'gallery/09.webp', front: 'gallery/09.webp' },
+    { id: 'window',   cat: 'cards', occ: 'everyday', name: 'Window',     kind: 'Everyday card',        price: 8, img: 'gallery/10.webp', front: 'gallery/10.webp' },
+    { id: 'gable',    cat: 'cards', occ: 'everyday', name: 'Gable',      kind: 'Everyday card',        price: 8, img: 'gallery/11.webp', front: 'gallery/11.webp' },
+    { id: 'room',     cat: 'cards', occ: 'everyday', name: 'Room',       kind: 'Everyday card',        price: 8, img: 'gallery/12.webp', front: 'gallery/12.webp' },
+    { id: 'moss',     cat: 'cards', occ: 'everyday', name: 'Moss',       kind: 'Everyday card',        price: 8, img: 'gallery/13.webp', front: 'gallery/13.webp' },
     { id: 'coaster-open',   cat: 'home', name: 'Open weave',   kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-open' },
     { id: 'coaster-sky',    cat: 'home', name: 'Sky',          kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-sky' },
     { id: 'coaster-square', cat: 'home', name: 'Square',       kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-square' },
     { id: 'yarn',           cat: 'home', name: 'Steeped yarn', kind: 'Pea-dyed yarn ball', price: 14, img: 'yarn-bundle' },
-    { id: 'flowers', cat: 'addons', name: 'Dried flowers', kind: 'Butterfly pea, a pinch', price: 1, img: 'dried-flowers' },
   ];
+  // product images: cards are the gallery scans, everything else a cut-out in img/shop
+  const imgSrc = k => k.includes('/') ? `img/${k}` : `img/shop/${k}.png`;
   const FRONTS = GALLERY.map(([n, , , cap]) => [`gallery/${n}.webp`, cap]);
 
   const state = {
@@ -150,7 +159,7 @@
     $$('input[name="extra"]:checked').forEach(x => total += +x.dataset.price);
     $('#mkTotal').textContent = '$' + total;
     const card = PRODUCTS.find(p => p.front === state.front && p.cat === 'cards') || PRODUCTS[0];
-    $('#chosenImg').src = `img/shop/${card.img}.png`;
+    $('#chosenImg').src = imgSrc(card.img);
     $('#chosenName').textContent = card.name;
     $('#chosenKind').textContent = `${state.tier === 'own' ? 'Card in your own words' : card.kind} · $${state.tier === 'own' ? 10 : card.price}`;
   }
@@ -159,10 +168,10 @@
   /* ───────────── shop ───────────── */
   const inBag = p => state.bag.has(p.id);
   const tile = (p, i) => `
-    <article class="product${inBag(p) ? ' in-bag' : ''}">
+    <article class="product${p.cat === 'cards' ? ' is-card' : ''}${inBag(p) ? ' in-bag' : ''}">
       <button class="p-img" type="button" data-product="${p.id}" aria-label="${p.cat === 'cards' ? 'Make this card' : (inBag(p) ? 'Remove from bag' : 'Add to bag')}: ${p.name}">
         <span class="p-no">${String(i + 1).padStart(2, '0')}.</span>
-        <img src="img/shop/${p.img}.png" alt="" loading="lazy">${p.back ? `<img class="p-back" src="img/shop/${p.back}.png" alt="" loading="lazy">` : ''}
+        <img src="${imgSrc(p.img)}" alt="" loading="lazy">${p.back ? `<img class="p-back" src="img/shop/${p.back}.png" alt="" loading="lazy">` : ''}
       </button>
       <div class="p-line"><p class="p-name">${p.name}${inBag(p) ? ' <span class="p-bagged">· in bag</span>' : ''}</p><p class="p-price">$${p.price}</p></div>
       <p class="p-kind">${p.kind}</p>
@@ -187,7 +196,7 @@
     const tiles = list.map(tile);
     $('#products').innerHTML = tiles.length ? tiles.join('') : '<p class="mk-note">Nothing here yet.</p>';
     $('#productIndex').textContent = list.map((p, i) => `${String(i + 1).padStart(2, '0')}. ${p.name}`).join(' / ');
-    const ft = $('#featured'); if (ft) ft.innerHTML = PRODUCTS.filter(p => ['nebula', 'flutter', 'coaster-sky', 'yarn'].includes(p.id)).map(tile).join('');
+    const ft = $('#featured'); if (ft) ft.innerHTML = PRODUCTS.filter(p => ['getwell', 'nebula', 'coaster-sky', 'yarn'].includes(p.id)).map(tile).join('');
     $('#occTabs').hidden = shopFilter.cat !== 'cards';
   }
   $('#tabs').addEventListener('click', e => {
@@ -217,7 +226,7 @@
     const sub = lines.reduce((t, l) => t + l.price * l.qty, 0), ship = !sub || sub >= 25 ? 0 : 4;
     $('#bagList').innerHTML = lines.map(l => `
       <li class="bag-line">
-        <img src="img/shop/${l.img}.png" alt="">
+        <img src="${imgSrc(l.img)}" alt="">
         <div class="bl-info">
           <p class="p-name">${l.name}</p>
           <p class="p-kind">${l.kind}</p>
@@ -255,8 +264,8 @@
     const b = e.target.closest('[data-product]'); if (!b) return;
     const p = PRODUCTS.find(x => x.id === b.dataset.product);
     if (p.cat === 'cards') {
-      $(`input[name="tier"][value="${p.occ ? 'occasion' : 'own'}"]`).checked = true;
-      if (p.occ) $(`input[name="occasion"][value="${p.occ}"]`).checked = true;
+      $('input[name="tier"][value="occasion"]').checked = true;
+      const oc = $(`input[name="occasion"][value="${p.occ}"]`); if (oc) oc.checked = true;
       const fr = $(`input[name="front"][value="${p.front}"]`); if (fr) fr.checked = true;
       syncMake(); curtainTo('make'); return;
     }
