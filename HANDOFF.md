@@ -56,7 +56,7 @@ Top to bottom:
 1. A full-width painted header: Ashley's pea-ink watercolor (`img/hero-pink.jpg`) with *Butterfly Effect* in white watercolor script and a "Shop the collection" button.
 2. The invitation line.
 3. The category tabs and the product grid, with the typewriter index line.
-4. The "how it works" blue band.
+4. The "how it works" blue band: a stop-motion GIF (`img/process/card-demo.gif`) of a blank card leaving its envelope, being brushed with pea ink and blooming into the painting, beside three short steps. It replaced the borrowed stamp images. The plain envelope-opening GIFs (`envelope-open-*.gif`) are kept as backups.
 5. The "Painted in pea ink" clothesline gallery.
 6. The process teaser.
 7. The "let the light in" closing band and the footer.
