@@ -1,15 +1,14 @@
 # stop-motion demo: blank card out of the envelope -> (pen strokes) -> painting fades in
 import sys, glob, numpy as np
 from PIL import Image
-from compose import blank
 OUT = sys.argv[1]
 SCALE = 3 / 5
 frames, dur = [], []
-opening = [blank(n) for n in range(4, 11)]
+opening = [Image.open('f4.png')] + [Image.open(f'L{n}.png') for n in range(5, 11)]   # layered frames from layers.py
 frames += opening; dur += [900] + [380] * 5 + [700]
 pen = sorted(glob.glob('pen_*.png'))           # step 2, when the pen frames exist
 for p in pen: frames.append(Image.open(p)); dur.append(260)
-color = Image.open('f10.png')
+color = Image.open('L10c.png')
 for k in range(1, 7):                             # step 3: the painting blooms in
     frames.append(Image.blend(opening[-1], color, k / 6)); dur.append(220)
 dur[-1] = 2200
