@@ -22,7 +22,7 @@
   const GALLERY = [
     ['01', 589, 824, 'congrats'], ['02', 589, 822, 'ornament'], ['03', 514, 726, 'get well soon'], ['04', 591, 818, 'butterfly'],
     ['05', 476, 698, 'vase'], ['06', 589, 823, 'nebula'], ['07', 582, 818, 'ripple'], ['08', 583, 814, 'bloom'],
-    ['09', 698, 462, 'tide'], ['10', 839, 594, 'window'], ['11', 829, 588, 'gable'], ['12', 707, 468, 'room'], ['13', 705, 470, 'moss'],
+    ['09', 698, 462, 'tide'], ['10', 839, 594, 'window'], ['11', 588, 829, 'gable'], ['12', 707, 468, 'room'], ['13', 705, 470, 'moss'],
   ];
 
   // the shop. Cards open the card maker; everything else goes in the bag. Prices are placeholders.
