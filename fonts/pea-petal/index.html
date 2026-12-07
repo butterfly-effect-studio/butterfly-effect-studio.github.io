@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pea Petal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+  @font-face { font-family: 'Pea Petal'; src: url('PeaPetal.woff2') format('woff2'), url('PeaPetal.otf') format('opentype'); font-display: block; }
+  :root { --paper: #faf8f1; --ink: #2b3a55; --muted: #8a8f9c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Courier Prime', monospace; }
+  header, footer { display: flex; justify-content: space-between; gap: 16px; padding: 22px clamp(16px, 4vw, 48px); font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+  a { color: inherit; }
+  .type { font-family: 'Pea Petal'; font-size: clamp(56px, 11vw, 150px); line-height: 1.15; padding: 4vh clamp(16px, 4vw, 48px) 8vh; outline: none; min-height: 60vh; overflow-wrap: anywhere; }
+  label { cursor: pointer; }
+  input[type=range] { vertical-align: middle; width: 120px; }
+</style>
+</head>
+<body>
+<header>
+  <span>Pea Petal · a–z in butterfly pea petals</span>
+  <label>size <input id="size" type="range" min="32" max="260" value="140"></label>
+</header>
+<div class="type" id="type" contenteditable="true" spellcheck="false">butterfly effect</div>
+<footer>
+  <span>type anything above · a–z and .</span>
+  <a href="PeaPetal.otf" download>download PeaPetal.otf</a>
+</footer>
+<script>
+  const t = document.getElementById('type');
+  document.getElementById('size').addEventListener('input', e => t.style.fontSize = e.target.value + 'px');
+</script>
+</body>
+</html>

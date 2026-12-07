@@ -114,3 +114,7 @@ All bag logic is in `bagLines` and `syncBag` in `app.js`.
 - The curtain and some textures are borrowed. Replace them before going public.
 - Connect Supabase for the booth, then deploy (GitHub Pages) for a public https link.
 - Occasion notes and prices are placeholders for the team to rewrite.
+
+## Pea Petal font (Dec 6)
+
+`fonts/pea-petal/` holds a color font made from Ashley's a–z alphabet of real butterfly pea petals: `PeaPetal.otf` to install, `PeaPetal.woff2` for the web, a type tester at `/fonts/pea-petal/`, and `build_font.py` to rebuild it from the scan. The photographic petals live in the `sbix` table (Apple, Chrome) and the `SVG ` table (Firefox, Adobe). Apps without color-font support fall back to traced solid outlines. Capitals type as the same lowercase petals, and `.` is the i's dot.
