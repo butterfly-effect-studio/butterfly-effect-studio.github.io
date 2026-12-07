@@ -53,8 +53,8 @@ The chemistry: BPF anthocyanins (ternatins) are blue near neutral pH, turn viole
 The shop is now the home page (`#shop`, which opens first). The old photobooth landing (the booth photo, `#outside`) has been removed.
 
 Top to bottom:
-1. A full-width painted header: Ashley's pea-ink watercolor (`img/hero-pink.jpg`) with *Butterfly Effect* in white watercolor script and a "Shop the collection" button.
-2. The invitation line.
+1. A full-width painted header: Ashley's pea-ink watercolor (`img/hero-pink.jpg`) with *Butterfly Effect* in white watercolor script, a small serif tagline ("A card that keeps a secret until it is steeped.") and a "Shop the collection" button.
+2. The "how it works" blue band with the card demo GIF (moved up Dec 7; the white invitation section was removed).
 3. The category tabs and the product grid, with the typewriter index line.
 4. The "how it works" blue band: a stop-motion GIF (`img/process/card-demo.gif`) of a blank card leaving its envelope, being brushed with pea ink and blooming into the painting, beside three short steps. It replaced the borrowed stamp images. The plain envelope-opening GIFs (`envelope-open-*.gif`) are kept as backups.
 5. The "Painted in pea ink" clothesline gallery.
