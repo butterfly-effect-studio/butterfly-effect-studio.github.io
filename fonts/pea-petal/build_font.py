@@ -37,39 +37,102 @@ X_LETTERS = 'acemnorsuvwxz'
 ASCENDERS = 'bdfhkl'
 DESCENDERS = 'gpqy'
 
+R = 1.0           # compose glyph art at this many px per font unit (sbix strike is 0.512)
+
 def load(ch):
-    rgba = np.asarray(Image.open(os.path.join(SRC, ch + '.webp')).convert('RGBA')).copy()
-    return rgba
+    return Image.open(os.path.join(SRC, ch + '.webp')).convert('RGBA')
 
 def split_dot(rgba):
     """Return the row where the i/j dot ends and the body begins (largest empty gap)."""
-    rows = (rgba[..., 3] > VIS).any(axis=1)
+    rows = (np.asarray(rgba)[..., 3] > VIS).any(axis=1)
     best, start = (0, 0), None
     for y, filled in enumerate(rows):
         if not filled and start is None: start = y
         if filled and start is not None:
             if y - start > best[1] - best[0]: best = (start, y)
             start = None
-    return best[1]
+    return best[1], best[0]
 
-def place(ch, rgba):
-    """Scale (units per px) and vertical offset so the body lands on the shared metrics."""
-    h = rgba.shape[0]
-    body_top = split_dot(rgba) if ch in 'ij' else 0
-    body_h = h - body_top
-    if ch in X_LETTERS or ch == 'i':
-        k = (XH + OVER) / body_h; bottom = -OVER
-    elif ch in ASCENDERS:
-        k = (ASC + OVER) / body_h; bottom = -OVER
-    elif ch == 't':
-        k = (T_H + OVER) / body_h; bottom = -OVER
-    elif ch in DESCENDERS:
-        k = (XH - DESC) / body_h; bottom = DESC
-    elif ch == 'j':
-        k = (XH - J_DESC) / body_h; bottom = J_DESC
-    elif ch == 'period':
-        k = 110 / h; bottom = -OVER
-    return k, bottom  # bottom of the image (= bottom of the body) in units
+def tight(im):
+    a = np.asarray(im)[..., 3] > VIS
+    ys, xs = np.nonzero(a)
+    return im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+
+SOURCES = {ch: load(ch) for ch in 'abcdefghijklmnopqrstuvwxyz'}
+_jb, _jd = split_dot(SOURCES['j']); _ib, _id = split_dot(SOURCES['i'])
+SOURCES['jbody'] = tight(SOURCES['j'].crop((0, _jb, SOURCES['j'].width, SOURCES['j'].height)))
+SOURCES['idot'] = tight(SOURCES['i'].crop((0, 0, SOURCES['i'].width, _id)))
+
+def letter_piece(ch):
+    """Scale and baseline a letter so its body lands on the shared metrics."""
+    src = SOURCES[ch]; h = src.height
+    body_h = h - (split_dot(src)[0] if ch in 'ij' else 0)
+    if ch in X_LETTERS or ch == 'i': k = (XH + OVER) / body_h; bottom = -OVER
+    elif ch in ASCENDERS: k = (ASC + OVER) / body_h; bottom = -OVER
+    elif ch == 't': k = (T_H + OVER) / body_h; bottom = -OVER
+    elif ch in DESCENDERS: k = (XH - DESC) / body_h; bottom = DESC
+    elif ch == 'j': k = (XH - J_DESC) / body_h; bottom = J_DESC
+    return dict(src=ch, h=h * k, bottom=bottom)
+
+# Punctuation, invented from the petal letters themselves.
+# Each piece: src, then size by h (height) or w (width), placed by bottom (or cy = vertical
+# centre), cx = horizontal centre in units (pieces stack on one axis); rot = degrees clockwise; mirror; sx = horizontal squeeze.
+O = dict(src='o', h=118, bottom=-OVER)                        # a tiny flower is the dot
+COMMA = dict(src='jbody', h=230, bottom=-130, rot=10)
+TICK = dict(src='idot', h=150, bottom=520)
+SPEC = {
+    'x': [dict(src='x', h=XH + OVER, bottom=-OVER, rot=30)],
+    'period': [O],
+    'comma': [COMMA],
+    'colon': [O, dict(O, bottom=330)],
+    'semicolon': [dict(O, bottom=330, cx=10), COMMA],
+    'exclam': [dict(src='l', h=520, bottom=170), O],
+    'question': [dict(src='c', h=430, bottom=200, mirror=True), dict(O, cx=-20)],
+    'quotesingle': [TICK], 'quoteright': [TICK], 'quoteleft': [dict(TICK, rot=180)],
+    'quotedbl': [TICK, dict(TICK, cx=110)], 'quotedblright': [TICK, dict(TICK, cx=110)],
+    'quotedblleft': [dict(TICK, rot=180), dict(TICK, rot=180, cx=110)],
+    'hyphen': [dict(src='l', w=260, cy=230, rot=90)],
+    'endash': [dict(src='l', w=420, cy=230, rot=90)],
+    'emdash': [dict(src='l', w=700, cy=230, rot=90, sx=1.0)],
+    'parenleft': [dict(src='c', h=820, bottom=-170, sx=0.42)],
+    'parenright': [dict(src='c', h=820, bottom=-170, sx=0.42, mirror=True)],
+    'slash': [dict(src='l', h=820, bottom=-140, rot=22)],
+    'plus': [dict(src='x', h=430, bottom=20)],                 # the x as it was laid down
+    'asterisk': [dict(src='x', h=250, bottom=430, rot=30)],
+    'ellipsis': [O, dict(O, cx=150), dict(O, cx=300)],
+}
+for ch in 'abcdefghijklmnopqrstuvwxyz':
+    SPEC.setdefault(ch, [letter_piece(ch)])
+UNI = {'period': 0x2E, 'comma': 0x2C, 'colon': 0x3A, 'semicolon': 0x3B, 'exclam': 0x21, 'question': 0x3F,
+       'quotesingle': 0x27, 'quoteright': 0x2019, 'quoteleft': 0x2018, 'quotedbl': 0x22,
+       'quotedblright': 0x201D, 'quotedblleft': 0x201C, 'hyphen': 0x2D, 'endash': 0x2013, 'emdash': 0x2014,
+       'parenleft': 0x28, 'parenright': 0x29, 'slash': 0x2F, 'plus': 0x2B, 'asterisk': 0x2A, 'ellipsis': 0x2026}
+
+def render_piece(p):
+    im = SOURCES[p['src']]
+    if p.get('mirror'): im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    if p.get('rot'): im = tight(im.rotate(-p['rot'], Image.BICUBIC, expand=True))
+    if 'w' in p: s = p['w'] * R / im.width
+    else: s = p['h'] * R / im.height
+    w = max(1, round(im.width * s * p.get('sx', 1))); h = max(1, round(im.height * s))
+    im = im.resize((w, h), Image.LANCZOS)
+    bottom = p['cy'] - h / R / 2 if 'cy' in p else p['bottom']
+    return im, p.get('cx', 0) - im.width / R / 2, bottom
+
+def compose(pieces):
+    """Lay the pieces out in units; return (rgba array, bottom in units)."""
+    rs = [render_piece(p) for p in pieces]
+    top = max(b + im.height / R for im, x, b in rs); low = min(b for im, x, b in rs)
+    left = min(x for im, x, b in rs)
+    rs = [(im, x - left, b) for im, x, b in rs]
+    right = max(x + im.width / R for im, x, b in rs)
+    canvas = Image.new('RGBA', (round(right * R) + 2, round((top - low) * R) + 2), (0, 0, 0, 0))
+    for im, x, b in rs:
+        canvas.alpha_composite(im, (round(x * R), round((top - b) * R - im.height)))
+    a = np.asarray(canvas)[..., 3] > VIS
+    ys = np.nonzero(a.any(axis=1))[0]
+    bottom = top - (ys.max() + 1) / R
+    return np.asarray(tight(canvas)).copy(), bottom
 
 def trace(rgba):
     return potrace.Bitmap(~(rgba[..., 3] > VIS)).trace(turdsize=40, alphamax=1.0, opttolerance=0.4)
@@ -85,7 +148,7 @@ def draw(path, pen, k, h, dx, bottom):
                 pen.curveTo(P(seg.c1), P(seg.c2), P(seg.end_point))
         pen.closePath()
 
-names = ['.notdef', 'space', 'period'] + list('abcdefghijklmnopqrstuvwxyz')
+names = ['.notdef', 'space'] + list('abcdefghijklmnopqrstuvwxyz') + list(UNI)
 charstrings, metrics, art = {}, {}, {}
 
 pen = T2CharStringPen(500, None)
@@ -94,9 +157,8 @@ charstrings['.notdef'] = pen.getCharString(); metrics['.notdef'] = (500, 50)
 charstrings['space'] = T2CharStringPen(SPACE, None).getCharString(); metrics['space'] = (SPACE, 0)
 
 for name in names[2:]:
-    rgba = load(name)
-    h, w = rgba.shape[:2]
-    k, bottom = place(name, rgba)
+    rgba, bottom = compose(SPEC[name])
+    h, w = rgba.shape[:2]; k = 1 / R
     path = trace(rgba)
     bp = BoundsPen(None); draw(path, bp, k, h, 0, bottom)
     xmin, ymin, xmax, ymax = bp.bounds
@@ -105,14 +167,15 @@ for name in names[2:]:
     pen = T2CharStringPen(adv, None); draw(path, pen, k, h, dx, bottom)
     charstrings[name] = pen.getCharString(); metrics[name] = (adv, SB)
     art[name] = dict(rgba=rgba, left=dx, bottom=bottom, w=w * k, h=h * k, box=(SB, ymin))
-    print(f'{name:7s} scale {k:.3f}  bottom {bottom:5.0f}  top {bottom + h * k:5.0f}  advance {adv}')
+    print(f'{name:14s} bottom {bottom:5.0f}  top {bottom + h * k:5.0f}  advance {adv}')
 
 top = max(a['bottom'] + a['h'] for a in art.values()); low = min(a['bottom'] for a in art.values())
 asc, desc = round(top + 30), round(low - 30)
 
 fb = FontBuilder(UPEM, isTTF=False)
 fb.setupGlyphOrder(names)
-cmap = {32: 'space', 46: 'period'}
+cmap = {32: 'space', 0xA0: 'space'}
+for n, u in UNI.items(): cmap[u] = n
 for ch in 'abcdefghijklmnopqrstuvwxyz':
     cmap[ord(ch)] = ch; cmap[ord(ch.upper())] = ch   # capitals type the same petals
 fb.setupCharacterMap(cmap)
