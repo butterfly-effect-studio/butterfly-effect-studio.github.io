@@ -2,12 +2,17 @@
 import numpy as np
 from PIL import Image, ImageFilter
 base = Image.open('L10.png')
-pen = Image.open('brush-pen.png')   # AI-generated product shot of our pea-ink brush pen, cut out
+pen = Image.open('pen.png')
 SC = 0.33
 pen = pen.resize((round(pen.width * SC), round(pen.height * SC)), Image.LANCZOS)
 TIP = np.array([2, pen.height - 4], float)       # brush tip, bottom-left of the cut-out
 # tip positions on the card (canvas px) and a small hand wobble in degrees
-PATH = [(350, 470, 2), (540, 540, -3), (370, 640, 1), (555, 720, -2), (390, 810, 3), (560, 880, -1), (420, 950, 2), (500, 650, -2)]
+import os
+PATH_GREEN = [(350, 470, 2), (540, 540, -3), (370, 640, 1), (555, 720, -2), (390, 810, 3), (560, 880, -1), (420, 950, 2), (500, 650, -2)]
+# the purple card gets its own hand: steeper pen, different spots, one pose fewer
+PATH_PURPLE = [(450, 520, 9), (380, 610, 4), (560, 660, 11), (400, 760, 6), (540, 850, 10), (420, 940, 5), (500, 560, 8)]
+PATH = PATH_PURPLE if os.environ.get('ENV') == 'purple' else PATH_GREEN
+for f_ in __import__('glob').glob('pen_*.png'): os.remove(f_)
 for i, (x, y, rot) in enumerate(PATH, 1):
     p = pen.rotate(rot, resample=Image.BICUBIC, expand=True, center=tuple(TIP))
     # rotating about the tip with expand shifts the image; find the tip again from the offset

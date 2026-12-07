@@ -11,7 +11,8 @@ CFG = {   # measured on the aligned frames of each envelope
                    BACK=[(150, 606), (510, 283), (856, 606), (856, 1140), (150, 1140)], top=606, envrows=(1000, 1100), mask_quad=False, on_top=(10,), trim_edge=True, quads={}),
     'purple': dict(FRONT=[(150, 600), (395, 830), (640, 830), (866, 604), (866, 1140), (150, 1140)],
                    BACK=[(150, 596), (510, 262), (866, 600), (866, 1140), (150, 1140)], top=598, envrows=(1080, 1125), mask_quad=True, on_top=(9, 10), trim_edge=False,
-                   quads={5: [(158, 668), (848, 668), (848, 1140), (158, 1140)]}),
+                   quads={5: [(158, 668), (848, 668), (848, 1140), (158, 1140)],
+                           10: [(326, 379), (779, 376), (789, 1057), (336, 1066)]}),   # card 10: read off the scan, the real card edge
 }[WHICH]
 FRONT, BACK = CFG['FRONT'], CFG['BACK']   # pocket with a straight V; back panel + flap
 rng = np.random.default_rng(3)
