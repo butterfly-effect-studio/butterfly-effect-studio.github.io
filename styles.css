@@ -1672,3 +1672,6 @@ body::before {
 
 /* the product index line was removed (Dec 8); keep the breathing room it gave */
 .p-gap { height: clamp(60px, 10vh, 110px); }
+.closing-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: min(100%, 820px); margin: 8px auto 0; text-align: left; }
+.closing-row .closing-cap { margin: 0; }
+@media (max-width: 640px) { .closing-row { flex-direction: column; text-align: center; } }
