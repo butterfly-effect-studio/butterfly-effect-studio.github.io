@@ -1721,3 +1721,9 @@ body::before {
 .mk-btns { display: flex; gap: 12px; flex-wrap: wrap; }
 .mk-total .item-added { flex-basis: 100%; justify-content: flex-end; gap: .5em; margin: 0; }
 @media (max-width: 640px) { .item .item-row { grid-template-columns: 1fr; } }
+
+/* paint by pH: real-looking translucent washes (built by img/process/ph-wash-build.py), each splat its own shape */
+.pbph-row i { width: 104px; height: 104px; border-radius: 0; background: center / contain no-repeat; filter: none; opacity: 1; mix-blend-mode: multiply; }
+.pbph-row figure:nth-child(1) i { background-image: url("img/process/ph-acid.png"); transform: rotate(-8deg); }
+.pbph-row figure:nth-child(2) i { background-image: url("img/process/ph-plain.png"); transform: rotate(5deg); }
+.pbph-row figure:nth-child(3) i { background-image: url("img/process/ph-soda.png"); }
