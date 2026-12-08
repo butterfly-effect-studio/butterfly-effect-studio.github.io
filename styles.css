@@ -1676,8 +1676,8 @@ body::before {
 .closing-row .closing-cap { margin: 0; }
 @media (max-width: 640px) { .closing-row { flex-direction: column; text-align: center; } }
 
-/* Closing band, half and half: the petal note on the left, caption and button on the right (Dec 8) */
-.closing:has(.petal-word) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 80px); padding-left: clamp(16px, 4vw, 64px); padding-right: clamp(16px, 4vw, 64px); }
+/* Closing band, about 7:3: the petal note on the left, caption and button on the right (Dec 8) */
+.closing:has(.petal-word) { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); align-items: center; gap: clamp(24px, 5vw, 80px); padding-left: clamp(16px, 4vw, 64px); padding-right: clamp(16px, 4vw, 64px); }
 .closing:has(.petal-word) .petal-word { width: 100%; height: clamp(240px, 26vw, 340px); }
 .closing:has(.petal-word) .closing-row { flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px; width: auto; margin: 0; }
 @media (max-width: 820px) {
