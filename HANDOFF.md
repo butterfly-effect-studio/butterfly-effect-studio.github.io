@@ -18,7 +18,7 @@ The chemistry: BPF anthocyanins (ternatins) are blue near neutral pH, turn viole
 
 - **Folder:** `~/Desktop/RISD/PORTFOLIO RISD/포폴 website/2026 new website/butterfly-effect`
 - **GitHub:** public repo `butterfly-effect-studio/butterfly-effect-studio.github.io` in the `butterfly-effect-studio` organization (moved from `apaik08/butterfly-effect` Dec 8; the old address redirects), branch `main`
-- **Live site:** https://butterfly-effect-studio.github.io/ (GitHub Pages from `main`, rebuilds on every push; `.nojekyll` serves the files as is)
+- **Live site:** https://butterfly-effect-studio.github.io/ (browsers cache files for 10 minutes, so when you change `styles.css` or a `.js` file, bump the `?v=` tag on its link in `index.html` so visitors get the new version right away) (GitHub Pages from `main`, rebuilds on every push; `.nojekyll` serves the files as is)
 - **Run locally:** `~/.local/node/bin/node server.js`, then open http://localhost:3200. Node isn't on PATH. The camera needs localhost or https.
 - **Stack:** a plain static site (`index.html`, `styles.css`, `app.js`, `server.js`) with no build step or dependencies. Keep it that way.
 
