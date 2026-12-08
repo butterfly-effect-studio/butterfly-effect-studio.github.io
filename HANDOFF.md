@@ -65,7 +65,7 @@ The booth for two is still available as an option in the card maker.
 
 ## Header watercolor hover (Dec 7)
 
-`hero-bloom.js` turns the pointer into a wet brush over the header painting (WebGL2). Water soaks out through a paper-fibre noise and dries slowly; it pushes the painting's pigment outward, leaves a pale mottled bloom where it pooled and a dark ragged tide line where it dried. The marks stay until the page reloads. Without WebGL2 or with reduced motion, the plain image shows. Tuning numbers (brush size, drying rate, edge darkness) are commented in the shaders.
+`hero-bloom.js` turns the pointer into a wet brush over the header painting (WebGL2). Water soaks out through a paper-fibre noise and dries slowly; it pushes the painting's pigment outward and leaves a pale, mottled bloom with a soft edge (no dark tide line). The bloom fades and the painting settles back to the original within several seconds. Without WebGL2 or with reduced motion, the plain image shows. Tuning numbers (brush size, drying rate, edge darkness) are commented in the shaders.
 
 ## Bag and checkout
 
@@ -104,7 +104,7 @@ All bag logic is in `bagLines` and `syncBag` in `app.js`.
 
 ## Visual system (tokens at the top of `styles.css`)
 
-- **Paper:** `--paper #faf8f1` with a real paper texture overlaid (`img/tex/cream-paper.jpg`), plus our own butterfly pea paper (`img/tex/pea-paper.jpg`, a grey seamless tile from scan 0009: real fibers and specks, broad dye stains removed, wrinkles lifted with a raking light) blended on top with hard-light. The paper and the film grain scroll with the page; only the soft edge vignette is fixed. Rebuild it with `img/tex/pea-paper-build.py`.
+- **Paper:** `--paper #faf8f1` with a real paper texture overlaid (`img/tex/cream-paper.jpg`), plus our own butterfly pea paper (`img/tex/pea-paper.jpg`, a grey seamless tile from scan 0009: real fibers and specks, broad dye stains removed, wrinkles lifted with a raking light) blended on top with hard-light (specks toned down), plus a rough cream paper photo (`img/tex/rough-paper.jpg`, built by `rough-paper-build.py` from `rough-paper-source.webp`) in soft-light for tooth and fibres. The paper and the film grain scroll with the page; only the soft edge vignette is fixed. Rebuild it with `img/tex/pea-paper-build.py`.
 - **Blue bands (`.tone-blue`):** `--band #6a87b2` with real paper and fabric textures, and pink text (`--pink`, `--pink-hi`).
 - **Type:**
   - big titles: Cormorant Garamond italic and Pinyon Script (`--script`), some in watercolor

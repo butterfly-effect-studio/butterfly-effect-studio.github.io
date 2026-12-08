@@ -1632,8 +1632,8 @@ html, body { overflow-x: clip; }
 
 /* butterfly pea paper: fibers, specks, wrinkles and flaws from our handmade sheet (scan 0009), hard-light over the cream (grey = no change) */
 body, .products, .chosen-row, .bag-list {
-  background: url("img/tex/pea-paper.jpg") 0 0 / 700px auto, url("img/tex/cream-paper.jpg") 0 0 / 640px auto, var(--paper);
-  background-blend-mode: hard-light, overlay, normal;
+  background: url("img/tex/rough-paper.jpg") 0 0 / 760px auto, url("img/tex/pea-paper.jpg") 0 0 / 700px auto, url("img/tex/cream-paper.jpg") 0 0 / 640px auto, var(--paper);
+  background-blend-mode: soft-light, hard-light, overlay, normal;   /* rough tooth, our pea paper, cream */
   background-attachment: scroll;          /* the paper moves with the page, like a real sheet */
 }
 /* the film grain moves with the page (it belongs to the paper); only the soft edge shading stays put, like room light */

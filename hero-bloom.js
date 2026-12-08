@@ -42,22 +42,23 @@
     w += (nb - w) * .2 * perm;
     w += amt * smoothstep(r, r * .2, seg(uv, a, b)) * (.5 + n2);
     w = clamp(w, 0., .9);
-    float wNew = max(w * .9979 - .00012, 0.);                      // slow drying
+    float wNew = max(w * .9955 - .0003, 0.);                      // slow drying
     // marks left on the paper
     vec2 g = vec2(rr - l, u - d) * .5;
     float rel = length(g) / max(wNew, .02);                       // steep, thin water = the front
     float drying = max(c.r - wNew, 0.);
     float blot = smoothstep(.3, .7, texture(N, uv * nScale * .55 + .2).r);   // blooms open unevenly
-    float pale = max(c.b, smoothstep(.1, .6, wNew) * (.1 + .4 * blot) * (.55 + .9 * n2 * n2));
+    float pale = max(c.b, smoothstep(.0, .6, wNew) * smoothstep(.0, .3, wNew) * (.1 + .4 * blot) * (.55 + .9 * n2 * n2));
     float edge = min(c.a + drying * 42. * smoothstep(.05, .25, rel) * (.25 + 1.4 * n * n), 1.);
-    o = vec4(wNew, c.r, min(pale, .6), edge);
+    pale *= .9972;                                                // the bloom fades and the paper rests
+    o = vec4(wNew, c.r, min(pale, .6), 0.);
   }`;
 
   // pigment (absorbance, 1 - colour), pushed outward by the water and bleeding a little while wet
   const PIGMENT = `#version 300 es
   precision highp float;
   in vec2 uv; out vec4 o;
-  uniform sampler2D P, W, N; uniform vec2 tx, nScale; uniform float flow;
+  uniform sampler2D P, W, N, O; uniform vec2 tx, nScale; uniform float flow;
   void main() {
     float w = texture(W, uv).r;
     float l = texture(W, uv - vec2(tx.x, 0.)).r, r = texture(W, uv + vec2(tx.x, 0.)).r;
@@ -71,6 +72,7 @@
     vec3 pn = (texture(P, uv - vec2(tx.x, 0.)).rgb + texture(P, uv + vec2(tx.x, 0.)).rgb +
                texture(P, uv - vec2(0., tx.y)).rgb + texture(P, uv + vec2(0., tx.y)).rgb) * .25;
     p = mix(p, pn, .03 * wet);
+    p = mix(p, texture(O, uv).rgb, .006 * (1. - wet * .8));        // settles back to the painting
     o = vec4(p, 1.);
   }`;
 
@@ -88,7 +90,7 @@
     vec4 wv = texture(W, uv);
     float n = texture(N, uv * nScale * 1.7).r;
     p *= 1. - wv.b * (.55 + .3 * n);                 // pale, mottled backrun where the water pooled
-    p *= 1. + wv.a * .95;                            // dark, ragged tide line where it dried
+    // no dark tide line: the bloom fades out softly
     vec3 c = 1. - clamp(p, 0., 1.);
     c = mix(c, c * c * 1.06, wv.r * .08);            // wet paper reads a touch deeper
     o = vec4(c, 1.);
@@ -149,7 +151,7 @@
   }
   const noise = paperNoise();
 
-  let W, H, water, pig, active = false, lastInput = 0, raf = 0, ready = false;
+  let W, H, water, pig, orig, active = false, lastInput = 0, raf = 0, ready = false;
   let brush = null;                                   // {a:[x,y], b:[x,y], amt}
 
   function draw(pr, targetFb, bind) {
@@ -179,9 +181,9 @@
     const src = tex(W, H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c2);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    water = [target(W, H), target(W, H)]; pig = [target(W, H), target(W, H)];
+    water = [target(W, H), target(W, H)]; pig = [target(W, H), target(W, H)]; orig = target(W, H);
     for (const t of water) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
-    draw(progs.init, pig[0].f, { I: src });
+    draw(progs.init, pig[0].f, { I: src }); draw(progs.init, orig.f, { I: src });
     gl.deleteTexture(src);
     render();
     if (!ready) { ready = true; hero.classList.add('blooming'); }
@@ -191,9 +193,9 @@
   function step() {
     const tx = [1 / W, 1 / H];
     const b = brush || { a: [-9, -9], b: [-9, -9], amt: 0 };
-    draw(progs.water, water[1].f, { W: water[0].t, N: noise, tx, a: b.a, b: b.b, r: 44 / canvas.clientHeight, amt: b.amt, aspect: W / H, nScale: nScale() });
+    draw(progs.water, water[1].f, { W: water[0].t, N: noise, tx, a: b.a, b: b.b, r: 62 / canvas.clientHeight, amt: b.amt, aspect: W / H, nScale: nScale() });
     water.reverse();
-    draw(progs.pig, pig[1].f, { P: pig[0].t, W: water[0].t, N: noise, tx, nScale: nScale(), flow: 14 });
+    draw(progs.pig, pig[1].f, { P: pig[0].t, W: water[0].t, N: noise, O: orig.t, tx, nScale: nScale(), flow: 9 });
     pig.reverse();
     brush = null;
   }
@@ -203,7 +205,7 @@
     raf = 0;
     step(); step();                                     // two slow sub-steps per frame
     render();
-    if (performance.now() - lastInput < 12000) raf = requestAnimationFrame(loop);
+    if (performance.now() - lastInput < 9000) raf = requestAnimationFrame(loop);
     else active = false;
   }
   function wake() { lastInput = performance.now(); if (!raf) raf = requestAnimationFrame(loop); }

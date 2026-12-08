@@ -16,7 +16,7 @@ rgb = np.asarray(Image.open(SRC).convert('RGB').crop((x0, y0, x0 + N + M, y0 + N
 # 1. specks and fibers, as in the scan: remove only the broad stains (heavy blur subtracted)
 d = rgb - ndi.gaussian_filter(rgb, (28, 28, 0))
 L = d.mean(2, keepdims=True)
-k = np.where(L < -14, (-14 + (L + 14) * 0.25) / np.minimum(L, -1e-3), 1.0)   # soften the darkest petal bits
+k = np.where(L < -7, (-7 + (L + 7) * 0.12) / np.minimum(L, -1e-3), 1.0)   # flatten the dark petal bits
 d = np.clip(d * k, -40, 22)
 lum = d.mean(2, keepdims=True)
 d = lum + (d - lum) * 0.45                 # a whisper of the paper's own blue-green
@@ -26,7 +26,7 @@ g = rgb[..., 0] * 0.45 + rgb[..., 1] * 0.45 + rgb[..., 2] * 0.10   # blue dye ba
 h = ndi.gaussian_filter(g - ndi.gaussian_filter(g, 45), 2.5)
 shade = -(ndi.sobel(h, axis=1) * 0.6 + ndi.sobel(h, axis=0) * 0.45)
 relief = ndi.gaussian_filter(g, 1.2) - ndi.gaussian_filter(g, 12)      # pulp clumps, thin spots
-t = d * 0.30 + (shade * 0.26 + relief * 0.12)[..., None]
+t = d * 0.18 + (shade * 0.26 + relief * 0.08)[..., None]
 t = np.clip(t, -24, 18)
 
 # 3. seamless crossfade, x then y
