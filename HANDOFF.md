@@ -53,7 +53,7 @@ The chemistry: BPF anthocyanins (ternatins) are blue near neutral pH, turn viole
 The shop is now the home page (`#shop`, which opens first). The old photobooth landing (the booth photo, `#outside`) has been removed.
 
 Top to bottom:
-1. A full-width painted header: Ashley's pea-ink watercolor (`img/hero-pink.jpg`) with *Butterfly Effect* in white watercolor script, a small serif tagline ("A card that keeps a secret until it is steeped.") and a "Shop the collection" button.
+1. A full-width painted header: Ashley's pea-ink watercolor, from the 300 dpi Dec 6 scan (`img/hero-scan.jpg`) with *Butterfly Effect* in white watercolor script, a small serif tagline ("A card that keeps a secret until it is steeped.") and a "Shop the collection" button.
 2. The "how it works" blue band with the card demo GIF (moved up Dec 7; the white invitation section was removed).
 3. The category tabs and the product grid, with the typewriter index line.
 4. The "how it works" blue band: a stop-motion GIF (`img/process/card-demo.gif`) of a blank card leaving its envelope, being brushed with pea ink and blooming into the painting, beside three short steps. It replaced the borrowed stamp images. The plain envelope-opening GIFs (`envelope-open-*.gif`) are kept as backups.
@@ -77,7 +77,7 @@ All bag logic is in `bagLines` and `syncBag` in `app.js`.
 ## Site structure (scenes in `index.html`, switched by `curtainTo(id)` in `app.js`)
 
 1. **`#shop` (home):**
-   - a full-width painted header (`img/hero-pink.jpg`) with *Butterfly Effect* in white watercolor script (`#wash-white` filter)
+   - a full-width painted header (`img/hero-scan.jpg`) with *Butterfly Effect* in white watercolor script (`#wash-white` filter)
    - the invitation line, the category tabs and the product grid
    - the "how it works" blue band, the "Painted in pea ink" clothesline, the process teaser, and the "let the light in" closing band
 2. **`#make`:** "Your card" (the chosen design), envelope extras, the optional booth for two, and a running total.
