@@ -29,6 +29,14 @@ relief = ndi.gaussian_filter(g, 1.2) - ndi.gaussian_filter(g, 12)      # pulp cl
 t = d * 0.18 + (shade * 0.26 + relief * 0.08)[..., None]
 t = np.clip(t, -24, 18)
 
+# 2b. the larger specks distract at page size: find dark blobs bigger than a fine fleck and quiet them
+dark = ndi.gaussian_filter(L[..., 0], 1.5) < -9
+lab, n = ndi.label(dark)
+area = ndi.sum(dark, lab, np.arange(1, n + 1))
+big = np.isin(lab, np.nonzero((area > 220) & (area < 20000))[0] + 1)
+big = ndi.gaussian_filter(ndi.binary_dilation(big, iterations=3).astype(np.float32), 3)
+t = t * (1 - 0.7 * np.clip(big * 1.4, 0, 1))[..., None]
+
 # 3. seamless crossfade, x then y
 w = np.linspace(0, 1, M)[None, :, None]
 a = t[:, :N].copy(); a[:, :M] = t[:, N:N + M] * (1 - w) + t[:, :M] * w

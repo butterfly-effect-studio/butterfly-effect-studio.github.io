@@ -1652,13 +1652,13 @@ body::before {
 
 /* Header melts into the blue band: the painting fades out over the band's own paper (Dec 7) */
 .shop .home-hero:has(+ .ritual-3.demo) {
-  --hero-fade: clamp(120px, 22vh, 220px);
+  --hero-fade: clamp(170px, 30vh, 300px);
   z-index: 1;
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--hero-fade)), rgba(0,0,0,.9) calc(100% - var(--hero-fade) * .8), rgba(0,0,0,.66) calc(100% - var(--hero-fade) * .6), rgba(0,0,0,.38) calc(100% - var(--hero-fade) * .4), rgba(0,0,0,.14) calc(100% - var(--hero-fade) * .2), transparent);
           mask-image: linear-gradient(180deg, #000 calc(100% - var(--hero-fade)), rgba(0,0,0,.9) calc(100% - var(--hero-fade) * .8), rgba(0,0,0,.66) calc(100% - var(--hero-fade) * .6), rgba(0,0,0,.38) calc(100% - var(--hero-fade) * .4), rgba(0,0,0,.14) calc(100% - var(--hero-fade) * .2), transparent);
 }
 .shop .home-hero:has(+ .ritual-3.demo)::after { background: linear-gradient(180deg, rgba(250,248,241,.55), transparent 22%); }
 .shop .home-hero + .ritual-3.tone-blue.demo {
-  margin-top: calc(-1 * clamp(120px, 22vh, 220px)) !important;
-  padding-top: calc(clamp(56px, 9vh, 100px) + clamp(120px, 22vh, 220px));
+  margin-top: calc(-1 * clamp(170px, 30vh, 300px)) !important;
+  padding-top: calc(clamp(56px, 9vh, 100px) + clamp(170px, 30vh, 300px));
 }
