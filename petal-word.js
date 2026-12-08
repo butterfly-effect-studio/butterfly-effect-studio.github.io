@@ -80,6 +80,7 @@
     const width = l => l.reduce((s, g) => s + (g.space ? space : g.w / dpr + gap), 0) - gap;
     let base = H / 2 - (lines.length - 1) * lead / 2 + asc * .3;
     pieces = []; letterCount = li;
+    HOLD = Math.ceil(li * STEP + 12 + 36); LEN = HOLD + 34;      // last letter lands, hold ~4.5 s, drift apart, rest
     lines.forEach(line => {
       let x = (W - width(line)) / 2;
       line.forEach(g => {
@@ -89,7 +90,7 @@
           const hx = x + p.hx / dpr, hy = top + p.hy / dpr, pw = p.c.width / dpr, ph = p.c.height / dpr;
           pieces.push({ c: p.c, pw, ph, hx, hy,
             sx: rnd(0, W - pw), sy: rnd(0, H - ph), sr: rnd(-1.4, 1.4),
-            delay: g.idx * .9 + rnd(0, 5) | 0, dur: 8 + rnd(0, 6) | 0 });
+            delay: g.idx * STEP + rnd(0, 2.5) | 0, dur: 6 + rnd(0, 3) | 0 });
         });
         x += g.w / dpr + gap;
       });
@@ -97,9 +98,10 @@
     });
   }
 
-  // one loop, in frames at 8 fps: gather (0..~35), hold and breathe (..72), drift back to the very
-  // same scattered spots (..~95), rest (..104), and the next gather starts from there: no jump.
-  const LEN = 104, HOLD = 72;
+  // one loop, in frames at 8 fps: letters gather one after another, line by line, hold and breathe, drift back to the very
+  // same scattered spots, rest, and the next gather starts from there: no jump.
+  const STEP = 2.6;                                         // frames between letters: written in order, like typing
+  let HOLD = 72, LEN = 104;
   function draw() {
     const W = canvas.width, H = canvas.height;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.restore();
@@ -107,7 +109,7 @@
     for (const p of pieces) {
       let t;
       if (f < HOLD) t = Math.min(Math.max((f - p.delay) / p.dur, 0), 1);
-      else t = 1 - Math.min(Math.max((f - HOLD - (letterCount - p.delay) * .35) / (p.dur * .9), 0), 1);
+      else t = 1 - Math.min(Math.max((f - HOLD - (letterCount * STEP - p.delay) * .12) / (p.dur * .9), 0), 1);
       const e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
       const moving = t > 0 && t < 1;
       const j = still ? 0 : moving ? 1.2 : .3;                  // hand-placed: never quite the same twice

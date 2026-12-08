@@ -195,7 +195,7 @@
     const list = PRODUCTS.filter(p => (!shopFilter.cat || p.cat === shopFilter.cat) && (!shopFilter.occ || p.occ === shopFilter.occ));
     const tiles = list.map(tile);
     $('#products').innerHTML = tiles.length ? tiles.join('') : '<p class="mk-note">Nothing here yet.</p>';
-    $('#productIndex').textContent = list.map((p, i) => `${String(i + 1).padStart(2, '0')}. ${p.name}`).join(' / ');
+    if ($('#productIndex')) $('#productIndex').textContent = list.map((p, i) => `${String(i + 1).padStart(2, '0')}. ${p.name}`).join(' / ');
     const ft = $('#featured'); if (ft) ft.innerHTML = PRODUCTS.filter(p => ['getwell', 'nebula', 'coaster-sky', 'yarn'].includes(p.id)).map(tile).join('');
     $('#occTabs').hidden = shopFilter.cat !== 'cards';
   }

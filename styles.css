@@ -1669,3 +1669,6 @@ body::before {
 .closing:has(.petal-word) { padding-top: clamp(70px, 11vh, 120px); padding-bottom: clamp(80px, 12vh, 130px); }
 .petal-word canvas { position: absolute; inset: 0; display: block; filter: drop-shadow(0 2px 2px rgba(20, 30, 60, .35)); }
 .closing-cap { margin: 4px 0 26px; font-size: 13px; color: var(--pink-hi, var(--pink)); filter: url(#typeink-thin); }
+
+/* the product index line was removed (Dec 8); keep the breathing room it gave */
+.p-gap { height: clamp(60px, 10vh, 110px); }
