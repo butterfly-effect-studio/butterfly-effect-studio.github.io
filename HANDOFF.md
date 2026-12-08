@@ -100,7 +100,7 @@ All bag logic is in `bagLines` and `syncBag` in `app.js`.
 
 ## Visual system (tokens at the top of `styles.css`)
 
-- **Paper:** `--paper #faf8f1` with a real paper texture overlaid (`img/tex/cream-paper.jpg`), plus our own butterfly pea paper (`img/tex/pea-paper.jpg`, a grey seamless tile from scan 0009 with spots and stains removed, grain and cockles kept) blended on top with hard-light. Rebuild it with `img/tex/pea-paper-build.py`.
+- **Paper:** `--paper #faf8f1` with a real paper texture overlaid (`img/tex/cream-paper.jpg`), plus our own butterfly pea paper (`img/tex/pea-paper.jpg`, a grey seamless tile from scan 0009: real fibers and specks, broad dye stains removed, wrinkles lifted with a raking light) blended on top with hard-light. The paper and the film grain scroll with the page; only the soft edge vignette is fixed. Rebuild it with `img/tex/pea-paper-build.py`.
 - **Blue bands (`.tone-blue`):** `--band #6a87b2` with real paper and fabric textures, and pink text (`--pink`, `--pink-hi`).
 - **Type:**
   - big titles: Cormorant Garamond italic and Pinyon Script (`--script`), some in watercolor

@@ -1630,9 +1630,19 @@ html, body { overflow-x: clip; }
 .pt-type:empty::before { content: attr(data-placeholder); font-family: var(--tw); font-size: 15px; color: var(--muted); }
 .pt-stage:focus-within .pt-card { box-shadow: 0 1px 2px rgba(28, 35, 51, .08), 0 14px 40px rgba(28, 35, 51, .10), 0 0 0 1px var(--wash); }
 
-/* butterfly pea paper: grain, pulp and cockles from our handmade sheet (scan 0009), hard-light over the cream (grey = no change) */
+/* butterfly pea paper: fibers, specks, wrinkles and flaws from our handmade sheet (scan 0009), hard-light over the cream (grey = no change) */
 body, .products, .chosen-row, .bag-list {
-  background: url("img/tex/pea-paper.jpg") 0 0 / 1000px auto, url("img/tex/cream-paper.jpg") 0 0 / 640px auto, var(--paper);
+  background: url("img/tex/pea-paper.jpg") 0 0 / 700px auto, url("img/tex/cream-paper.jpg") 0 0 / 640px auto, var(--paper);
   background-blend-mode: hard-light, overlay, normal;
-  background-attachment: fixed;
+  background-attachment: scroll;          /* the paper moves with the page, like a real sheet */
+}
+/* the film grain moves with the page (it belongs to the paper); only the soft edge shading stays put, like room light */
+body { position: relative; }
+body::after {
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .32 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
+  background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 55%, rgba(40, 50, 70, .14));
 }
