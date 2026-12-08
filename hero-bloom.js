@@ -48,10 +48,10 @@
     float rel = length(g) / max(wNew, .02);                       // steep, thin water = the front
     float drying = max(c.r - wNew, 0.);
     float blot = smoothstep(.3, .7, texture(N, uv * nScale * .55 + .2).r);   // blooms open unevenly
-    float pale = max(c.b, smoothstep(.0, .6, wNew) * smoothstep(.0, .3, wNew) * (.1 + .4 * blot) * (.55 + .9 * n2 * n2));
+    float pale = max(c.b, smoothstep(.0, .6, wNew) * smoothstep(.0, .3, wNew) * (.16 + .55 * blot) * (.6 + .9 * n2 * n2));
     float edge = min(c.a + drying * 42. * smoothstep(.05, .25, rel) * (.25 + 1.4 * n * n), 1.);
-    pale *= .9972;                                                // the bloom fades and the paper rests
-    o = vec4(wNew, c.r, min(pale, .6), 0.);
+    pale *= .9975;                                                // the bloom fades and the paper rests
+    o = vec4(wNew, c.r, min(pale, .72), 0.);
   }`;
 
   // pigment (absorbance, 1 - colour), pushed outward by the water and bleeding a little while wet
@@ -89,7 +89,7 @@
     vec3 p = texture(P, uv).rgb;
     vec4 wv = texture(W, uv);
     float n = texture(N, uv * nScale * 1.7).r;
-    p *= 1. - wv.b * (.55 + .3 * n);                 // pale, mottled backrun where the water pooled
+    p *= 1. - wv.b * (.68 + .3 * n);                 // pale, mottled backrun where the water pooled
     // no dark tide line: the bloom fades out softly
     vec3 c = 1. - clamp(p, 0., 1.);
     c = mix(c, c * c * 1.06, wv.r * .08);            // wet paper reads a touch deeper
