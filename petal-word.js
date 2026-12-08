@@ -3,7 +3,7 @@
 (() => {
   const box = document.getElementById('petalWord');
   if (!box) return;
-  const LINES = ['dear you,', 'say it in petals'];
+  const LINES = ['dear you,', 'say it in petals...'];
   const WORD = LINES.join('').replace(/[^a-z]/g, '') + 'o';   // o and l also make the comma
   const FPS = 12;                                           // stop motion: few frames, each held
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,13 +19,13 @@
   const load = c => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = `img/petal-letters/${c}.webp`; });
 
   // cut one letter into 4–6 torn pieces: nearest seed, with a wobbly border so the tears are ragged
-  function tear(img, h) {
+  function tear(img, h, n) {
     const w = Math.round(img.width * h / img.height);
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
     const src = x.getImageData(0, 0, w, h), a = src.data;
     const seeds = [];
-    for (let tries = 0; seeds.length < (w > h * .5 ? 3 : 2) && tries < 400; tries++) {
+    for (let tries = 0; seeds.length < (n || (w > h * .5 ? 3 : 2)) && tries < 400; tries++) {
       const sx = Math.random() * w | 0, sy = Math.random() * h | 0;
       if (a[(sy * w + sx) * 4 + 3] > 120) seeds.push([sx, sy]);
     }
@@ -76,6 +76,7 @@
     const lines = LINES.map((line, n) => { if (n) li += 3;   // a breath before the next line
       return [...line].map(ch => {
       if (ch === ' ') return { space: true };
+      if (ch === '.') { const h = Math.round(118 * px); return { ...tear(imgs.o, h, 1), top: h, idx: li++ }; }   // a tiny o flower, as in the font
       if (ch === ',') { const c = comma(px); return { ...tear(c, c.height), top: 125 * px, idx: li++ }; }
       const [t, b] = span(ch), h = Math.round((t - b) * px);
       return { ...tear(imgs[ch], h), top: t * px, idx: li++ };
