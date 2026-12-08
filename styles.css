@@ -1646,3 +1646,6 @@ body::before {
   content: ''; position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
   background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 55%, rgba(40, 50, 70, .14));
 }
+/* home header: the pointer is a wet brush (hero-bloom.js); the canvas replaces the image once it is ready */
+.home-hero > .hero-bloom { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.home-hero.blooming > img { visibility: hidden; }

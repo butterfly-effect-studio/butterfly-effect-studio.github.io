@@ -63,6 +63,10 @@ Top to bottom:
 
 The booth for two is still available as an option in the card maker.
 
+## Header watercolor hover (Dec 7)
+
+`hero-bloom.js` turns the pointer into a wet brush over the header painting (WebGL2). Water soaks out through a paper-fibre noise and dries slowly; it pushes the painting's pigment outward, leaves a pale mottled bloom where it pooled and a dark ragged tide line where it dried. The marks stay until the page reloads. Without WebGL2 or with reduced motion, the plain image shows. Tuning numbers (brush size, drying rate, edge darkness) are commented in the shaders.
+
 ## Bag and checkout
 
 The "Bag (n)" link opens `#bag`, a real cart:
