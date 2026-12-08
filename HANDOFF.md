@@ -121,4 +121,4 @@ All bag logic is in `bagLines` and `syncBag` in `app.js`.
 
 ## Petal type page (Dec 7)
 
-Top bar "Petal type" opens `#type`: visitors type in Pea Petal on a 6×4 cream postcard (a canvas), set the size, and download it as an 1800×1200 PNG. All of its code is in `petal.js`, its styles are the last block of `styles.css`, and the 4 MB font loads only when the page is opened.
+Top bar "Petal type" opens `#type`: visitors type straight onto a 6×4 cream postcard in Pea Petal (an editable layer over the paper canvas), set the size, and download it as an 1800×1200 PNG. All of its code is in `petal.js`, its styles are the last block of `styles.css`, and the 4 MB font loads only when the page is opened.

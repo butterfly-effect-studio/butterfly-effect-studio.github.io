@@ -564,10 +564,11 @@
       <header class="bag-head">
         <p class="cap">Letters laid out in butterfly pea petals, a to z.</p>
       </header>
-      <canvas class="pt-card" id="ptCard" width="1800" height="1200" aria-label="Your petal postcard"></canvas>
+      <div class="pt-stage">
+        <canvas class="pt-card" id="ptCard" width="1800" height="1200" aria-hidden="true"></canvas>
+        <div class="pt-type" id="ptText" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Type your words on the postcard" data-placeholder="type here">a hidden note, painted open.</div>
+      </div>
       <div class="pt-controls">
-        <label class="pt-words"><span class="cap">Your words</span>
-          <textarea id="ptText" rows="2" spellcheck="false" maxlength="240">a hidden note, painted open.</textarea></label>
         <label class="pt-size"><span class="cap">Size</span>
           <input type="range" id="ptSize" min="80" max="420" value="210"></label>
         <div class="pt-actions">
