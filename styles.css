@@ -1630,9 +1630,9 @@ html, body { overflow-x: clip; }
 .pt-type:empty::before { content: attr(data-placeholder); font-family: var(--tw); font-size: 15px; color: var(--muted); }
 .pt-stage:focus-within .pt-card { box-shadow: 0 1px 2px rgba(28, 35, 51, .08), 0 14px 40px rgba(28, 35, 51, .10), 0 0 0 1px var(--wash); }
 
-/* butterfly pea paper: fibers and petal specks from our handmade sheet (scan 0009), multiplied lightly over the cream */
+/* butterfly pea paper: grain, pulp and cockles from our handmade sheet (scan 0009), hard-light over the cream (grey = no change) */
 body, .products, .chosen-row, .bag-list {
-  background: url("img/tex/pea-paper.jpg") 0 0 / 700px auto, url("img/tex/cream-paper.jpg") 0 0 / 640px auto, var(--paper);
-  background-blend-mode: multiply, overlay, normal;
+  background: url("img/tex/pea-paper.jpg") 0 0 / 1000px auto, url("img/tex/cream-paper.jpg") 0 0 / 640px auto, var(--paper);
+  background-blend-mode: hard-light, overlay, normal;
   background-attachment: fixed;
 }
