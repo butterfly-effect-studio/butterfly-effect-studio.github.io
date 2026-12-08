@@ -62,14 +62,14 @@
     return c;
   }
 
-  function layout() {
+  function layout(fit) {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const W = box.clientWidth, H = box.clientHeight;
     if (!W || !H) return;
     layoutW = W;
     canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const asc = Math.min(H * .2, W / 13, 62);                 // ascender height in css px
+    const asc = fit || Math.min(H * .22, 62);                  // ascender height in css px
     const px = asc / UNIT * dpr;                               // device px per font unit
     const gap = asc * .05, space = asc * .42, lead = asc * 1.75;
     let li = 0;
@@ -82,6 +82,8 @@
       return { ...tear(imgs[ch], h), top: t * px, idx: li++ };
     }); });
     const width = l => l.reduce((s, g) => s + (g.space ? space : g.w / dpr + gap), 0) - gap;
+    const widest = Math.max(...lines.map(width));
+    if (!fit && widest > W * .94) return layout(asc * W * .94 / widest);   // shrink to fit the column
     let base = H / 2 - (lines.length - 1) * lead / 2 + asc * .3;
     pieces = []; letterCount = li;
     HOLD = Math.ceil(li * STEP + 8 + 46); LEN = HOLD + 26;      // last letter lands, hold ~4.5 s, drift apart, rest
