@@ -54,12 +54,12 @@ The shop is now the home page (`#shop`, which opens first). The old photobooth l
 
 Top to bottom:
 1. A full-width painted header: Ashley's pea-ink watercolor, from the 300 dpi Dec 6 scan (`img/hero-scan.jpg`) with *Butterfly Effect* in white watercolor script, a small serif tagline ("A card that keeps a secret until it is steeped.") and a "Shop the collection" button.
-2. The "how it works" blue band with the card demo GIF (moved up Dec 7; the white invitation section was removed).
+2. The "how it works" blue band with the card demo GIF (moved up Dec 7; the white invitation section was removed), running straight on (Dec 8, same blue, no seam) into the petal-note band: see 7.
 3. The category tabs and the product grid (the typewriter index line was removed Dec 8; a plain gap keeps the space).
 4. The "how it works" blue band: a stop-motion GIF (`img/process/card-demo.gif`) of a blank card leaving its envelope, being brushed with pea ink and blooming into the painting, beside three short steps. It replaced the borrowed stamp images. The plain envelope-opening GIFs (`envelope-open-*.gif`) are kept as backups.
 5. The "Painted in pea ink" clothesline gallery.
 6. The process teaser.
-7. The closing band (the "let the light in" title was removed Dec 8): a stop motion (`petal-word.js`) where our real petal letters (`img/petal-letters/`, small copies from the font's source) tear into pieces, lie scattered and gather letter by letter, in reading order like typing, into "dear you, / say it in petals..." at 12 fps (all petals stay on the band; the second line waits until the first is written), then drift back to the same spots so the loop is seamless, then a "Type your own message" button to Petal type. Then the footer.
+7. The petal-note band (now directly under the demo band, item 2; the "let the light in" title was removed Dec 8): a stop motion (`petal-word.js`) where our real petal letters (`img/petal-letters/`, small copies from the font's source) tear into pieces, lie scattered and gather letter by letter, in reading order like typing, into "dear you, / say it in petals..." at 12 fps (all petals stay on the band; the second line waits until the first is written), then drift back to the same spots so the loop is seamless, then a "Type your own message" button to Petal type. Then the footer.
 
 The booth for two is still available as an option in the card maker.
 

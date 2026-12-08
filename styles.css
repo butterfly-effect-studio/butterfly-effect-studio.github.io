@@ -1687,3 +1687,9 @@ body::before {
 /* right side sits a little closer to the note; caption breaks into two even lines */
 .closing:has(.petal-word) { grid-template-columns: minmax(0, 6.5fr) minmax(0, 3.5fr); column-gap: clamp(8px, 2vw, 32px); }
 .closing:has(.petal-word) .closing-cap { line-height: 1.7; }
+
+/* Petal note moved up (Dec 8): it runs straight on from the envelope band as one continuous blue */
+.shop .ritual-3.tone-blue.demo:has(+ .petal-band) { margin-bottom: 0 !important; padding-bottom: clamp(20px, 4vh, 48px); }
+.shop .ritual-3.demo + .petal-band { margin-top: 0 !important; margin-bottom: 0 !important; padding-top: clamp(8px, 2vh, 24px); }
+.shop .petal-band + .tabs { margin-top: clamp(36px, 6vh, 60px); }
+.shop .petal-band { padding-left: max(var(--gutter), calc(50vw - 560px)); padding-right: max(var(--gutter), calc(50vw - 560px)); }

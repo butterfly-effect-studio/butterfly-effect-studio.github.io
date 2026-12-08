@@ -132,6 +132,13 @@
   function tick() { draw(); frame++; }
   function run() { clearInterval(timer); if (visible && !still) timer = setInterval(tick, 1000 / FPS); }
 
+  // when the band follows another blue band, carry its paper and fabric on so there is no seam between them
+  const band = box.closest('.tone-blue'), prev = band && band.previousElementSibling;
+  if (prev && prev.classList.contains('tone-blue')) {
+    const seam = () => { const y = -prev.offsetHeight; band.style.backgroundPosition = `0 ${y}px, 0 ${y}px, 0 0`; };
+    seam(); new ResizeObserver(seam).observe(prev);
+  }
+
   Promise.all([...new Set(WORD)].map(async c => imgs[c] = await load(c))).then(() => {
     if (Object.values(imgs).some(i => !i)) return;
     layout(); draw();
