@@ -1665,6 +1665,7 @@ body::before {
 
 /* Closing band: petal letters gather into a word in stop motion, then a way into Petal type (Dec 8) */
 .closing .script { margin-bottom: 0; }
-.petal-word { position: relative; width: min(100%, 760px); height: clamp(200px, 30vw, 300px); margin: 0 auto; }
+.petal-word { position: relative; width: min(100%, 820px); height: clamp(240px, 32vw, 320px); margin: 0 auto; }
+.closing:has(.petal-word) { padding-top: clamp(70px, 11vh, 120px); padding-bottom: clamp(80px, 12vh, 130px); }
 .petal-word canvas { position: absolute; inset: 0; display: block; filter: drop-shadow(0 2px 2px rgba(20, 30, 60, .35)); }
 .closing-cap { margin: 4px 0 26px; font-size: 13px; color: var(--pink-hi, var(--pink)); filter: url(#typeink-thin); }

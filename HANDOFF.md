@@ -59,7 +59,7 @@ Top to bottom:
 4. The "how it works" blue band: a stop-motion GIF (`img/process/card-demo.gif`) of a blank card leaving its envelope, being brushed with pea ink and blooming into the painting, beside three short steps. It replaced the borrowed stamp images. The plain envelope-opening GIFs (`envelope-open-*.gif`) are kept as backups.
 5. The "Painted in pea ink" clothesline gallery.
 6. The process teaser.
-7. The "let the light in" closing band: a stop motion (`petal-word.js`) where our real petal letters (`img/petal-letters/`, small copies from the font's source) tear into pieces, lie scattered and gather into "hello" at 8 fps, then a "Type your own message" button to Petal type. Then the footer.
+7. The closing band (the "let the light in" title was removed Dec 8): a stop motion (`petal-word.js`) where our real petal letters (`img/petal-letters/`, small copies from the font's source) tear into pieces, lie scattered and gather into "dear you, / say it in petals" at 8 fps, then drift back to the same spots so the loop is seamless, then a "Type your own message" button to Petal type. Then the footer.
 
 The booth for two is still available as an option in the card maker.
 

@@ -1,17 +1,17 @@
 // Closing band: a little stop motion. Our real petal letters break into torn pieces that lie
-// scattered on the band, then gather (in choppy, hand-moved frames) into a word, hold, and drift apart again.
+// scattered on the band, then gather (in choppy, hand-moved frames) into a short note, hold, and drift apart again.
 (() => {
   const box = document.getElementById('petalWord');
   if (!box) return;
-  const WORD = 'hello';
-  const ASC = 'bdfhkl', XH = 470 / 690;                    // same proportions as the Pea Petal font
+  const LINES = ['dear you,', 'say it in petals'];
+  const WORD = LINES.join('').replace(/[^a-z]/g, '') + 'o';   // o and l also make the comma
   const FPS = 8;                                            // stop motion: few frames, each held
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const canvas = document.createElement('canvas');
   box.appendChild(canvas);
   const ctx = canvas.getContext('2d');
-  let pieces = [], imgs = {}, layoutW = 0, frame = 0, timer = 0, visible = false;
+  let pieces = [], imgs = {}, layoutW = 0, frame = 0, letterCount = 0, timer = 0, visible = false;
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const load = c => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = `img/petal-letters/${c}.webp`; });
@@ -23,7 +23,7 @@
     const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
     const src = x.getImageData(0, 0, w, h), a = src.data;
     const seeds = [];
-    for (let tries = 0; seeds.length < (w > h * .5 ? 6 : 4) && tries < 400; tries++) {
+    for (let tries = 0; seeds.length < (w > h * .5 ? 4 : 3) && tries < 400; tries++) {
       const sx = Math.random() * w | 0, sy = Math.random() * h | 0;
       if (a[(sy * w + sx) * 4 + 3] > 120) seeds.push([sx, sy]);
     }
@@ -44,6 +44,22 @@
     }) };
   }
 
+  // font units, as in Pea Petal: [top, bottom] of each letter's body relative to the baseline
+  const UNIT = 690;
+  const span = ch => 'bdfhkl'.includes(ch) ? [690, 0] : ch === 't' ? [620, 0] : ch === 'i' ? [740, 0]
+    : 'gpqy'.includes(ch) ? [470, -220] : [470, 0];
+
+  // the comma, made like the font's: a tiny o flower with a slanted l petal for a tail
+  function comma(px) {
+    const o = imgs.o, l = imgs.l, oh = 125 * px, lh = 175 * px;
+    const ow = o.width * oh / o.height, lw = l.width * lh / l.height;
+    const c = document.createElement('canvas'); c.width = Math.ceil(ow + lh * .5); c.height = Math.ceil(oh + lh * .75);
+    const x = c.getContext('2d');
+    x.drawImage(o, 0, 0, ow, oh);
+    x.translate(ow * .45, oh * .55); x.rotate(28 * Math.PI / 180); x.drawImage(l, -lw / 2, 0, lw, lh);
+    return c;
+  }
+
   function layout() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const W = box.clientWidth, H = box.clientHeight;
@@ -51,53 +67,59 @@
     layoutW = W;
     canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const asc = Math.min(H * .48, W / (WORD.length * .62));      // ascender height in css px
-    const gap = asc * .04;
-    const letters = [...WORD].map(ch => {
-      const h = Math.round((ASC.includes(ch) ? asc : asc * XH) * dpr);
-      return { ch, ...tear(imgs[ch], h), h };
-    });
-    const total = letters.reduce((s, l) => s + l.w / dpr + gap, -gap);
-    let x = (W - total) / 2; const base = H / 2 + asc / 2;
-    pieces = [];
-    letters.forEach((l, li) => {
-      const top = base - l.h / dpr;
-      l.parts.forEach(p => {
-        const hx = x + p.hx / dpr, hy = top + p.hy / dpr, pw = p.c.width / dpr, ph = p.c.height / dpr;
-        pieces.push({ c: p.c, pw, ph, hx, hy,
-          sx: rnd(0, W - pw), sy: rnd(0, H - ph), sr: rnd(-1.4, 1.4),
-          delay: li * 2 + rnd(0, 6) | 0, dur: 9 + rnd(0, 6) | 0 });
+    const asc = Math.min(H * .2, W / 13, 58);                 // ascender height in css px
+    const px = asc / UNIT * dpr;                               // device px per font unit
+    const gap = asc * .05, space = asc * .42, lead = asc * 1.75;
+    let li = 0;
+    const lines = LINES.map(line => [...line].map(ch => {
+      if (ch === ' ') return { space: true };
+      if (ch === ',') { const c = comma(px); return { ...tear(c, c.height), top: 125 * px, idx: li++ }; }
+      const [t, b] = span(ch), h = Math.round((t - b) * px);
+      return { ...tear(imgs[ch], h), top: t * px, idx: li++ };
+    }));
+    const width = l => l.reduce((s, g) => s + (g.space ? space : g.w / dpr + gap), 0) - gap;
+    let base = H / 2 - (lines.length - 1) * lead / 2 + asc * .3;
+    pieces = []; letterCount = li;
+    lines.forEach(line => {
+      let x = (W - width(line)) / 2;
+      line.forEach(g => {
+        if (g.space) { x += space; return; }
+        const top = base - g.top / dpr;
+        g.parts.forEach(p => {
+          const hx = x + p.hx / dpr, hy = top + p.hy / dpr, pw = p.c.width / dpr, ph = p.c.height / dpr;
+          pieces.push({ c: p.c, pw, ph, hx, hy,
+            sx: rnd(0, W - pw), sy: rnd(0, H - ph), sr: rnd(-1.4, 1.4),
+            delay: g.idx * .9 + rnd(0, 5) | 0, dur: 8 + rnd(0, 6) | 0 });
+        });
+        x += g.w / dpr + gap;
       });
-      x += l.w / dpr + gap;
+      base += lead;
     });
   }
 
-  // one timeline, in frames: gather (0..24), hold and breathe (..64), drift apart (..80), rest scattered (..92)
-  const LEN = 92;
+  // one loop, in frames at 8 fps: gather (0..~35), hold and breathe (..72), drift back to the very
+  // same scattered spots (..~95), rest (..104), and the next gather starts from there: no jump.
+  const LEN = 104, HOLD = 72;
   function draw() {
     const W = canvas.width, H = canvas.height;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.restore();
-    const f = still ? 40 : frame % LEN;
+    const f = still ? HOLD - 1 : frame % LEN;
     for (const p of pieces) {
       let t;
-      if (f < 64) t = Math.min(Math.max((f - p.delay) / p.dur, 0), 1);
-      else t = 1 - Math.min(Math.max((f - 64 - p.delay * .3) / (p.dur * .8), 0), 1);
+      if (f < HOLD) t = Math.min(Math.max((f - p.delay) / p.dur, 0), 1);
+      else t = 1 - Math.min(Math.max((f - HOLD - (letterCount - p.delay) * .35) / (p.dur * .9), 0), 1);
       const e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
       const moving = t > 0 && t < 1;
-      const j = still ? 0 : moving ? 1.6 : (t === 1 ? .35 : .5);     // hand-placed: never quite the same twice
+      const j = still ? 0 : moving ? 1.2 : .3;                  // hand-placed: never quite the same twice
       const x = p.sx + (p.hx - p.sx) * e + rnd(-j, j), y = p.sy + (p.hy - p.sy) * e + rnd(-j, j);
-      const r = p.sr * (1 - e) + (still ? 0 : rnd(-.012, .012) * (moving ? 2 : 1));
+      const r = p.sr * (1 - e) + (still ? 0 : rnd(-.01, .01) * (moving ? 2 : 1));
       ctx.save();
       ctx.translate(x + p.pw / 2, y + p.ph / 2); ctx.rotate(r);
       ctx.drawImage(p.c, -p.pw / 2, -p.ph / 2, p.pw, p.ph);
       ctx.restore();
     }
   }
-  function tick() {
-    draw();
-    frame++;
-    if (frame % LEN === 0) pieces.forEach(p => { p.sx = rnd(0, layoutW - p.pw); p.sy = rnd(0, canvas.clientHeight - p.ph); p.sr = rnd(-1.4, 1.4); });
-  }
+  function tick() { draw(); frame++; }
   function run() { clearInterval(timer); if (visible && !still) timer = setInterval(tick, 1000 / FPS); }
 
   Promise.all([...new Set(WORD)].map(async c => imgs[c] = await load(c))).then(() => {
