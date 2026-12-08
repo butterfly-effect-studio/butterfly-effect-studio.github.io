@@ -1684,3 +1684,6 @@ body::before {
   .closing:has(.petal-word) { grid-template-columns: 1fr; }
   .closing:has(.petal-word) .closing-row { align-items: center; text-align: center; }
 }
+/* right side sits a little closer to the note; caption breaks into two even lines */
+.closing:has(.petal-word) { grid-template-columns: minmax(0, 6.5fr) minmax(0, 3.5fr); column-gap: clamp(8px, 2vw, 32px); }
+.closing:has(.petal-word) .closing-cap { line-height: 1.7; }
