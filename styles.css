@@ -1727,3 +1727,9 @@ body::before {
 .pbph-row figure:nth-child(1) i { background-image: url("img/process/ph-acid.png"); transform: rotate(-8deg); }
 .pbph-row figure:nth-child(2) i { background-image: url("img/process/ph-plain.png"); transform: rotate(5deg); }
 .pbph-row figure:nth-child(3) i { background-image: url("img/process/ph-soda.png"); }
+
+/* booth option: a small cartoon of the half-and-half strip */
+.toggle .strip-fig { flex: none; margin: -6px 0 0 clamp(16px, 4vw, 40px); text-align: center; }
+.strip-demo { display: block; width: 58px; height: auto; transform: rotate(3deg); filter: drop-shadow(0 4px 6px rgba(28, 35, 51, .14)); }
+.strip-fig .cap { margin-top: 8px; font-size: 9px; letter-spacing: .12em; white-space: nowrap; }
+.booth-opt .toggle > span:not(.sw) { max-width: 420px; }
