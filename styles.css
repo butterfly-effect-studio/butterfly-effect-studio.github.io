@@ -1662,3 +1662,10 @@ body::before {
   margin-top: calc(-1 * clamp(170px, 30vh, 300px)) !important;
   padding-top: calc(clamp(56px, 9vh, 100px) + clamp(170px, 30vh, 300px));
 }
+
+/* Closing band: the pH jars as a quiet sign-off instead of another "choose a card" button (Dec 8) */
+.closing .script { margin-bottom: clamp(28px, 5vh, 48px); }
+.closing-jars { margin: 0 auto; width: min(100%, 620px); }
+.closing-jars img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 10px rgba(20, 35, 70, .25)); }
+.closing-jars figcaption { margin-top: 18px; font-size: 13px; color: var(--pink-hi, var(--pink)); filter: url(#typeink-thin); }
+.closing-sign { margin: clamp(28px, 5vh, 44px) 0 0; color: rgba(250, 248, 241, .75); filter: url(#typeink-thin); font-size: 11px; letter-spacing: .08em; }
