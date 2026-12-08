@@ -213,7 +213,8 @@
     renderShop();
   });
   /* ───────────── bag / checkout ───────────── */
-  const EXTRAS = { ink: ['Extra vial of invisible ink', 2], swatch: ['pH swatch palette', 2], flowers: ['Dried butterfly pea flowers', 1], guide: ['Brewing guide', 0] };
+  const EXTRAS = { ink: ['Butterfly pea flower ink vial', 2], acid: ['Acidic ink vial pen', 2], base: ['Basic ink vial pen', 2],
+    tea: ['Pea tea bag', 1], flowers: ['Dried butterfly pea flowers', 1], coaster: ['Knitted coaster', 12] };
   const money = n => '$' + n;
   function bagLines() {
     const cards = state.cards.map(c => ({ key: 'c:' + c.no, img: c.img, name: c.name, kind: c.kind, price: c.price + c.extras.reduce((t, e) => t + EXTRAS[e][1], 0), qty: 1, card: c }));
