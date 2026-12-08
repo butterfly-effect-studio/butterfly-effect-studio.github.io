@@ -169,7 +169,7 @@
   const inBag = p => state.bag.has(p.id);
   const tile = (p, i) => `
     <article class="product${p.cat === 'cards' ? ' is-card' : ''}${inBag(p) ? ' in-bag' : ''}">
-      <button class="p-img" type="button" data-product="${p.id}" aria-label="${p.cat === 'cards' ? 'Make this card' : (inBag(p) ? 'Remove from bag' : 'Add to bag')}: ${p.name}">
+      <button class="p-img" type="button" data-product="${p.id}" aria-label="${p.cat === 'cards' ? 'Make this card' : 'See'}: ${p.name}">
         <span class="p-no">${String(i + 1).padStart(2, '0')}.</span>
         <img src="${imgSrc(p.img)}" alt="" loading="lazy">${p.back ? `<img class="p-back" src="img/shop/${p.back}.png" alt="" loading="lazy">` : ''}
       </button>
@@ -185,7 +185,7 @@
         <p class="ed-f-by">dyed in butterfly pea</p>
         <div class="ed-f-meta"><span>${p.kind}</span><span>$${p.price}</span></div>
         <p class="mk-note">The same tea that colors the cards, soaked into cotton and wound by hand. Each bundle drifts from violet to pink to teal.</p>
-        <div class="ed-f-btns"><button class="btn ghost" type="button" data-go="process">The process</button><button class="btn" type="button" data-product="yarn">${inBag(p) ? 'In your bag ✓' : 'Add to bag'}</button></div>
+        <div class="ed-f-btns"><button class="btn ghost" type="button" data-go="process">The process</button><button class="btn" type="button" data-add="yarn">${inBag(p) ? 'In your bag ✓' : 'Add to bag'}</button></div>
       </div>
       <figure class="ed-f-img"><img src="img/process/dyed-yarn.jpg" alt="Hand-dyed yarn in violet, pink and teal laid on canvas" loading="lazy"></figure>
     </article>`;
@@ -267,11 +267,51 @@
       $('input[name="tier"][value="occasion"]').checked = true;
       const oc = $(`input[name="occasion"][value="${p.occ}"]`); if (oc) oc.checked = true;
       const fr = $(`input[name="front"][value="${p.front}"]`); if (fr) fr.checked = true;
-      syncMake(); curtainTo('make'); return;
+      syncMake(); $('#cardAdded').hidden = true; curtainTo('make'); return;
     }
-    if (state.bag.has(p.id)) state.bag.delete(p.id); else state.bag.set(p.id, 1);
-    syncBag();
+    openItem(p);
   });
+  // the yarn feature adds straight to the bag
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-add]'); if (!b) return;
+    state.bag.set(b.dataset.add, (state.bag.get(b.dataset.add) || 0) + 1); syncBag();
+  });
+
+  /* ───────────── a single product ───────────── */
+  const NOTES = {
+    coaster: 'Cotton, worked by hand and steeped in butterfly pea tea. Each one takes the dye a little differently.',
+    yarn: 'The same tea that colors the cards, soaked into cotton and wound by hand. Each bundle drifts from violet to pink to teal.',
+  };
+  let item = null, itemQty = 1;
+  function openItem(p) {
+    item = p; itemQty = 1;
+    $('#itemName').textContent = p.name;
+    $('#itemKind').textContent = p.kind;
+    $('#itemImg').src = imgSrc(p.img); $('#itemImg').alt = `${p.kind}: ${p.name}`;
+    $('#itemPrice').textContent = '$' + p.price;
+    $('#itemNote').textContent = NOTES[p.id.split('-')[0]] || '';
+    $('#itemQty').textContent = itemQty;
+    $('#itemAdded').hidden = true;
+    curtainTo('item');
+  }
+  $('#itemLess').addEventListener('click', () => { itemQty = Math.max(1, itemQty - 1); $('#itemQty').textContent = itemQty; });
+  $('#itemMore').addEventListener('click', () => { itemQty++; $('#itemQty').textContent = itemQty; });
+  $('#itemAdd').addEventListener('click', () => {
+    state.bag.set(item.id, (state.bag.get(item.id) || 0) + itemQty); syncBag();
+    $('#itemAdded').hidden = false;
+  });
+
+  // a card can go straight into the bag with its occasion note; writing your own stays one step away
+  $('#cardAdd').addEventListener('click', () => {
+    syncMake();
+    const prod = PRODUCTS.find(p => p.front === state.front && p.cat === 'cards') || PRODUCTS[0];
+    state.cards.push({ no: String(Math.floor(Math.random() * 9000) + 1000), img: prod.img, name: prod.name,
+      kind: state.tier === 'own' ? 'Card in your own words' : prod.kind, price: state.tier === 'own' ? 10 : prod.price,
+      extras: [...(state.extras || [])], to: '', booth: false });
+    syncBag();
+    $('#cardAdded').hidden = false;
+  });
+  makeForm.addEventListener('change', () => { $('#cardAdded').hidden = true; });
   makeForm.addEventListener('submit', e => { e.preventDefault(); syncMake(); prepWrite(); curtainTo('write'); });
 
   /* ───────────── write ───────────── */

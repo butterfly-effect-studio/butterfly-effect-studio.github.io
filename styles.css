@@ -1709,3 +1709,15 @@ body::before {
 .bag-empty { padding: clamp(20px, 4vh, 40px) 0 clamp(60px, 10vh, 120px); }
 .bag-empty .mk-note { margin: 0 0 22px; }
 .bag-head.write-head { margin: 40px auto clamp(24px, 4vh, 40px); }
+
+/* single product page (coasters, yarn) and the card's add-to-bag */
+.item .item-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 60px); padding: clamp(16px, 3vw, 32px); }
+.item .item-row img { aspect-ratio: 1; object-fit: contain; }
+.item-buy { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 22px 0 14px; }
+.item-buy .qty { height: 44px; }
+.item-buy .qty button { height: 42px; width: 36px; cursor: pointer; }
+.item-added { margin: 0 0 14px; }
+.item-added .link { font-size: inherit; }
+.mk-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.mk-total .item-added { flex-basis: 100%; justify-content: flex-end; gap: .5em; margin: 0; }
+@media (max-width: 640px) { .item .item-row { grid-template-columns: 1fr; } }

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Caveat:wght@400;600&family=Sue+Ellen+Francisco&family=Pinyon+Script&family=Allura&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Courier+Prime:ital@0;1&family=Jost:wght@300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=1208b">
+  <link rel="stylesheet" href="styles.css?v=1208c">
 </head>
 <body data-scene="shop">
 
@@ -295,6 +295,29 @@
     </div>
   </section>
 
+  <!-- ───────────── a single product (coasters, yarn) ───────────── -->
+  <section class="scene" id="item" aria-label="Product">
+    <div class="make item">
+      <div class="write-head">
+        <h1 id="itemName"></h1>
+        <p class="sub" id="itemKind"></p>
+      </div>
+      <div class="chosen-row item-row">
+        <img id="itemImg" alt="">
+        <div>
+          <p class="chosen-name" id="itemPrice"></p>
+          <p class="mk-note" id="itemNote"></p>
+          <div class="item-buy">
+            <span class="qty"><button type="button" id="itemLess" aria-label="One less">−</button><b id="itemQty">1</b><button type="button" id="itemMore" aria-label="One more">+</button></span>
+            <button class="btn" type="button" id="itemAdd">Add to bag</button>
+          </div>
+          <p class="mk-note item-added" id="itemAdded" hidden>In your bag ✓ · <button class="link" type="button" data-go="bag">View bag</button></p>
+          <button class="link" type="button" data-go="shop">Continue shopping</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ───────────── 2. make a card ───────────── -->
   <section class="scene" id="make" aria-label="Make a card">
     <div class="make">
@@ -361,7 +384,11 @@
 
         <div class="mk-total">
           <p><span class="cap">Total</span> <b id="mkTotal">$8</b></p>
-          <button class="btn" type="submit">Write the note →</button>
+          <span class="mk-btns">
+            <button class="btn ghost" type="button" id="cardAdd">Add to bag</button>
+            <button class="btn" type="submit">Write the note →</button>
+          </span>
+          <p class="mk-note item-added" id="cardAdded" hidden>In your bag ✓ · <button class="link" type="button" data-go="bag">View bag</button></p>
         </div>
       </form>
     </div>
@@ -896,9 +923,9 @@
 <div id="printSheet" aria-hidden="true"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="app.js?v=1208b"></script>
-<script src="petal.js?v=1208b"></script>
-<script src="hero-bloom.js?v=1208b"></script>
-<script src="petal-word.js?v=1208b"></script>
+<script src="app.js?v=1208c"></script>
+<script src="petal.js?v=1208c"></script>
+<script src="hero-bloom.js?v=1208c"></script>
+<script src="petal-word.js?v=1208c"></script>
 </body>
 </html>
