@@ -5,7 +5,7 @@
   if (!box) return;
   const LINES = ['dear you,', 'say it in petals'];
   const WORD = LINES.join('').replace(/[^a-z]/g, '') + 'o';   // o and l also make the comma
-  const FPS = 8;                                            // stop motion: few frames, each held
+  const FPS = 10;                                           // stop motion: few frames, each held
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const canvas = document.createElement('canvas');
@@ -23,7 +23,7 @@
     const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
     const src = x.getImageData(0, 0, w, h), a = src.data;
     const seeds = [];
-    for (let tries = 0; seeds.length < (w > h * .5 ? 4 : 3) && tries < 400; tries++) {
+    for (let tries = 0; seeds.length < (w > h * .5 ? 3 : 2) && tries < 400; tries++) {
       const sx = Math.random() * w | 0, sy = Math.random() * h | 0;
       if (a[(sy * w + sx) * 4 + 3] > 120) seeds.push([sx, sy]);
     }
@@ -67,21 +67,23 @@
     layoutW = W;
     canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const asc = Math.min(H * .2, W / 13, 58);                 // ascender height in css px
+    const asc = Math.min(H * .2, W / 13, 62);                 // ascender height in css px
     const px = asc / UNIT * dpr;                               // device px per font unit
     const gap = asc * .05, space = asc * .42, lead = asc * 1.75;
     let li = 0;
-    const lines = LINES.map(line => [...line].map(ch => {
+    const lines = LINES.map((line, n) => { if (n) li += 3;   // a breath before the next line
+      return [...line].map(ch => {
       if (ch === ' ') return { space: true };
       if (ch === ',') { const c = comma(px); return { ...tear(c, c.height), top: 125 * px, idx: li++ }; }
       const [t, b] = span(ch), h = Math.round((t - b) * px);
       return { ...tear(imgs[ch], h), top: t * px, idx: li++ };
-    }));
+    }); });
     const width = l => l.reduce((s, g) => s + (g.space ? space : g.w / dpr + gap), 0) - gap;
     let base = H / 2 - (lines.length - 1) * lead / 2 + asc * .3;
     pieces = []; letterCount = li;
-    HOLD = Math.ceil(li * STEP + 12 + 36); LEN = HOLD + 34;      // last letter lands, hold ~4.5 s, drift apart, rest
-    lines.forEach(line => {
+    HOLD = Math.ceil(li * STEP + 10 + 40); LEN = HOLD + 30;      // last letter lands, hold ~4.5 s, drift apart, rest
+    lines.forEach((line, n) => {
+      const first = line.find(g => !g.space).idx * STEP;
       let x = (W - width(line)) / 2;
       line.forEach(g => {
         if (g.space) { x += space; return; }
@@ -90,7 +92,9 @@
           const hx = x + p.hx / dpr, hy = top + p.hy / dpr, pw = p.c.width / dpr, ph = p.c.height / dpr;
           pieces.push({ c: p.c, pw, ph, hx, hy,
             sx: rnd(0, W - pw), sy: rnd(0, H - ph), sr: rnd(-1.4, 1.4),
-            delay: g.idx * STEP + rnd(0, 2.5) | 0, dur: 6 + rnd(0, 3) | 0 });
+            delay: g.idx * STEP + rnd(0, 2) | 0, dur: 5 + rnd(0, 3) | 0,
+            // later lines stay off the band until their turn: they drop in just before, and are picked up again at the end
+            on: n ? Math.max(first - 5 + rnd(0, 4), 0) | 0 : -1, off: n ? LEN - 1 - rnd(0, 8) | 0 : LEN });
         });
         x += g.w / dpr + gap;
       });
@@ -98,15 +102,16 @@
     });
   }
 
-  // one loop, in frames at 8 fps: letters gather one after another, line by line, hold and breathe, drift back to the very
+  // one loop, in frames at 10 fps: letters gather one after another, line by line, hold and breathe, drift back to the very
   // same scattered spots, rest, and the next gather starts from there: no jump.
-  const STEP = 2.6;                                         // frames between letters: written in order, like typing
+  const STEP = 2.2;                                         // frames between letters: written in order, like typing
   let HOLD = 72, LEN = 104;
   function draw() {
     const W = canvas.width, H = canvas.height;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.restore();
     const f = still ? HOLD - 1 : frame % LEN;
     for (const p of pieces) {
+      if (!still && (f < p.on || f >= p.off)) continue;
       let t;
       if (f < HOLD) t = Math.min(Math.max((f - p.delay) / p.dur, 0), 1);
       else t = 1 - Math.min(Math.max((f - HOLD - (letterCount * STEP - p.delay) * .12) / (p.dur * .9), 0), 1);
