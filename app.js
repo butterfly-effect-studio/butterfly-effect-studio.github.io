@@ -41,10 +41,10 @@
     { id: 'gable',    cat: 'cards', occ: 'everyday', name: 'Gable',      kind: 'Everyday card',        price: 8, img: 'gallery/11.webp', front: 'gallery/11.webp' },
     { id: 'room',     cat: 'cards', occ: 'everyday', name: 'Room',       kind: 'Everyday card',        price: 8, img: 'gallery/12.webp', front: 'gallery/12.webp' },
     { id: 'moss',     cat: 'cards', occ: 'everyday', name: 'Moss',       kind: 'Everyday card',        price: 8, img: 'gallery/13.webp', front: 'gallery/13.webp' },
-    { id: 'coaster-open',   cat: 'home', name: 'Open weave',   kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-open' },
-    { id: 'coaster-sky',    cat: 'home', name: 'Sky',          kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-sky' },
-    { id: 'coaster-square', cat: 'home', name: 'Square',       kind: 'Pea-dyed coaster',     price: 12, img: 'coaster-square' },
-    { id: 'yarn',           cat: 'home', name: 'Steeped yarn', kind: 'Pea-dyed yarn ball', price: 14, img: 'yarn-bundle' },
+    { id: 'coaster-open',   cat: 'home', name: 'Open weave',   kind: 'Butterfly pea-dyed coaster', price: 12, img: 'coaster-open' },
+    { id: 'coaster-sky',    cat: 'home', name: 'Sky',          kind: 'Butterfly pea-dyed coaster', price: 12, img: 'coaster-sky' },
+    { id: 'coaster-square', cat: 'home', name: 'Square',       kind: 'Butterfly pea-dyed coaster', price: 12, img: 'coaster-square' },
+    { id: 'yarn',           cat: 'home', name: 'Steeped yarn', kind: 'Butterfly pea-dyed yarn ball', price: 14, img: 'yarn-bundle' },
   ];
   // product images: cards are the gallery scans, everything else a cut-out in img/shop
   const imgSrc = k => k.includes('/') ? `img/${k}` : `img/shop/${k}.png`;
@@ -770,7 +770,7 @@
   $$('[data-scroll]').forEach(b => b.addEventListener('click', () => $(b.dataset.scroll).scrollIntoView({ behavior: 'smooth', block: 'start' })));
 
   /* ───────────── featured keepsakes on the line ───────────── */
-  const KEEPSAKES = GALLERY.map(([n, w, h, cap]) => [n, w, h, 'pea ink · ' + cap]);
+  const KEEPSAKES = GALLERY.map(([n, w, h, cap]) => [n, w, h, 'butterfly pea ink · ' + cap]);
   $('#samples').innerHTML = KEEPSAKES.map(([n, w, h, cap], i) => `
     <li style="--tilt:${[-1.6, 1.2, -0.8, 1.8, -1.2, 0.9, -1.8, 1.4][i]}deg">
       <span class="pin"></span>
