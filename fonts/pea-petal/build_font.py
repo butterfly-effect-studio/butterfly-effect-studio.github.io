@@ -190,14 +190,17 @@ for n, u in UNI.items(): cmap[u] = n
 for ch in 'abcdefghijklmnopqrstuvwxyz':
     cmap[ord(ch)] = ch; cmap[ord(ch.upper())] = ch   # capitals type the same petals
 fb.setupCharacterMap(cmap)
-fb.setupCFF(psName='PeaPetal-Regular', fontInfo={'FullName': 'Pea Petal'}, charStringsDict=charstrings, privateDict={})
+fb.setupCFF(psName='PeaPetal-Regular', fontInfo={'FullName': 'Pea Petal Regular', 'FamilyName': 'Pea Petal', 'Weight': 'Regular', 'version': '1.100'}, charStringsDict=charstrings, privateDict={})
 fb.setupHorizontalMetrics(metrics)
 fb.setupHorizontalHeader(ascent=asc, descent=desc)
 fb.setupNameTable({'familyName': 'Pea Petal', 'styleName': 'Regular',
+    'uniqueFontIdentifier': 'BFLY: Pea Petal Regular: 1.100', 'fullName': 'Pea Petal Regular',
+    'psName': 'PeaPetal-Regular', 'version': 'Version 1.100',
     'copyright': 'Letters made from butterfly pea petals by Ashley Paik, 2026',
     'designer': 'Ashley Paik', 'description': 'Butterfly Effect, RISD Food Design'})
 fb.setupOS2(sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=120, usWinAscent=asc, usWinDescent=-desc,
-            sxHeight=XH, sCapHeight=XH, fsType=0, achVendID='BFLY')
+            sxHeight=XH, sCapHeight=XH, fsType=0, achVendID='BFLY', fsSelection=0x40)
+fb.font['head'].fontRevision = 1.1
 fb.setupPost()
 
 def png(a):
