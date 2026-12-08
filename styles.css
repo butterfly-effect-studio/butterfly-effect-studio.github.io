@@ -1702,3 +1702,10 @@ body::before {
 /* shop tiles: the price stays on the right in its blue, a touch larger so it reads */
 .p-line .p-price { color: var(--ink); opacity: 1; font-size: 13.5px !important; letter-spacing: .02em; white-space: nowrap; }
 .p-line { padding-right: clamp(18px, 2.4vw, 36px); }   /* price stays on the right, but clear of the next card's name */
+
+/* Bag: same italic heading as Make a card; an empty bag is one centered column, no stray rule (Dec 8) */
+.bag-grid:has(.summary[hidden]) { grid-template-columns: 1fr; }
+.bag-list:empty { border-top: 0; }
+.bag-empty { padding: clamp(20px, 4vh, 40px) 0 clamp(60px, 10vh, 120px); }
+.bag-empty .mk-note { margin: 0 0 22px; }
+.bag-head.write-head { margin: 40px auto clamp(24px, 4vh, 40px); }
