@@ -499,7 +499,7 @@ body[data-scene="inside"] .topbar .cap, body[data-scene="inside"] .brand, body[d
 .corner.tl { top: 22px; left: 26px; } .corner.tr { top: 22px; right: 26px; }
 .corner.bl { bottom: 22px; left: 26px; } .corner.br { bottom: 22px; right: 26px; }
 .pr-hero { margin: 24px 0 clamp(90px, 14vh, 160px); padding: clamp(70px, 10vw, 110px) clamp(24px, 6vw, 80px) clamp(70px, 9vw, 100px); text-align: center; }
-.pr-hero-art { position: relative; width: min(100%, 380px); margin: 0 auto; }
+.pr-hero-art { position: relative; width: min(70%, 260px); margin: 0 auto; }
 .pr-hero-photo img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 .vert { position: absolute; right: -34px; top: 0; writing-mode: vertical-rl; color: var(--ink); margin: 0; }
 .pr-script { position: absolute; left: 50%; bottom: -46px; transform: translateX(-50%) rotate(-6deg); margin: 0; white-space: nowrap; font-family: var(--hand); font-size: clamp(64px, 10vw, 128px); line-height: 1; color: var(--ink); text-shadow: 0 0 1px rgba(251,249,243,.6); pointer-events: none; }
