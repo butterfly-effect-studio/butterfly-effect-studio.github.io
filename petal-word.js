@@ -85,8 +85,8 @@
     pieces = []; letterCount = li;
     HOLD = Math.ceil(li * STEP + 8 + 46); LEN = HOLD + 26;      // last letter lands, hold ~4.5 s, drift apart, rest
     lines.forEach((line, n) => {
-      // each line's petals lie in their own loose heap: the first up and to the left, the next down and to the right
-      const cx = W * (n % 2 ? .7 : .3) + rnd(-.04, .04) * W, cy = H * (n % 2 ? .66 : .34);
+      // each line's petals lie in their own loose heap: the first up and to the left, the next low and to the right
+      const cx = W * (n % 2 ? .7 : .27) + rnd(-.03, .03) * W, cy = H * (n % 2 ? .86 : .2);   // kept apart so the comma reads
       let x = (W - width(line)) / 2;
       line.forEach(g => {
         if (g.space) { x += space; return; }
@@ -94,7 +94,7 @@
         g.parts.forEach(p => {
           const hx = x + p.hx / dpr, hy = top + p.hy / dpr, pw = p.c.width / dpr, ph = p.c.height / dpr;
           pieces.push({ c: p.c, pw, ph, hx, hy,
-            sx: clamp(cx + gauss() * W * .17 - pw / 2, 0, W - pw), sy: clamp(cy + gauss() * H * .2 - ph / 2, 0, H - ph), sr: rnd(-1.4, 1.4),
+            sx: clamp(cx + gauss() * W * .15 - pw / 2, 0, W - pw), sy: clamp(cy + gauss() * H * .12 - ph / 2, 0, H - ph), sr: rnd(-1.4, 1.4),
             delay: g.idx * STEP + rnd(0, 2) | 0, dur: 4 + rnd(0, 2) | 0 });
         });
         x += g.w / dpr + gap;
