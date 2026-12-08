@@ -1605,3 +1605,11 @@ html, body { overflow-x: clip; }
 /* each envelope sits at its own slight angle */
 .demo-gif img:first-child { transform: rotate(-3deg); }
 .demo-gif img + img { transform: rotate(2.5deg); }
+/* demo steps: one left edge, no centred first step */
+.ritual-3.tone-blue.demo .demo-steps article { max-width: none; margin: 0; }
+@media (max-width: 820px) { .demo-steps { gap: 28px; max-width: 420px; width: 100%; } }
+@media (max-width: 820px) {
+  .ritual-3.tone-blue.demo { grid-template-columns: 1fr; gap: 40px; padding-left: 16px; padding-right: 16px; }
+  .demo-gif { justify-self: center; width: min(100%, 460px); }
+  .demo-steps { margin: 0 auto; }
+}
