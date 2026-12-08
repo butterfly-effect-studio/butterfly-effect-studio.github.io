@@ -17,7 +17,8 @@ The chemistry: BPF anthocyanins (ternatins) are blue near neutral pH, turn viole
 ## Where it lives
 
 - **Folder:** `~/Desktop/RISD/PORTFOLIO RISD/포폴 website/2026 new website/butterfly-effect`
-- **GitHub:** private repo `apaik08/butterfly-effect`, branch `main`
+- **GitHub:** public repo `apaik08/butterfly-effect` (made public Dec 8), branch `main`
+- **Live site:** https://apaik08.github.io/butterfly-effect/ (GitHub Pages from `main`, rebuilds on every push; `.nojekyll` serves the files as is)
 - **Run locally:** `~/.local/node/bin/node server.js`, then open http://localhost:3200. Node isn't on PATH. The camera needs localhost or https.
 - **Stack:** a plain static site (`index.html`, `styles.css`, `app.js`, `server.js`) with no build step or dependencies. Keep it that way.
 
@@ -116,7 +117,7 @@ All bag logic is in `bagLines` and `syncBag` in `app.js`.
 
 - The three "how it works" stamp images (`img/keepsakes/08, 06, 02`) are other artists' work. Ashley will send replacements.
 - The curtain and some textures are borrowed. Replace them before going public.
-- Connect Supabase for the booth, then deploy (GitHub Pages) for a public https link.
+- Connect Supabase for the booth so its QR works across phones (the site itself is live on GitHub Pages).
 - Occasion notes and prices are placeholders for the team to rewrite.
 
 ## Pea Petal font (Dec 6)
