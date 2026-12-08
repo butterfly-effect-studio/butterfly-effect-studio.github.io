@@ -1699,6 +1699,6 @@ body::before {
 }
 .shop .petal-band .closing-cap { font-size: clamp(14px, 1.15vw, 16px); }
 
-/* shop tiles: the price sits right after the name instead of far off at the tile's edge */
-.p-line { justify-content: flex-start; gap: 14px; }
-.p-line .p-price { color: var(--ink); opacity: .85; }
+/* shop tiles: the price stays on the right in its blue, a touch larger so it reads */
+.p-line .p-price { color: var(--ink); opacity: 1; font-size: 13.5px !important; letter-spacing: .02em; white-space: nowrap; }
+.p-line { padding-right: clamp(18px, 2.4vw, 36px); }   /* price stays on the right, but clear of the next card's name */
