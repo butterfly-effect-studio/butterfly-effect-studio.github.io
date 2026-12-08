@@ -1693,3 +1693,12 @@ body::before {
 .shop .ritual-3.demo + .petal-band { margin-top: 0 !important; margin-bottom: 0 !important; padding-top: clamp(8px, 2vh, 24px); }
 .shop .petal-band + .tabs { margin-top: clamp(36px, 6vh, 60px); }
 .shop .petal-band { padding-left: max(var(--gutter), calc(50vw - 560px)); padding-right: max(var(--gutter), calc(50vw - 560px)); }
+/* same grid as the envelope band above, so the caption and button line up with the three steps */
+@media (min-width: 821px) {
+  .shop .petal-band { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); column-gap: clamp(24px, 5vw, 80px); }
+}
+.shop .petal-band .closing-cap { font-size: clamp(14px, 1.15vw, 16px); }
+
+/* shop tiles: the price sits right after the name instead of far off at the tile's edge */
+.p-line { justify-content: flex-start; gap: 14px; }
+.p-line .p-price { color: var(--ink); opacity: .85; }
